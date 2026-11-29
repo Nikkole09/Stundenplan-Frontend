@@ -1,0 +1,57 @@
+
+<app-dashboard-header
+  [user]="dashboard?.user ?? null">
+</app-dashboard-header>
+
+<main class="dashboard-page">
+
+  @if (loading) {
+    <p>Dashboard wird geladen ...</p>
+  } @else if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  } @else if (dashboard) {
+
+    <!-- Kopfbereich -->
+    
+<section class="dashboard-intro">
+
+  <div class="intro-text">
+
+    <p class="eyebrow">DEIN STUDIUM</p>
+
+    <h1>Übersicht</h1>
+
+    <p class="study-details">
+
+      @if (dashboard.studienordnung) {
+        <span>{{ dashboard.studienordnung }}</span>
+      }
+
+      
+
+      @if (dashboard.aktuellesSemester) {
+        <span>{{ dashboard.aktuellesSemester }}</span>
+      }
+
+    </p>
+
+  </div>
+
+  <a class="semester-link" routerLink="/semesterplan">
+    Semesterplan <span>→</span>
+  </a>
+
+</section>
+
+<div class="intro-divider"></div>
+
+
+    <!-- Willkommens-Box nur beim ersten Login -->
+    @if (dashboard.showWelcomeBox && welcomeVisible) {
+      <app-welcome-box
+        (start)="startWelcome()">
+      </app-welcome-box>
+    }
+
+  }
+</main>
