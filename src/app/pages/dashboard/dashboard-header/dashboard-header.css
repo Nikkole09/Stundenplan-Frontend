@@ -14,19 +14,21 @@
 }
 
 /* Inhalt des Headers */
-.header-inner {
+/* Aufbau des Dashboard-Headers */
+
+.header-content {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 24px;
-
-  max-width: 1430px;
-  min-height: 90px;
-  margin: 0 auto;
-  padding: 12px 30px;
+  width: 100%;
+  min-height: 76px;
+  padding: 0 32px;
   box-sizing: border-box;
 }
 
-/* Studienplaner-Logo und HTW */
+/* Studienplaner und FIW */
+
 .brand-container {
   display: flex;
   align-items: center;
@@ -34,45 +36,78 @@
   flex-shrink: 0;
 }
 
-.brand {
-  color: #1c2419;
+/* Studienplaner-Logo */
+
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
+  color: #111111;
 }
 
-.brand-name {
-  font-family: Georgia, serif;
-  font-size: 30px;
+.studien-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.studien-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.logo-text {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 28px;
   font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
   white-space: nowrap;
 }
 
-.brand-divider {
+/* Trennlinie zwischen den Logos */
+
+.trennlinie {
   width: 1px;
-  height: 44px;
-  background: #d7ddd1;
+  height: 34px;
+  background-color: #d5d8d0;
+  flex-shrink: 0;
 }
 
-.fiw-brand {
+/* FIW-Logo */
+
+.fiw-block {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
+}
+
+.fiw-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.fiw-text-block {
+  display: flex;
+  flex-direction: column;
 }
 
 .fiw-title {
-  color: #4eae15;
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1;
+  color: #76b900;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 .fiw-subtitle {
-  color: #6c7369;
-  font-size: 9px;
-  line-height: 1.15;
+  color: #444444;
+  font-size: 11px;
   white-space: nowrap;
 }
-
-
 /* Hauptnavigation mittig im Header */
 .main-navigation {
   display: flex;

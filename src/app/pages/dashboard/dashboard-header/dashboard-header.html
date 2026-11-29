@@ -1,65 +1,84 @@
-
 <header class="dashboard-header">
-  <div class="header-inner">
+  <div class="header-content">
 
-    <!-- Links: Studienplaner und HTW -->
+    <!-- Links: Studienplaner und FIW -->
     <div class="brand-container">
-      <a routerLink="/uebersicht" class="brand">
-        <span class="brand-name">
-          studienplaner.
+
+      <a routerLink="/" class="logo-block">
+        <span class="studien-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M2 9.5L12 4L22 9.5L12 15L2 9.5Z"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+            <path d="M6 11.5V16C8.8 18 15.2 18 18 16V11.5"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+            <path d="M22 9.5V15"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round" />
+          </svg>
         </span>
+
+        <span class="logo-text">Studienplaner</span>
       </a>
 
-      <div class="brand-divider"></div>
+      <div class="trennlinie"></div>
 
-      <div class="fiw-brand">
-        <span class="fiw-title">htw</span>
+      <div class="fiw-block">
+        <img
+          src="/assets/fiw-logo.jpg"
+          alt="FIW Logo"
+          class="fiw-icon"
+        />
 
-        <span class="fiw-subtitle">
-          HOCHSCHULE FÜR<br>
-          TECHNIK UND WIRTSCHAFT<br>
-          BERLIN
-        </span>
+        <div class="fiw-text-block">
+          <span class="fiw-title">FIW</span>
+          <span class="fiw-subtitle">
+            Informatik und Wirtschaft
+          </span>
+        </div>
       </div>
+
     </div>
 
-    
+    <!-- Mitte: Hauptnavigation -->
+    <nav
+      class="main-navigation"
+      aria-label="Hauptnavigation"
+    >
+      <!-- Übersicht -->
+      <a
+        routerLink="/uebersicht"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span
+          class="active-dot"
+          aria-hidden="true"
+        ></span>
 
-<!-- Hauptnavigation -->
-<nav
-  class="main-navigation"
-  aria-label="Hauptnavigation"
->
-  <!-- Übersicht -->
-  <a
-    routerLink="/uebersicht"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="{ exact: true }"
-  >
-    <span
-      class="active-dot"
-      aria-hidden="true"
-    ></span>
+        Übersicht
+      </a>
 
-    Übersicht
-  </a>
+      <!-- Semesterplan -->
+      <a
+        routerLink="/semesterplan"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span
+          class="active-dot"
+          aria-hidden="true"
+        ></span>
 
-  <!-- Semesterplan -->
-  <a
-    routerLink="/semesterplan"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="{ exact: true }"
-  >
-    <span
-      class="active-dot"
-      aria-hidden="true"
-    ></span>
-
-    Semesterplan
-  </a>
-</nav>
-
-
+        Semesterplan
+      </a>
+    </nav>
 
     <!-- Rechts: Profil und Dropdown -->
     <div class="profile-container">
@@ -85,7 +104,6 @@
           {{ user?.name || 'Mein Profil' }}
         </span>
 
-        <span class="arrow">⌄</span>
       </button>
 
       @if (profileMenuOpen) {
