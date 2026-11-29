@@ -16,7 +16,7 @@ import { Admin } from './admin/admin';
  * Legt fest, welche Angular-Komponente unter welcher URL erreichbar ist.
  * Die eigentlichen Werte kommen aus den vorhandenen Services bzw. der API.
  */
-export const routes: Routes = [
+
 export const routes: Routes = [
   { path: '', component: Startseite },
   { path: 'anmeldung', component: Login },
