@@ -1,0 +1,210 @@
+
+:host {
+  display: block;
+}
+
+
+/* Drei gleich breite Karten nebeneinander */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 27px 0 48px;
+}
+
+/* Allgemeines Kartendesign */
+.metric {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 184px;
+  padding: 25px;
+
+  background: #ffffff;
+  border: 1px solid #d8ded3;
+
+  color: #1c2419;
+}
+
+/* Erste Karte dunkelgrün */
+.metric-primary {
+  background: #253e04;
+  border-color: #253e04;
+  color: #ffffff;
+}
+
+
+/* Kleine Überschrift mit grünem Quadrat */
+.metric-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin: 0;
+
+  color: #737e6e;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.4;
+}
+
+/* Grünes Quadrat vor jeder Überschrift */
+.metric-square {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+
+  background: #315d0c;
+}
+
+/* Quadrat auf der dunkelgrünen Karte */
+.metric-primary .metric-square {
+  background: #567b28;
+}
+
+/* Helle Überschrift auf dunklem Hintergrund */
+.metric-primary .metric-label {
+  color: #d2dfc4;
+}
+
+
+/* Große Serifenschrift für die Kennzahlen */
+.metric-value {
+  margin: 22px 0 16px;
+
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* Kleine Zusatzangaben neben Kennzahlen */
+.metric-value span {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #858e7f;
+}
+
+/* LP-Ziel genauso groß wie die erreichten LP */
+.metric-primary .metric-value span {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 36px;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+/* Das Wort "Semester" genauso groß wie die Zahl */
+.metric:not(.metric-primary):last-child .metric-value span {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 36px;
+  font-weight: 400;
+  color: #1c2419;
+}
+
+/* Fortschrittslinien */
+
+
+/* Fortschrittsbalken aller drei Karten */
+.progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: 17px 0 10px;
+
+  border: none;
+  border-radius: 0;
+
+  -moz-appearance: none;
+  appearance: none;
+  -webkit-appearance: none;
+
+  background: #e6ebe1;
+}
+
+/* Hintergrund der Fortschrittslinie */
+.progress::-webkit-progress-bar {
+  background: #e6ebe1;
+}
+
+/* Gefüllter Bereich in Chrome und Edge */
+.progress::-webkit-progress-value {
+  background: #88ba5d;
+}
+
+/* Gefüllter Bereich in Firefox */
+.progress::-moz-progress-bar {
+  background: #88ba5d;
+}
+
+/* Hintergrund auf der dunkelgrünen Karte */
+.metric-primary .progress {
+  background: #56684a;
+}
+
+.metric-primary .progress::-webkit-progress-bar {
+  background: #56684a;
+}
+
+/* Fortschrittsfarbe auf der dunkelgrünen Karte */
+.metric-primary .progress::-webkit-progress-value {
+  background: #88ba5d;
+}
+
+.metric-primary .progress::-moz-progress-bar {
+  background: #88ba5d;
+}
+
+
+/* Beschreibung unter den Linien */
+.metric-description {
+  margin: 0;
+
+  color: #737e6e;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Helle Beschreibung auf der grünen Karte */
+.metric-primary .metric-description {
+  color: #d2dfc4;
+}
+
+
+
+/*Tablet: Zwei Karten nebeneinander*/
+@media (max-width: 900px) {
+
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* Smartphone: Eine Karte pro Zeile */
+@media (max-width: 600px) {
+
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .metric {
+    padding: 22px;
+  }
+
+  .metric-value {
+    font-size: 32px;
+  }
+
+  .metric-primary .metric-value span {
+    font-size: 32px;
+  }
+
+  .metric:not(.metric-primary):last-child .metric-value span {
+    font-size: 32px;
+  }
+
+}

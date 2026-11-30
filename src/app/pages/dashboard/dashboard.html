@@ -12,7 +12,7 @@
   } @else if (dashboard) {
 
     <!-- Kopfbereich -->
-    
+
 <section class="dashboard-intro">
 
   <div class="intro-text">
@@ -27,7 +27,7 @@
         <span>{{ dashboard.studienordnung }}</span>
       }
 
-      
+
 
       @if (dashboard.aktuellesSemester) {
         <span>{{ dashboard.aktuellesSemester }}</span>
@@ -53,5 +53,13 @@
       </app-welcome-box>
     }
 
-  }
+    <!-- T3: Zeigt die Kennzahlen des Dashboards an. -->
+    <!-- Der ?. Operator verhindert einen Fehler, falls dashboard noch null ist. -->
+     <app-dashboard-metrics
+     [completedEcts]="dashboard?.completedEcts ?? 0"
+     [totalEcts]="dashboard?.totalEcts ?? 0"
+     [weightedAverage]="dashboard?.weightedAverage ?? null">
+     </app-dashboard-metrics>
+}
+
 </main>
