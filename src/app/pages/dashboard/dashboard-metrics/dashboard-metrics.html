@@ -1,0 +1,91 @@
+
+<section
+  class="metrics"
+  aria-label="Dein Studienfortschritt"
+>
+
+  <!-- Karte 1: Leistungspunkte -->
+  <article class="metric metric-primary">
+
+    <p class="metric-label">
+      <span class="metric-square" aria-hidden="true"></span>
+      LEISTUNGSPUNKTE
+    </p>
+
+    <div class="metric-value">
+      {{ completedEcts }}
+      <span>/ {{ totalEcts }} LP</span>
+    </div>
+
+    <!-- Fortschritt der erreichten Leistungspunkte -->
+    <progress
+      class="progress"
+      [value]="ectsProgress"
+      max="100"
+      aria-label="Erreichte Leistungspunkte in Prozent"
+    >
+    </progress>
+
+    <p class="metric-description">
+      {{ ectsProgress.toFixed(1).replace('.', ',') }} %
+      des Studienziels erreicht
+    </p>
+
+  </article>
+
+  <!-- Karte 2: Notendurchschnitt -->
+  <article class="metric">
+
+    <p class="metric-label">
+      <span class="metric-square" aria-hidden="true"></span>
+      NOTENDURCHSCHNITT
+    </p>
+
+    <div class="metric-value">
+      {{ formattedAverage }}
+    </div>
+
+    <!-- Grafische Anzeige des Notendurchschnitts -->
+    <progress
+      class="progress"
+      [value]="gradeProgress"
+      max="100"
+      aria-label="Notendurchschnitt als Fortschrittsanzeige"
+    >
+    </progress>
+
+    <p class="metric-description">
+      LP-gewichteter Notendurchschnitt
+    </p>
+
+  </article>
+
+  <!-- Karte 3: Semesterplan -->
+  <article class="metric">
+
+    <p class="metric-label">
+      <span class="metric-square" aria-hidden="true"></span>
+      DEIN SEMESTERPLAN
+    </p>
+
+    <div class="metric-value">
+      {{ plannedSemesters }}
+      <span>Semester</span>
+    </div>
+
+    <!-- Fortschritt der geplanten Semester -->
+    <progress
+      class="progress"
+      [value]="semesterProgress"
+      max="100"
+      aria-label="Fortschritt der Semesterplanung"
+    >
+    </progress>
+
+    <p class="metric-description">
+      {{ plannedModules }} Module eingeplant
+    </p>
+
+  </article>
+
+</section>
