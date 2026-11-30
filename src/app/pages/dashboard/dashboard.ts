@@ -4,6 +4,7 @@ import { DashboardResponse } from './../../models/dashboard.model';
 import { WelcomeBox } from './welcome-box/welcome-box';
 import { DashboardHeader } from './dashboard-header/dashboard-header';
 import { Router, RouterLink } from '@angular/router';
+import { DashboardMetrics } from './dashboard-metrics/dashboard-metrics';
 
 /**
  * Hauptseite nach dem Login.
@@ -11,7 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [WelcomeBox, DashboardHeader, RouterLink],
+  imports: [WelcomeBox, DashboardHeader, RouterLink, DashboardMetrics],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
@@ -27,44 +28,37 @@ export class Dashboard implements OnInit {
   // Steuert, ob die Welcome Box angezeigt wird
   welcomeVisible = true;
 
-  // Testdaten, um das Frontend laufen zu lassen
-  ngOnInit(): void {
-    this.dashboard = {
-  user: {
-    id: 1,
-    name: 'Test Studentin',
-    email: 'test@htw-berlin.de',
-    profilbildUrl: null
-  },
 
-  studienordnung: null,
-  aktuellesSemester: null,
+  // Lädet beim öffnen die eachten Dashboard-Daten
+  ngOnInit(): void { this.loadDashboard();}
 
-  showWelcomeBox: true,
-  completedEcts: 0,
-  totalEcts: 180,
-  weightedAverage: null,
-  semesters: []
-};
+  // Holt die Daten des angemeldeten Benutzers
+  private loadDashboard(): void {
+    this.loading = true;
+    this.errorMessage = '';
 
-    this.loading = false;
-  }
-
-  // Echte API-Daten werden später wieder aktiviert
-  /*
-  ngOnInit(): void {
     this.dashboardApi.getDashboard().subscribe({
+
       next: (data) => {
+
         this.dashboard = data;
+        this.welcomeVisible = data.showWelcomeBox;
         this.loading = false;
       },
-      error: () => {
+
+      error: (error) => {
+        // Zeigt den genauen API-Fehler in der Browser-Konsole
+        console.error('Fehler beim Laden des Dashboards:', error);
+
+        // Fehlermeldung für die Benutzerin
         this.errorMessage = 'Das Dashboard konnte nicht geladen werden.';
+
+        // Ladeanzeige beenden
         this.loading = false;
       }
     });
   }
-  */
+
 
   finishOnboardingAndNavigate(path: string): void {
     this.dashboardApi.finishOnboarding().subscribe({
