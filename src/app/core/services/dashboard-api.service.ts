@@ -18,4 +18,17 @@ export class DashboardApiService {
   finishOnboarding(): Observable<void> {
     return this.http.patch<void>(`${this.apiUrl}/onboarding`, {});//und hier für patch
   }
-} 
+
+  /**
+   * Speichert den neuen Status eines Moduls.
+   *
+   * Die Benutzerzuordnung übernimmt das Backend über die bestehende Anmeldung.
+  */
+ updateModuleStatus(moduleId: number, status: string,
+  note: number | null): Observable<void> {
+    const url = `${this.apiUrl}/modules/${moduleId}/status`;
+    return this.http.put<void>(url, {
+      status, note
+    });
+  }
+}

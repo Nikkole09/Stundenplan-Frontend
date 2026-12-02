@@ -108,3 +108,69 @@
   background: #d6dcd2;
   border: none;
 }
+
+/* Überschrift über den Semesterkarten */
+.modules-section {
+  margin-top: 0;
+}
+
+.modules-title {
+  margin: 8px 0;
+
+  color: #1c2419;
+  font-family: Georgia, serif;
+  font-size: 37px;
+  font-weight: 500;
+}
+
+.modules-description {
+  margin: 0 0 24px;
+
+  color: #798173;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Drei Semesterkarten nebeneinander */
+.semester-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Fehlermeldung für Statusänderungen */
+.status-error {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1100;
+
+  max-width: 350px;
+  padding: 14px 20px;
+
+  background: #fbe8e8;
+  border: 1px solid #d9aaaa;
+
+  color: #8c2020;
+  font-size: 13px;
+}
+
+/* Tablet: Zwei Spalten */
+@media (max-width: 1000px) {
+
+  .semester-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Smartphone: Eine Spalte */
+@media (max-width: 740px) {
+
+  .semester-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modules-title {
+    font-size: 31px;
+  }
+}

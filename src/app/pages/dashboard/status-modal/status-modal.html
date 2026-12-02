@@ -1,0 +1,184 @@
+<dialog
+  #statusDialog
+  class="status-modal"
+  aria-labelledby="status-modal-title"
+  (cancel)="$event.preventDefault(); close()"
+>
+
+    <!-- Kopfbereich -->
+    <div class="modal-header">
+
+      <div>
+
+        <p class="modal-label">
+          MODULSTATUS
+        </p>
+
+        <h2 id="status-modal-title">
+          Status bearbeiten
+        </h2>
+
+      </div>
+
+      <button
+        type="button"
+        class="close-button"
+        aria-label="Fenster schließen"
+        (click)="close()"
+      >
+        ×
+      </button>
+
+    </div>
+
+    <!-- Ausgewähltes Modul -->
+    <p class="modal-module">
+      {{ modul.name }}
+      · {{ modul.nummer }}
+      · {{ modul.ects }} LP
+      · {{ modul.semester }}. Semester
+    </p>
+
+    <!-- Statusauswahl -->
+    <div class="status-grid">
+
+      <button
+        type="button"
+        class="status-choice"
+        [class.selected]="draftStatus === 'BESTANDEN'"
+        [attr.aria-pressed]="draftStatus === 'BESTANDEN'"
+        (click)="selectStatus('BESTANDEN')"
+      >
+        <span class="choice-title">
+          <i class="status-square green"></i>
+          Bestanden
+        </span>
+
+        <span class="choice-description">
+          Abgeschlossen – die Note zählt zum Schnitt.
+        </span>
+
+        @if (draftStatus === 'BESTANDEN') {
+          <span class="choice-check">✓</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="status-choice"
+        [class.selected]="draftStatus === 'BELEGT'"
+        [attr.aria-pressed]="draftStatus === 'BELEGT'"
+        (click)="selectStatus('BELEGT')"
+      >
+        <span class="choice-title">
+          <i class="status-square blue"></i>
+          Belegt
+        </span>
+
+        <span class="choice-description">
+          Aktuell in Belegung – noch keine Note.
+        </span>
+
+        @if (draftStatus === 'BELEGT') {
+          <span class="choice-check">✓</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="status-choice"
+        [class.selected]="draftStatus === 'OFFEN'"
+        [attr.aria-pressed]="draftStatus === 'OFFEN'"
+        (click)="selectStatus('OFFEN')"
+      >
+        <span class="choice-title">
+          <i class="status-square gray"></i>
+          Offen
+        </span>
+
+        <span class="choice-description">
+          Noch nicht begonnen oder nicht belegt.
+        </span>
+
+        @if (draftStatus === 'OFFEN') {
+          <span class="choice-check">✓</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="status-choice"
+        [class.selected]="draftStatus === 'DURCHGEFALLEN'"
+        [attr.aria-pressed]="draftStatus === 'DURCHGEFALLEN'"
+        (click)="selectStatus('DURCHGEFALLEN')"
+      >
+        <span class="choice-title">
+          <i class="status-square red"></i>
+          Durchgefallen
+        </span>
+
+        <span class="choice-description">
+          Nicht bestanden – Wiederholung einplanen.
+        </span>
+
+        @if (draftStatus === 'DURCHGEFALLEN') {
+          <span class="choice-check">✓</span>
+        }
+      </button>
+
+    </div>
+
+    <!-- Noteneingabe -->
+    <div class="grade-heading">
+
+      <label for="module-grade">
+        NOTE <span>(OPTIONAL)</span>
+      </label>
+
+      <span>1,0 – 4,0</span>
+
+    </div>
+
+    <input
+      id="module-grade"
+      type="text"
+      inputmode="decimal"
+      placeholder="z. B. 1,3"
+      [(ngModel)]="draftNote"
+      [disabled]="draftStatus !== 'BESTANDEN'"
+    />
+
+    @if (errorMessage || serverError) {
+      <p class="form-error" role="alert">
+        {{ errorMessage || serverError }}
+      </p>
+    }
+
+    <p class="grade-note">
+      Die Note fließt bei bestandenen Modulen
+      in deinen Notendurchschnitt ein.
+    </p>
+
+    <!-- Aktionen -->
+    <div class="modal-actions">
+
+      <button
+        type="button"
+        class="cancel-button"
+        (click)="close()"
+      >
+        Abbrechen
+      </button>
+
+      <button
+        type="button"
+        class="save-button"
+        [disabled]="saving"
+        (click)="submit()"
+      >
+        {{ saving ? 'Speichert ...' : 'Speichern' }}
+      </button>
+
+    </div>
+
+</dialog>

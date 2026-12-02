@@ -1,0 +1,278 @@
+:host {
+  display: block;
+}
+
+/* Dunkler Hintergrund hinter dem Fenster */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: grid;
+  place-items: center;
+
+  padding: 20px;
+
+  background: rgba(30, 39, 26, 0.52);
+}
+
+/* Kompaktes Bearbeitungsfenster */
+.status-modal {
+  width: min(610px, 100%);
+  max-height: calc(100vh - 30px);
+  overflow-y: auto;
+
+  padding: 28px 30px;
+
+  background: #ffffff;
+  border: 1px solid #d8e1d2;
+
+  box-shadow: 0 20px 60px rgba(21, 32, 13, 0.25);
+}
+
+/* Kopfbereich */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.modal-label {
+  margin: 0;
+
+  color: #858e7f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+}
+
+.modal-header h2 {
+  margin: 12px 0;
+
+  color: #1c2419;
+  font-family: Georgia, serif;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.close-button {
+  padding: 0;
+
+  background: none;
+  border: none;
+
+  color: #74806e;
+  font-size: 32px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.modal-module {
+  margin: 0 0 22px;
+
+  color: #7d8679;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Vier Statusoptionen */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.status-choice {
+  position: relative;
+  min-height: 105px;
+
+  padding: 15px 16px;
+
+  background: #ffffff;
+  border: 1px solid #d7dfd2;
+
+  color: #263123;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+/* Markierter Status */
+.status-choice.selected {
+  padding: 14px 15px;
+
+  background: #f0f7eb;
+  border: 2px solid #80b283;
+}
+
+.choice-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.status-square {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.green {
+  background: #3a9e5c;
+}
+
+.blue {
+  background: #3290ba;
+}
+
+.gray {
+  background: #9ba39b;
+}
+
+.red {
+  background: #d5534c;
+}
+
+.choice-description {
+  display: block;
+
+  margin: 10px 0 0 19px;
+
+  color: #828b7f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.choice-check {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+
+  font-size: 20px;
+}
+
+/* Notenbereich */
+.grade-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin: 22px 0 9px;
+
+  color: #586450;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.grade-heading label {
+  font-weight: 700;
+}
+
+.grade-heading label span {
+  color: #8d9689;
+  font-weight: 400;
+}
+
+#module-grade {
+  box-sizing: border-box;
+  width: 100%;
+  height: 51px;
+
+  padding: 12px 14px;
+
+  background: #ffffff;
+  border: 1px solid #7aa46a;
+
+  color: #263123;
+  font-size: 18px;
+}
+
+#module-grade:disabled {
+  background: #f3f5f0;
+  border-color: #d7dfd2;
+}
+
+.grade-note {
+  margin: 12px 0 18px;
+
+  color: #8a9486;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.form-error {
+  color: #a32020;
+  font-size: 12px;
+}
+
+/* Untere Buttons */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+
+  margin-top: 18px;
+}
+
+.cancel-button {
+  padding: 12px 17px;
+
+  background: transparent;
+  border: none;
+
+  color: #7a8575;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.save-button {
+  padding: 12px 17px;
+
+  background: #253e04;
+  border: none;
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.save-button:hover {
+  background: #3c5a14;
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Kleine Bildschirme */
+@media (max-width: 600px) {
+
+  .status-modal {
+    padding: 20px 16px;
+  }
+
+  .modal-header h2 {
+    font-size: 31px;
+  }
+
+  .status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .status-choice {
+    min-height: 90px;
+  }
+}

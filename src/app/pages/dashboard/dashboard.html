@@ -24,7 +24,7 @@
     <p class="study-details">
 
       @if (dashboard.studienordnung) {
-        <span>{{ dashboard.studienordnung }}</span>
+        <span>Studienordnung {{ dashboard.studienordnung }}</span>
       }
 
 
@@ -54,12 +54,58 @@
     }
 
     <!-- T3: Zeigt die Kennzahlen des Dashboards an. -->
-    <!-- Der ?. Operator verhindert einen Fehler, falls dashboard noch null ist. -->
+    <!-- T4: Anzahl der geplanten Semester und Module. -->
      <app-dashboard-metrics
-     [completedEcts]="dashboard?.completedEcts ?? 0"
-     [totalEcts]="dashboard?.totalEcts ?? 0"
-     [weightedAverage]="dashboard?.weightedAverage ?? null">
+     [completedEcts]="dashboard.completedEcts ?? 0"
+     [totalEcts]="dashboard.totalEcts ?? 0"
+     [weightedAverage]="dashboard.weightedAverage ?? null"
+     [plannedSemesters]="dashboard.plannedSemesters"
+     [plannedModules]="dashboard.plannedModules">
      </app-dashboard-metrics>
+
+    <!-- T4: Zeigt die Semesterkarten an. -->
+    <section
+     id="deine-module"
+     class="modules-section">
+
+     <p class="eyebrow">DEINE MODULE</p>
+     <h2 class="modules-title">Deine Module</h2>
+     <p class="modules-description">
+      Dein Studienverlauf – alle Module deiner
+      Studienordnung, nach Semestern sortiert.
+     </p>
+
+     <!-- Alle Semester aus der API -->
+     <div class="semester-grid">
+        @for(
+        semester of dashboard.semesters;
+        track semester.semester){
+
+          <app-semester-card
+            [semester]="semester"
+            (editStatus)="openStatus($event)">
+          </app-semester-card>
+
+        }
+     </div>
+    </section>
 }
 
 </main>
+
+<!-- T4: Statusfenster -->
+@if (selectedModule; as modul) {
+  <app-status-modal
+  [modul]="modul"
+  [saving]="savingStatus"
+  [serverError]="statusError"
+  (cancelStatus)="closeStatus()"
+  (save)="saveStatus($event)"
+  ></app-status-modal>
+  @if (statusError) {
+    <p class="status-error" role="alert">
+      {{ statusError }}
+    </p>
+  }
+
+}
