@@ -1,4 +1,4 @@
-import { Component, OnChanges, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnChanges, Input, Output, EventEmitter, SimpleChanges, AfterViewInit, ViewChild, ElementRef} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DashboardModule, ModuleStatus } from '../../../models/dashboard.model';
 
@@ -14,13 +14,16 @@ export interface StatusChange {
   styleUrl: './status-modal.css',
   templateUrl: './status-modal.html',
 })
-export class StatusModal implements OnChanges {
+export class StatusModal implements OnChanges, AfterViewInit {
 
   @Input({ required: true })
   modul!: DashboardModule;
 
   @Input()
   saving = false;
+
+  @Input() // Fehlermeldung vom Backend.
+  serverError = '';
 
   @Output()
   cancelStatus = new EventEmitter<void>();
@@ -35,9 +38,9 @@ export class StatusModal implements OnChanges {
   /**
    * Lädt die bisherigen Werte beim Öffnen.
    */
-  ngOnChanges(): void {
+  ngOnChanges(changes: SimpleChanges): void {
 
-    if (!this.modul) {
+    if (!changes['modul'] || !this.modul) {
       return;
     }
 
@@ -54,9 +57,9 @@ export class StatusModal implements OnChanges {
    * Wählt einen neuen Status aus.
    */
   selectStatus(status: ModuleStatus): void {
-
     this.draftStatus = status;
     this.errorMessage = '';
+    this.serverError = '';
   }
 
   /**
@@ -94,5 +97,13 @@ export class StatusModal implements OnChanges {
   close(): void {
 
     this.cancelStatus.emit();
+  }
+
+  // Referenz auf das native Dialogelement.
+  @ViewChild('statusDialog')
+  private readonly statusDialog!: ElementRef<HTMLDialogElement>;
+  // Öffnet das Statusfenster nach dem Laden der Ansicht.
+  ngAfterViewInit(): void {
+    this.statusDialog.nativeElement.showModal();
   }
 }
