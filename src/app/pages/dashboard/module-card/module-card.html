@@ -1,0 +1,51 @@
+<div class="module">
+
+  <div class="module-content">
+
+    <!-- Modulname -->
+    <div class="module-name">
+      {{ modul.name }}
+    </div>
+
+    <!-- Modulnummer und Leistungspunkte -->
+    <div class="module-detail">
+      {{ modul.nummer }}
+      <span>·</span>
+      {{ modul.ects }} LP
+    </div>
+
+    <!-- Teilmodule aus der Datenbank -->
+    @for (teil of modul.teile; track teil.nummer) {
+
+      <div class="module-part">
+
+        <span class="part-number">
+          {{ teil.nummer }}
+        </span>
+
+        <span>
+          {{ teil.name }}
+        </span>
+
+      </div>
+
+    }
+
+  </div>
+
+  <!-- Statusbutton -->
+  <button
+    type="button"
+    class="status-pill"
+    [class.bestanden]="modul.status === 'BESTANDEN'"
+    [class.belegt]="modul.status === 'BELEGT'"
+    [class.offen]="modul.status === 'OFFEN'"
+    [class.durchgefallen]="modul.status === 'DURCHGEFALLEN'"
+    (click)="openStatus()"
+    [attr.aria-label]="'Status von ' + modul.name + ' bearbeiten'"
+  >
+    {{ modul.status }}
+    <span aria-hidden="true">▾</span>
+  </button>
+
+</div>
