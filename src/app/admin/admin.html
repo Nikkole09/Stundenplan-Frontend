@@ -139,15 +139,9 @@
         <p>Dieser Bereich befindet sich noch in Entwicklung.</p>
       }
 
-      <!-- Bereich für die manuelle Erstellung neuer Benutzerkonten.
-        Hier wird später ein Formular eingebunden, mit dem
-        Professoren- und Studierendenkonten erstellt werden können. -->
+      <!-- Formular zur manuellen Erstellung von Professoren- und Studierendenkonten einbinden. -->
       @case ('konto-erstellen') {
-        <h1>Neues Konto erstellen</h1>
-        <p class="subtitle">
-          Hier können neue Benutzerkonten angelegt werden.
-        </p>
-        <p>Dieser Bereich befindet sich noch in Entwicklung.</p>
+        <app-account-create></app-account-create>
       }
 
     }

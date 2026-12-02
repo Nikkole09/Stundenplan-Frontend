@@ -1,0 +1,208 @@
+<!-- Bereich zur manuellen Erstellung neuer Benutzerkonten -->
+<section class="account-create">
+
+  <!-- Überschrift und Beschreibung -->
+  <h1>Neues Konto erstellen</h1>
+
+  <p class="subtitle">
+    Erstelle ein neues Professoren- oder Studierendenkonto.
+  </p>
+
+  <!-- Formular zur Kontoerstellung -->
+  <div class="form-card">
+
+    <h2>Kontodaten</h2>
+
+    <p class="form-description">
+      Bitte wähle einen Kontotyp aus und fülle die
+      erforderlichen Felder aus.
+    </p>
+
+    <!-- Beim Absenden wird die Funktion kontoErstellen aufgerufen.
+         novalidate ermöglicht unsere eigene Formularvalidierung. -->
+    <form (ngSubmit)="kontoErstellen()" novalidate>
+
+      <!-- Auswahl des Kontotyps -->
+      <fieldset class="account-type">
+
+        <legend>Kontotyp <span class="required">*</span></legend>
+
+        <div class="account-type-options">
+
+          <!-- Auswahl Professorenkonto -->
+          <label class="account-option"
+                 [class.selected]="kontotyp === 'professor'">
+
+            <input
+              type="radio"
+              name="kontotyp"
+              value="professor"
+              [ngModel]="kontotyp"
+              (ngModelChange)="kontotypWechseln($event)"
+              required
+            />
+
+            <span class="option-content">
+              <strong>Professor:in</strong>
+              <span>Neues Professorenkonto erstellen</span>
+            </span>
+
+          </label>
+
+          <!-- Auswahl Studierendenkonto -->
+          <label class="account-option"
+                 [class.selected]="kontotyp === 'studierende'">
+
+            <input
+              type="radio"
+              name="kontotyp"
+              value="studierende"
+              [ngModel]="kontotyp"
+              (ngModelChange)="kontotypWechseln($event)"
+              required
+            />
+
+            <span class="option-content">
+              <strong>Studierende:r</strong>
+              <span>Neues Studierendenkonto erstellen</span>
+            </span>
+
+          </label>
+
+        </div>
+
+      </fieldset>
+
+      <!-- Eingabefeld für den vollständigen Namen -->
+      <div class="form-group">
+
+        <label for="account-name">
+          Vollständiger Name <span class="required">*</span>
+        </label>
+
+        <input
+          id="account-name"
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          (ngModelChange)="meldungenZuruecksetzen()"
+          placeholder="Vor- und Nachname"
+          autocomplete="off"
+          required
+        />
+
+      </div>
+
+      <!-- Eingabefeld für die E-Mail-Adresse -->
+      <div class="form-group">
+
+        <label for="account-email">
+          E-Mail-Adresse <span class="required">*</span>
+        </label>
+
+        <input
+          id="account-email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          (ngModelChange)="meldungenZuruecksetzen()"
+          [placeholder]="'name' + erlaubteDomain"
+          autocomplete="off"
+          required
+          email
+          aria-describedby="email-hint"
+        />
+
+        <!-- Hinweis auf die erlaubte E-Mail-Endung -->
+        <small id="email-hint" class="email-hint">
+          Erlaubte E-Mail-Endung: {{ erlaubteDomain }}
+        </small>
+
+      </div>
+
+      <!-- Hinweis auf Pflichtfelder -->
+      <p class="required-hint">
+        * Pflichtfelder
+      </p>
+
+      <!-- Buttons zum Zurücksetzen und Absenden des Formulars -->
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="formularZuruecksetzen()">
+          Zurücksetzen
+        </button>
+
+        <button
+          type="submit"
+          class="primary-button">
+          Konto erstellen
+        </button>
+
+      </div>
+
+    </form>
+
+    <!-- Fehlermeldung bei ungültigen Eingaben -->
+    @if (fehlermeldung()) {
+
+      <div class="message error-message" role="alert">
+        <strong>Konto konnte nicht erstellt werden</strong>
+        <p>{{ fehlermeldung() }}</p>
+      </div>
+
+    }
+
+    <!-- Erfolgsmeldung nach erfolgreicher Kontoerstellung -->
+    @if (erfolgsmeldung()) {
+
+      <div class="message success-message" role="status">
+        <strong>Konto erfolgreich erstellt</strong>
+        <p>{{ erfolgsmeldung() }}</p>
+      </div>
+
+    }
+
+    <!-- Einmalige Anzeige des Initialpassworts -->
+    @if (initialpasswort()) {
+
+      <div class="password-box">
+
+        <h3>Initialpasswort</h3>
+
+        <p>
+          Dieses Passwort wird nur einmalig angezeigt.
+          Bitte übermittle es der entsprechenden Person
+          auf einem sicheren Weg.
+        </p>
+
+        <!-- Anzeige des vom Backend später gelieferten Passworts -->
+        <div class="password-display">
+          {{ initialpasswort() }}
+        </div>
+
+        <p class="password-hint">
+          Beim ersten Login muss das Initialpasswort geändert werden.
+        </p>
+
+        <!-- Hinweis während der Entwicklung ohne Backend -->
+        <p class="simulation-hint">
+          Hinweis: Dies ist ein Beispielpasswort für die Simulation.
+        </p>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="initialpasswortAusblenden()">
+          Passwort ausblenden
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>
