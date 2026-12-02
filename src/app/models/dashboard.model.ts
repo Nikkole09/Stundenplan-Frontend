@@ -21,6 +21,10 @@ export interface DashboardResponse {
   totalEcts: number | null;
   weightedAverage: number | null;
   semesters: DashboardSemester[];
+
+  // Echte Kennzahlen aus dem Semesterplan.
+  plannedSemesters: number;
+  plannedModules: number;
 }
 
 export interface DashboardSemester {
@@ -42,4 +46,11 @@ export interface DashboardModule {
   semester: number;
   status: ModuleStatus;
   note: number | null;
+  teile: DashboardModulePart[];// Teilmodule des Hauptmoduls.
+}
+
+// Ein Teilmodul aus der Studienordnung.
+export interface DashboardModulePart {
+  nummer: string;
+  name: string;
 }
