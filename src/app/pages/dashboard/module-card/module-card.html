@@ -12,6 +12,11 @@
       {{ modul.nummer }}
       <span>·</span>
       {{ modul.ects }} LP
+      <!-- Gespeicherte Note bei bestandenen Modulen anzeigen. -->
+      @if (modul.status === 'BESTANDEN' && modul.note !== null) {
+     <span class="module-grade">
+      · Note: {{ modul.note.toString().replace('.', ',') }}
+     </span>}
     </div>
 
     <!-- Teilmodule aus der Datenbank -->
