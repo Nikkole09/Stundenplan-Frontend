@@ -66,6 +66,8 @@ export class Dashboard implements OnInit {
 
         // Ladeanzeige beenden
         this.loading = false;
+
+        this.cdr.markForCheck();
       }
     });
   }
@@ -144,11 +146,17 @@ export class Dashboard implements OnInit {
         this.cdr.markForCheck(); // Aktualisiert die Oberfläche und schließt das Statusfenster.
       },
 
-      error: () => {
+      error: (error) => {
         this.savingStatus = false;
-        this.statusError = 'Der Modulstatus konnte nicht gespeichert werden.';
+        // Fehlende Belegungsvoraussetzungen anzeigen.
+        if (error.status === 409) {
+          this.statusError = error.error?.message || 'Die Belegungsvoraussetzungen sind nicht erfüllt.';
+        } else {
+          this.statusError ='Der Modulstatus konnte nicht gespeichert werden.';
+        }
+
         this.cdr.markForCheck(); // Aktualisiert die Fehleranzeige.
       }
-    });
+  });
   }
 }
