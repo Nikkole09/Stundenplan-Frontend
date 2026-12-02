@@ -1,0 +1,31 @@
+<article class="semester-card">
+
+  <!-- Semesterüberschrift -->
+  <div class="semester-header">
+
+    <h3>
+      {{ semester.semester }}. Semester
+    </h3>
+
+    <span>
+      {{ completedEcts }} / {{ totalEcts }} LP
+    </span>
+
+  </div>
+
+  <!-- Module des Semesters -->
+  <div class="semester-modules">
+
+    @for (modul of semester.modules; track modul.id) {
+
+      <app-module-card
+        [modul]="modul"
+        (editStatus)="onEditStatus($event)"
+      >
+      </app-module-card>
+
+    }
+
+  </div>
+
+</article>
