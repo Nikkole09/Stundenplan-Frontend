@@ -98,6 +98,7 @@
   <app-status-modal
   [modul]="modul"
   [saving]="savingStatus"
+  [serverError]="statusError"
   (cancelStatus)="closeStatus()"
   (save)="saveStatus($event)"
   ></app-status-modal>
