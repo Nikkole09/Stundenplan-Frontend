@@ -1,0 +1,98 @@
+import { Component, OnChanges, Input, Output, EventEmitter } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { DashboardModule, ModuleStatus } from '../../../models/dashboard.model';
+
+export interface StatusChange {
+  moduleId: number;
+  status: ModuleStatus;
+  note: number | null;
+}
+
+@Component({
+  imports: [FormsModule],
+  selector: 'app-status-modal',
+  styleUrl: './status-modal.css',
+  templateUrl: './status-modal.html',
+})
+export class StatusModal implements OnChanges {
+
+  @Input({ required: true })
+  modul!: DashboardModule;
+
+  @Input()
+  saving = false;
+
+  @Output()
+  cancelStatus = new EventEmitter<void>();
+
+  @Output()
+  save = new EventEmitter<StatusChange>();
+
+  draftStatus: ModuleStatus = 'OFFEN';
+  draftNote = '';
+  errorMessage = '';
+
+  /**
+   * Lädt die bisherigen Werte beim Öffnen.
+   */
+  ngOnChanges(): void {
+
+    if (!this.modul) {
+      return;
+    }
+
+    this.draftStatus = this.modul.status;
+
+    this.draftNote = this.modul.note === null
+      ? ''
+      : String(this.modul.note).replace('.', ',');
+
+    this.errorMessage = '';
+  }
+
+  /**
+   * Wählt einen neuen Status aus.
+   */
+  selectStatus(status: ModuleStatus): void {
+
+    this.draftStatus = status;
+    this.errorMessage = '';
+  }
+
+  /**
+   * Prüft die Note und gibt die Änderung weiter.
+   */
+  submit(): void {
+    let note: number | null = null;
+
+    // Nur bestandene Module erhalten eine Note.
+    if (this.draftStatus === 'BESTANDEN') {
+      const value = this.draftNote.trim().replace(',', '.');
+      if (value !== '') {
+        note = Number(value);
+        if (!Number.isFinite(note) || note < 1 || note > 4) { // Bestandene Module dürfen nur Noten von 1,0 bis 4,0 haben.
+         this.errorMessage ='Bitte eine Note zwischen 1,0 und 4,0 eingeben.';
+         return;
+        }
+      }
+    }
+
+    console.log('Eingegebene Note:', this.draftNote);
+    console.log('Verarbeitete Note:', note);
+    console.log('Ausgewählter Status:', this.draftStatus);
+    // Gibt den neuen Status und die gültige Note weiter.
+    this.save.emit({
+      moduleId: this.modul.id,
+      status: this.draftStatus,
+      note
+    });
+  }
+
+  /**
+   * Schließt das Fenster ohne Speicherung.
+   */
+  close(): void {
+
+    this.cancelStatus.emit();
+  }
+}
