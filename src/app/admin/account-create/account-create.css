@@ -1,0 +1,382 @@
+/* =========================================
+   Allgemeiner Formularbereich
+   ========================================= */
+
+:host {
+  display: block;
+}
+
+.account-create {
+  width: 100%;
+  max-width: 850px;
+}
+
+.account-create h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.subtitle {
+  margin: 0 0 30px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+
+/* =========================================
+   Formularkarte
+   ========================================= */
+
+.form-card {
+  padding: 30px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.form-card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #1f2937;
+}
+
+.form-description {
+  margin: 0 0 28px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+
+/* =========================================
+   Auswahl des Kontotyps
+   ========================================= */
+
+.account-type {
+  min-width: 0;
+  margin: 0 0 25px;
+  padding: 0;
+  border: none;
+}
+
+.account-type legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.account-type-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+/* Einzelne Auswahlkarte */
+
+.account-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.account-option:hover {
+  background-color: #f8fafc;
+  border-color: #64748b;
+}
+
+/* Hervorhebung des ausgewählten Kontotyps */
+
+.account-option.selected {
+  background-color: #eff6ff;
+  border-color: #2563eb;
+}
+
+.account-option:focus-within {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.account-option input {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.option-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.option-content strong {
+  font-size: 15px;
+  color: #1f2937;
+}
+
+.option-content span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+
+/* =========================================
+   Eingabefelder
+   ========================================= */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #1f2937;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input::placeholder {
+  color: #64748b;
+}
+
+/* Hervorhebung beim Anklicken eines Eingabefeldes */
+
+.form-group input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Hinweis auf die erlaubte E-Mail-Endung */
+
+.email-hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Pflichtfelder
+   ========================================= */
+
+.required {
+  color: #b91c1c;
+}
+
+.required-hint {
+  margin: 0 0 25px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+
+/* =========================================
+   Formularbuttons
+   ========================================= */
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.primary-button,
+.secondary-button {
+  padding: 11px 20px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* Hauptbutton zur Kontoerstellung */
+
+.primary-button {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.primary-button:hover {
+  background-color: #1d4ed8;
+}
+
+/* Zweiter Button zum Zurücksetzen oder Ausblenden */
+
+.secondary-button {
+  background-color: #ffffff;
+  border-color: #d1d5db;
+  color: #374151;
+}
+
+.secondary-button:hover {
+  background-color: #f1f5f9;
+}
+
+/* Sichtbarer Fokus bei Bedienung mit der Tastatur */
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   Erfolgs- und Fehlermeldungen
+   ========================================= */
+
+.message {
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.message strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.message p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Erfolgsmeldung */
+
+.success-message {
+  background-color: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+
+/* Fehlermeldung */
+
+.error-message {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+
+/* =========================================
+   Anzeige des Initialpassworts
+   ========================================= */
+
+.password-box {
+  margin-top: 20px;
+  padding: 20px;
+  background-color: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+}
+
+.password-box h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: #92400e;
+}
+
+.password-box p {
+  margin: 0 0 15px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #78350f;
+}
+
+/* Das Passwort wird optisch hervorgehoben */
+
+.password-display {
+  padding: 15px;
+  margin-bottom: 15px;
+  background-color: #ffffff;
+  border: 1px solid #fcd34d;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+  color: #1f2937;
+}
+
+.password-box .password-hint {
+  font-weight: 600;
+}
+
+.password-box .simulation-hint {
+  font-size: 13px;
+  font-style: italic;
+}
+
+
+/* =========================================
+   Anpassung für kleinere Bildschirme
+   ========================================= */
+
+@media (max-width: 600px) {
+
+  .account-create h1 {
+    font-size: 24px;
+  }
+
+  .form-card {
+    padding: 20px;
+  }
+
+  .account-type-options {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+
+  .password-display {
+    font-size: 16px;
+  }
+
+}

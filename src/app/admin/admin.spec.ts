@@ -137,7 +137,40 @@ describe('Admin', () => {
     expect(component.aktiverBereich()).toBe('uebersicht');
 
     // Prüft, ob die ursprüngliche Dashboard-Überschrift angezeigt wird
-    const heading = fixture.nativeElement.querySelector('h1');
+        const heading = fixture.nativeElement.querySelector('h1');
     expect(heading.textContent).toContain('Admin-Dashboard');
   });
+
+
+  // ==================== Test 8: Kontoerstellungsformular ====================
+
+  // Prüft, ob das Formular über die Admin-Navigation geöffnet werden kann
+  it('sollte das Kontoerstellungsformular anzeigen', async () => {
+
+    // Sucht alle Buttons innerhalb der Admin-Navigation
+    const buttons = fixture.nativeElement.querySelectorAll(
+      '.admin-navigation button'
+    );
+
+    // Simuliert einen Klick auf den fünften Button (Konto erstellen)
+    buttons[4].click();
+
+    await fixture.whenStable();
+
+    // Prüft, ob der richtige Verwaltungsbereich ausgewählt wurde
+    expect(component.aktiverBereich()).toBe('konto-erstellen');
+
+    // Prüft, ob die neue Formular-Komponente eingebunden wurde
+    const formular = fixture.nativeElement.querySelector(
+      'app-account-create'
+    );
+
+    expect(formular).not.toBeNull();
+
+    // Prüft, ob die richtige Überschrift angezeigt wird
+    const heading = formular.querySelector('h1');
+
+    expect(heading.textContent).toContain('Neues Konto erstellen');
+  });
+
 });

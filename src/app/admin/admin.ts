@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
+import { AccountCreate } from './account-create/account-create';
 
 // Hier wird festgelegt, welche HTML- und CSS-Dateien zu unserer Admin-Komponente gehören
 @Component({
-  imports: [],
+  imports: [AccountCreate],
   selector: 'app-admin',
   styleUrl: './admin.css',
   templateUrl: './admin.html',
