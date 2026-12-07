@@ -27,6 +27,7 @@ export const routes: Routes = [
   { path: 'statistik', component: Statistik },
   { path: 'uebersicht', component: Dashboard },
   { path: 'passwort-reset', component: PasswortReset },
+  { path: 'passwort-neu-setzen', component: PasswortReset },
 
   // Hier später die Team-Komponenten eintragen:
   // { path: 'semesterplan', component: Semesterplan },
