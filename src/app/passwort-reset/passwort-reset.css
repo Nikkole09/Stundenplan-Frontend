@@ -1,0 +1,326 @@
+:host {
+  display: block;
+
+  --primary-color: #304900;
+  --primary-hover: #243800;
+  --background-color: #f8f7f2;
+  --text-color: #171914;
+  --muted-color: #777a73;
+  --border-color: #d9dad6;
+}
+
+/* Seitenbereich */
+
+.reset-container {
+  min-height: 65vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 20px;
+  background: var(--background-color);
+  box-sizing: border-box;
+}
+
+/* Weiße Box */
+
+.reset-card {
+  width: 100%;
+  max-width: 640px;
+  padding: 32px 32px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(40, 60, 25, 0.04);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* Schloss-Symbol */
+
+.reset-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf2e4;
+  color: var(--primary-color);
+  border-radius: 12px;
+}
+
+.reset-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Überschriften */
+
+.subtitle {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted-color);
+}
+
+h1 {
+  margin: 22px 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-color);
+}
+
+.description {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted-color);
+}
+
+/* Formular */
+
+form {
+  width: 100%;
+  text-align: left;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-color);
+}
+
+/* Beschriftung mit Passworthinweis */
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.label-row label {
+  margin-bottom: 0;
+}
+
+.password-hint {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted-color);
+}
+
+/* Eingabefelder */
+
+.password-field {
+  position: relative;
+  width: 100%;
+}
+
+.password-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: 16px 48px 16px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  background: #ffffff;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 15px;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.password-field input::placeholder {
+  color: #a0a29d;
+}
+
+.password-field input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(48, 73, 0, 0.08);
+}
+
+small {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-color);
+}
+
+/* Reset-Token */
+
+.token-field {
+  position: relative;
+  width: 100%;
+}
+
+.token-field input {
+  background: #f7f8f5;
+  color: var(--muted-color);
+  cursor: default;
+}
+
+.token-field .token-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: block;
+  width: 18px;
+  height: 18px;
+  color: var(--muted-color);
+  pointer-events: none;
+}
+
+/* Passwort anzeigen und verbergen */
+
+.visibility-button {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #92958d;
+  cursor: pointer;
+}
+
+.visibility-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.visibility-button:hover {
+  background: #f0f4eb;
+  color: var(--primary-color);
+}
+
+/* Passwort ändern */
+
+.reset-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 18px;
+  border: none;
+  border-radius: 2px;
+  background: var(--primary-color);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.reset-button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.reset-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Zurück zur Anmeldung */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+  color: #55594f;
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--primary-color);
+  text-decoration: underline;
+}
+
+/* Fehlermeldungen */
+
+.error-message {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #efcccc;
+  border-radius: 8px;
+  background: #fff3f3;
+  color: #b42318;
+  font-size: 13px;
+  text-align: left;
+}
+
+.info-message {
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #eef4fa;
+  color: #315779;
+  font-size: 13px;
+}
+
+/* Tastaturnavigation */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+/* Responsive Darstellung */
+
+@media (max-width: 600px) {
+  .reset-container {
+    padding: 24px 16px;
+  }
+
+  .reset-card {
+    padding: 26px 20px;
+    border-radius: 10px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .description {
+    font-size: 13px;
+  }
+
+  .password-field input {
+    font-size: 14px;
+  }
+
+  .password-hint {
+    font-size: 11px;
+  }
+}

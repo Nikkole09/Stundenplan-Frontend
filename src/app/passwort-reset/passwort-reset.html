@@ -1,0 +1,284 @@
+<main class="reset-container">
+
+  <section class="reset-card" aria-labelledby="reset-title">
+
+    <!-- Schloss-Symbol -->
+    <div class="reset-icon">
+      <svg viewBox="0 0 24 24"
+           fill="none"
+           aria-hidden="true">
+
+        <rect x="4" y="10" width="16" height="11"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.7"/>
+
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"
+              stroke="currentColor"
+              stroke-width="1.7"/>
+
+        <circle cx="12" cy="15" r="1"
+                fill="currentColor"/>
+
+        <path d="M12 16v2"
+              stroke="currentColor"
+              stroke-width="1.7"/>
+
+      </svg>
+    </div>
+
+    <!-- Überschrift und Beschreibung -->
+    <span class="subtitle">
+      PASSWORT ZURÜCKSETZEN
+    </span>
+
+    <h1 id="reset-title">
+      Neues Passwort vergeben.
+    </h1>
+
+    <p class="description">
+      Wähle ein neues Passwort, um wieder auf deinen
+      Studienplaner zugreifen zu können.
+    </p>
+
+    <!-- Meldung bei fehlendem Token -->
+    @if (!token) {
+      <div class="error-message" role="alert">
+        Der Reset-Link ist unvollständig.
+        Bitte fordere einen neuen Link an.
+      </div>
+    }
+
+    <!-- Passwort-Reset-Formular -->
+    <form (ngSubmit)="passwortAendern()" novalidate>
+
+      <!-- Reset-Token -->
+      <div class="form-group">
+
+        <label for="token">
+          Reset-Token
+        </label>
+
+        <div class="password-field token-field">
+
+          <input
+            id="token"
+            name="token"
+            type="password"
+            [(ngModel)]="token"
+            placeholder="Reset-Token"
+            autocomplete="off"
+            readonly
+          >
+
+          <!-- Schlüssel-Symbol -->
+          <svg
+            class="token-icon"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true">
+
+            <circle
+              cx="8"
+              cy="8"
+              r="5"
+              stroke="currentColor"
+              stroke-width="1.7"/>
+
+            <path
+              d="M12 12L21 21M16 16L19 13M19 19L22 16"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"/>
+
+          </svg>
+
+        </div>
+
+        <!-- Hinweis zur automatischen Token-Übernahme -->
+        <small>
+          @if (token) {
+            Der Token wurde automatisch aus dem E-Mail-Link übernommen.
+          } @else {
+            Es wurde kein Reset-Token übermittelt.
+          }
+        </small>
+
+      </div>
+
+      <!-- Neues Passwort -->
+      <div class="form-group">
+
+        <div class="label-row">
+
+          <label for="neuesPasswort">
+            Neues Passwort
+          </label>
+
+          <span class="password-hint" id="password-hint">
+            mindestens 8 Zeichen
+          </span>
+
+        </div>
+
+        <div class="password-field">
+
+          <input
+            id="neuesPasswort"
+            name="neuesPasswort"
+            [type]="passwortSichtbar ? 'text' : 'password'"
+            [(ngModel)]="neuesPasswort"
+            placeholder="Neues Passwort eingeben"
+            autocomplete="new-password"
+            aria-describedby="password-hint"
+            required
+            minlength="8"
+          >
+
+          <!-- Passwort anzeigen oder verbergen -->
+          <button
+            type="button"
+            class="visibility-button"
+            (click)="passwortSichtbarkeitUmschalten()"
+            [attr.aria-label]="passwortSichtbar
+              ? 'Passwort verbergen'
+              : 'Passwort anzeigen'">
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true">
+
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7
+                   -3.5 7-10 7S2 12 2 12Z"
+                stroke="currentColor"
+                stroke-width="1.7"/>
+
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+                stroke="currentColor"
+                stroke-width="1.7"/>
+
+              @if (passwortSichtbar) {
+                <path
+                  d="M3 3l18 18"
+                  stroke="currentColor"
+                  stroke-width="2"/>
+              }
+
+            </svg>
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Passwort bestätigen -->
+      <div class="form-group">
+
+        <label for="passwortBestaetigung">
+          Passwort bestätigen
+        </label>
+
+        <div class="password-field">
+
+          <input
+            id="passwortBestaetigung"
+            name="passwortBestaetigung"
+            [type]="bestaetigungSichtbar
+              ? 'text'
+              : 'password'"
+            [(ngModel)]="passwortBestaetigung"
+            placeholder="Passwort erneut eingeben"
+            autocomplete="new-password"
+            required
+          >
+
+          <!-- Passwortbestätigung anzeigen oder verbergen -->
+          <button
+            type="button"
+            class="visibility-button"
+            (click)="bestaetigungSichtbarkeitUmschalten()"
+            [attr.aria-label]="bestaetigungSichtbar
+              ? 'Passwortbestätigung verbergen'
+              : 'Passwortbestätigung anzeigen'">
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true">
+
+              <path
+                d="M2 12s3.5-7 10-7 10 7 10 7
+                   -3.5 7-10 7S2 12 2 12Z"
+                stroke="currentColor"
+                stroke-width="1.7"/>
+
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+                stroke="currentColor"
+                stroke-width="1.7"/>
+
+              @if (bestaetigungSichtbar) {
+                <path
+                  d="M3 3l18 18"
+                  stroke="currentColor"
+                  stroke-width="2"/>
+              }
+
+            </svg>
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Fehlermeldung -->
+      @if (fehlermeldung) {
+        <div class="error-message" role="alert">
+          {{ fehlermeldung }}
+        </div>
+      }
+
+      <!-- Hinweis zur Passwortänderung -->
+      @if (hinweis) {
+        <div class="info-message" role="status">
+          {{ hinweis }}
+        </div>
+      }
+
+      <!-- Button zur Passwortänderung -->
+      <button
+        type="submit"
+        class="reset-button"
+        [disabled]="!token">
+
+        Passwort ändern
+
+        <span aria-hidden="true">→</span>
+
+      </button>
+
+    </form>
+
+    <!-- Navigation zurück zur Anmeldeseite -->
+    <a routerLink="/anmeldung" class="back-link">
+
+      <span aria-hidden="true">←</span>
+
+      Zurück zur Anmeldung
+
+    </a>
+
+  </section>
+
+</main>
