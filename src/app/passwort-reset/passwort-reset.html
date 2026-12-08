@@ -249,24 +249,57 @@
         </div>
       }
 
-      <!-- Hinweis zur Passwortänderung -->
-      @if (hinweis) {
-        <div class="info-message" role="status">
-          {{ hinweis }}
-        </div>
-      }
+     <!-- Erfolgreiche Passwortänderung -->
+@if (hinweis) {
+  <div class="success-message" role="status">
+
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24"
+           width="22"
+           height="22"
+           fill="none"
+           aria-hidden="true">
+
+        <path d="M5 12l4 4L19 6"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+
+      </svg>
+    </div>
+
+    <div class="success-content">
+      <strong>Passwort erfolgreich geändert!</strong>
+
+      <p>
+        Du kannst dich jetzt mit deinem neuen Passwort anmelden.
+        Du wirst automatisch zur Anmeldung weitergeleitet.
+      </p>
+    </div>
+
+  </div>
+}
+
 
       <!-- Button zur Passwortänderung -->
-      <button
-        type="submit"
-        class="reset-button"
-        [disabled]="!token">
+     <button
+  type="submit"
+  class="reset-button"
+  [class.success]="erfolgreich"
+  [disabled]="!token || laedt || erfolgreich">
 
-        Passwort ändern
+  @if (laedt) {
+    Passwort wird geändert ...
+  } @else if (erfolgreich) {
+    <span aria-hidden="true">✓</span>
+    Passwort wurde geändert
+  } @else {
+    Passwort ändern
+    <span aria-hidden="true">→</span>
+  }
 
-        <span aria-hidden="true">→</span>
-
-      </button>
+</button>
 
     </form>
 
