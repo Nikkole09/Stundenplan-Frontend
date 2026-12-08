@@ -14,13 +14,19 @@
     <div class="auswahl">
       <div>
         <label for="kohorte">Kohorte</label>
-        <select id="kohorte">
-          <option value="ws2526">WS 25/26</option>
+        <select id="kohorte" #kohortenAuswahl
+                (change)="ladeStatistik(kohortenAuswahl.value)">
+          <option>WiSe 2026/27</option>
+          <option selected>WiSe 2025/26</option>
+          <option>WiSe 2024/25</option>
+          <option>WiSe 2023/24</option>
+          <option>WiSe 2022/23</option>
+          <option>WiSe 2021/22</option>
+          <option>WiSe 2020/21</option>
         </select>
       </div>
-      <span class="kleiner-text">Beispieldaten · WS 25/26</span>
-    </div>
-  
+    </div>  
+    
     <div class="uebersicht">
       <!-- Zeigt den durchschnittlichen Fortschritt der Kohorte. -->
       <article class="fortschritt-box">

@@ -1,4 +1,5 @@
 import { Component, inject, signal} from '@angular/core';
+import { Subscription } from 'rxjs';
 import { StatistikApiService } from '../core/services/statistik-api.service';
 import { StatistikResponse } from '../models/statistik.model';
 
@@ -12,12 +13,21 @@ import { StatistikResponse } from '../models/statistik.model';
 })
 export class Statistik {
   private readonly statistikApi = inject(StatistikApiService);
+  private statistikAnfrage?: Subscription;
 
   readonly statistik = signal<StatistikResponse | null>(null);
   readonly fehlermeldung = signal('');
 
   ngOnInit(): void {
-    this.statistikApi.getStatistik('WiSe20').subscribe({
+    this.ladeStatistik('WiSe 2025/26');
+  }
+
+  ladeStatistik(kohorte: string): void {
+    this.statistikAnfrage?.unsubscribe();
+    this.statistik.set(null);
+    this.fehlermeldung.set('');
+
+    this.statistikAnfrage = this.statistikApi.getStatistik(kohorte).subscribe({
       next: (daten) => {
         this.statistik.set(daten);
       },
@@ -27,4 +37,8 @@ export class Statistik {
     });
   }
 
+  ngOnDestroy(): void {
+    this.statistikAnfrage?.unsubscribe();
+  }
 }
+    
