@@ -25,13 +25,19 @@
       <!-- Zeigt den durchschnittlichen Fortschritt der Kohorte. -->
       <article class="fortschritt-box">
         <h2>Durchschnittlicher Studienfortschritt</h2>
-        <p class="gesamtwert">58<span>%</span></p>
-  
-        <div class="gesamtbalken" aria-hidden="true">
-          <span></span>
-        </div>
-  
-        <p class="box-hinweis">Über alle Semester der Kohorte WS 25/26</p>
+        @if (statistik(); as daten) {
+          <p class="gesamtwert">{{ daten.durchschnittFortschritt }}<span>%</span></p>
+
+          <div class="gesamtbalken" aria-hidden="true">
+            <span [style.width.%]="daten.durchschnittFortschritt"></span>
+          </div>
+
+          <p class="box-hinweis">Über alle Semester der Kohorte {{ daten.kohorte }}</p>
+        } @else if (fehlermeldung()) {
+          <p>{{ fehlermeldung() }}</p>
+        } @else {
+          <p>Statistik wird geladen …</p>
+        }
       </article>
   
       <!-- Die Balkenhöhe entspricht dem Prozentwert.
