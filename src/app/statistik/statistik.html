@@ -10,7 +10,7 @@
       Anonym: keine Namen, keine Einzelnoten.
     </p>
   
-    <!-- Die Kohorte und alle Zahlen sind zunächst Beispieldaten. -->
+    
     <div class="auswahl">
       <div>
         <label for="kohorte">Kohorte</label>
@@ -46,11 +46,10 @@
         }
       </article>
   
-      <!-- Die Balkenhöhe entspricht dem Prozentwert.
-           Dieselben Werte stehen auch in der Tabelle. -->
-      <article class="diagramm-box">
-        <p class="eyebrow">Semester 1–3</p>
-        <h2>Fortschritt je Semester</h2>
+      <!-- Die Balkenhöhe entspricht dem Prozentwert. -->
+            <article class="diagramm-box">
+            <p class="eyebrow">Beispieldaten · Semester 1–3</p>
+            <h2>Fortschritt je Semester</h2>
   
         <div class="legende">
           <span><i class="farbe"></i>Fortschritt</span>
@@ -97,10 +96,9 @@
       </article>
     </div>
   
-    <!-- Die Tabelle enthält nur zusammengefasste Beispielwerte. -->
+    
     <div class="tabelle-box">
       <div class="tabellenkopf">
-        <p class="eyebrow">Kohorte WS 25/26 · Semester 1–3</p>
         <h2>Semester im Vergleich</h2>
         <p class="kleiner-text">Werte in Prozent · Personen als Anzahl</p>
       </div>
@@ -108,8 +106,7 @@
       <div class="tabelle-scroll">
         <table>
           <caption class="nur-vorlesbar">
-            Beispielstatistik der Kohorte WS 25/26
-          </caption>
+            Semesterstatistik der ausgewählten Kohorte          </caption>
           <thead>
             <tr>
               <th scope="col">Semester</th>
@@ -119,30 +116,24 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="row">1. Semester</th>
-              <td>40 %</td>
-              <td>34 %</td>
-              <td>68</td>
-            </tr>
-            <tr>
-              <th scope="row">2. Semester</th>
-              <td>52 %</td>
-              <td>47 %</td>
-              <td>56</td>
-            </tr>
-            <tr>
-              <th scope="row">3. Semester</th>
-              <td>64 %</td>
-              <td>58 %</td>
-              <td>38</td>
-            </tr>
+            @if (statistik(); as daten) {
+              @for (semester of daten.semesterListe; track semester.semester) {
+                <tr>
+                  <th scope="row">{{ semester.semester }}. Semester</th>
+                  <td>{{ semester.fortschritt }} %</td>
+                  <td>{{ semester.bestandeneKurse }} %</td>
+                  <td>{{ semester.personen }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">Für diesen Jahrgang liegen keine Semesterwerte vor.</td>
+                </tr>
+              }
+            }
           </tbody>
         </table>
       </div>
-  
-      <p class="daten-hinweis">
-        Alle Werte sind Beispieldaten aus dem Design-Prototyp.
-      </p>
     </div>
   </section>
+  
+     
