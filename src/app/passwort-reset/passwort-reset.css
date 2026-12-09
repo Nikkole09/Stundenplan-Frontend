@@ -26,7 +26,7 @@
 .reset-card {
   width: 100%;
   max-width: 640px;
-  padding: 32px 32px;
+  padding: 32px;
   background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 12px;
@@ -247,6 +247,15 @@ small {
   cursor: not-allowed;
 }
 
+/* Erfolgreicher Button */
+
+.reset-button.success:disabled {
+  background: var(--primary-color);
+  color: #ffffff;
+  opacity: 1;
+  cursor: default;
+}
+
 /* Zurück zur Anmeldung */
 
 .back-link {
@@ -276,8 +285,11 @@ small {
   background: #fff3f3;
   color: #b42318;
   font-size: 13px;
+  line-height: 1.5;
   text-align: left;
 }
+
+/* Allgemeine Hinweise */
 
 .info-message {
   margin-bottom: 16px;
@@ -286,6 +298,64 @@ small {
   background: #eef4fa;
   color: #315779;
   font-size: 13px;
+}
+
+/* Erfolgreiche Passwortänderung */
+
+.success-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 18px;
+  background: #edf3e5;
+  border: 1px solid #cbd9b7;
+  border-radius: 6px;
+  color: var(--primary-color);
+  text-align: left;
+  box-sizing: border-box;
+}
+
+/* Grünes Häkchen */
+
+.success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #dce8ca;
+  color: var(--primary-color);
+}
+
+.success-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Text der Erfolgsmeldung */
+
+.success-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.success-content strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.success-content p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #63734f;
 }
 
 /* Tastaturnavigation */
@@ -322,5 +392,28 @@ a:focus-visible {
 
   .password-hint {
     font-size: 11px;
+  }
+
+  .success-message {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .success-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .success-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .success-content strong {
+    font-size: 14px;
+  }
+
+  .success-content p {
+    font-size: 12px;
   }
 }
