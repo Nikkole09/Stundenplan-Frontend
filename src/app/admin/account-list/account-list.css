@@ -1,0 +1,465 @@
+/* ============================== */
+/* 1. Allgemeiner Seitenaufbau    */
+/* ============================== */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.account-list {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: #1e293b;
+}
+
+/* Überschrift und Beschreibung der Seite */
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.page-heading h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.page-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 15px;
+}
+
+
+/* ============================== */
+/* 2. Karte der Kontenübersicht   */
+/* ============================== */
+
+.list-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.list-header {
+  margin-bottom: 24px;
+}
+
+.list-header h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.list-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+
+/* ============================== */
+/* 3. Suchfeld                    */
+/* ============================== */
+
+.search-area {
+  margin-bottom: 24px;
+}
+
+.search-area label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Suchfeld und Zurücksetzen-Button nebeneinander */
+.search-input-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-input-group input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.search-input-group input::placeholder {
+  color: #64748b;
+}
+
+.search-input-group input:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+/* Anzahl der gefundenen Benutzerkonten */
+.search-results {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+
+/* ============================== */
+/* 4. Tabelle der Benutzerkonten  */
+/* ============================== */
+
+/* Ermöglicht horizontales Scrollen bei wenig Platz */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.accounts-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+/* Kopfzeile der Tabelle */
+.accounts-table thead {
+  background: #f8fafc;
+}
+
+.accounts-table th {
+  padding: 14px 16px;
+  color: #475569;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Einzelne Tabellenzellen */
+.accounts-table td {
+  padding: 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Letzte Tabellenzeile ohne zusätzliche Trennlinie */
+.accounts-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Zeile beim Überfahren mit der Maus hervorheben */
+.accounts-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.account-name {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.account-email {
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+/* Aktionsbuttons eines Benutzerkontos */
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+
+/* ============================== */
+/* 5. Allgemeine Button-Gestaltung */
+/* ============================== */
+
+button {
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* Sichtbarer Fokus bei Tastaturbedienung */
+button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* Neutrale Buttons, beispielsweise zum Abbrechen */
+.secondary-button {
+  background: #ffffff;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
+.secondary-button:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* Button zum Zurücksetzen eines Passworts */
+.password-button {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+  white-space: nowrap;
+}
+
+.password-button:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+/* Button zum Anfragen einer Kontolöschung */
+.delete-button {
+  background: #fff1f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.delete-button:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+/* Roter Button zum endgültigen Bestätigen */
+.confirm-delete-button {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.confirm-delete-button:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+
+/* ============================== */
+/* 6. Leere Kontenliste            */
+/* ============================== */
+
+.empty-state {
+  padding: 40px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.empty-state h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.empty-state button {
+  margin-top: 18px;
+}
+
+
+/* ============================== */
+/* 7. Erfolgsmeldung               */
+/* ============================== */
+
+.success-message {
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+/* ============================== */
+/* 8. Anzeige des Einmal-Passworts */
+/* ============================== */
+
+.password-card {
+  margin-top: 20px;
+  padding: 24px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+}
+
+.password-card h2 {
+  margin: 0 0 12px;
+  color: #92400e;
+  font-size: 18px;
+}
+
+.password-card p {
+  margin: 0 0 8px;
+  color: #78350f;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.password-email {
+  overflow-wrap: anywhere;
+}
+
+/* Das Passwort optisch hervorheben */
+.password-display {
+  margin: 16px 0;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.password-display code {
+  color: #78350f;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+
+.password-card .password-hint {
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+
+/* ============================== */
+/* 9. Bestätigungs-Pop-up          */
+/* ============================== */
+
+/* Dunkler Hintergrund des nativen Dialogfensters */
+.confirmation-modal::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+/* Weißes Dialogfenster in der Bildschirmmitte */
+.confirmation-modal {
+  width: calc(100% - 40px);
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 28px;
+  background: #ffffff;
+  color: #1e293b;
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.confirmation-modal h2 {
+  margin: 0 0 12px;
+  font-size: 21px;
+  color: #1e293b;
+}
+
+.confirmation-modal p {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Informationen zum ausgewählten Benutzerkonto */
+.delete-account-info {
+  margin: 18px 0;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.delete-account-info strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #1e293b;
+}
+
+/* Warnhinweis vor dem Löschen */
+.confirmation-modal .delete-warning {
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Abbrechen und Löschen nebeneinander */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+
+/* ============================== */
+/* 10. Anpassung für kleine Geräte */
+/* ============================== */
+
+@media (max-width: 600px) {
+
+  .page-heading h1 {
+    font-size: 24px;
+  }
+
+  .list-card,
+  .password-card {
+    padding: 16px;
+  }
+
+  /* Suchfeld und Button untereinander anzeigen */
+  .search-input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .confirmation-modal {
+    padding: 20px;
+  }
+
+  /* Dialogbuttons untereinander anzeigen */
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-actions button {
+    width: 100%;
+  }
+}
+
+/* Animationen bei entsprechender Systemeinstellung deaktivieren */
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}

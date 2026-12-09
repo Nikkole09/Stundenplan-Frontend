@@ -1,0 +1,285 @@
+<!-- Kontenübersicht für Professor:innen oder Studierende -->
+<section class="account-list">
+
+
+  <!-- 1. Überschrift   -->
+
+  <div class="page-heading">
+    <h1>{{ ueberschrift() }}</h1>
+    <p>Benutzerkonten suchen und verwalten.</p>
+  </div>
+
+  
+  <!-- 2. Suchfunktion   -->
+
+  <div class="list-card">
+
+    <div class="list-header">
+      <div>
+        <h2>Kontenübersicht</h2>
+        <p>{{ gesamtanzahl() }} Benutzerkonten insgesamt</p>
+      </div>
+    </div>
+
+    <div class="search-area">
+
+      <label for="account-search">
+        Benutzerkonto suchen
+      </label>
+
+      <div class="search-input-group">
+
+        <!-- Suchbegriff bei jeder Eingabe aktualisieren -->
+        <input
+          #suchfeld
+          id="account-search"
+          type="search"
+          placeholder="Nach Name oder E-Mail suchen..."
+          [value]="suchbegriff()"
+          (input)="sucheAktualisieren($any($event.target).value)"
+        />
+
+        <!-- Suchfeld leeren -->
+        @if (suchbegriff()) {
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="sucheZuruecksetzen()"
+          >
+            Zurücksetzen
+          </button>
+        }
+
+      </div>
+
+      <!-- Anzahl der gefundenen Konten -->
+      <p class="search-results" aria-live="polite">
+        {{ trefferanzahl() }} von {{ gesamtanzahl() }}
+        Konten werden angezeigt
+      </p>
+
+    </div>
+
+    
+    <!-- 3. Kontenliste  -->
+
+    @if (gefilterteKonten().length > 0) {
+
+      <div class="table-container">
+
+        <table class="accounts-table">
+
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">E-Mail-Adresse</th>
+              <th scope="col">Aktionen</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <!-- Alle passenden Benutzerkonten anzeigen -->
+            @for (konto of gefilterteKonten(); track konto.id) {
+
+              <tr>
+
+                <td class="account-name">
+                  {{ konto.name }}
+                </td>
+
+                <td class="account-email">
+                  {{ konto.email }}
+                </td>
+
+                <td>
+                  <div class="account-actions">
+
+                    <!-- Neues Passwort anfordern -->
+                    <button
+                      type="button"
+                      class="password-button"
+                      [attr.aria-label]="'Passwort neu für ' + konto.name"
+                      (click)="passwortZuruecksetzen(konto)"
+                    >
+                      Passwort neu
+                    </button>
+
+                    <!-- Löschen des Kontos anfragen -->
+                    <button
+                      type="button"
+                      class="delete-button"
+                      [attr.aria-label]="'Konto löschen: ' + konto.name"
+                      (click)="loeschenAnfragen(konto)"
+                    >
+                      Löschen
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    } @else {
+
+      <!-- Anzeige, wenn keine passenden Konten vorhanden sind -->
+      <div class="empty-state">
+
+        @if (suchbegriff().trim()) {
+
+          <h3>Keine Konten gefunden</h3>
+
+          <p>
+            Zu deinem Suchbegriff wurden keine
+            passenden Benutzerkonten gefunden.
+          </p>
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="sucheZuruecksetzen()"
+          >
+            Suche zurücksetzen
+          </button>
+
+        } @else {
+
+          <h3>Keine Benutzerkonten vorhanden</h3>
+
+          <p>
+            Für diesen Kontotyp sind momentan
+            keine Benutzerkonten vorhanden.
+          </p>
+
+        }
+
+      </div>
+
+    }
+
+  </div>
+
+
+  <!-- 4. Erfolgsmeldung  -->
+  
+  @if (erfolgsmeldung()) {
+
+    <div class="success-message" role="status">
+      {{ erfolgsmeldung() }}
+    </div>
+
+  }
+
+
+  <!-- 5. Neues Einmal-Passwort       -->
+  
+  @if (neuesPasswort() && kontoMitNeuemPasswort(); as konto) {
+
+    <div class="password-card">
+
+      <h2>Neues Einmal-Passwort</h2>
+
+      <p>
+        Für das Benutzerkonto von
+        <strong>{{ konto.name }}</strong>
+        wurde ein neues Passwort erstellt.
+      </p>
+
+      <p class="password-email">
+        {{ konto.email }}
+      </p>
+
+      <!-- Vorübergehende Anzeige des Beispielpassworts -->
+      <div class="password-display">
+        <code>{{ neuesPasswort() }}</code>
+      </div>
+
+      <p class="password-hint">
+        Das Passwort wird nur vorübergehend angezeigt.
+        Aktuell handelt es sich um ein Beispielpasswort
+        ohne Backend-Anbindung.
+      </p>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="passwortAusblenden()"
+      >
+        Passwort ausblenden
+      </button>
+
+    </div>
+
+  }
+
+
+  <!-- 6. Bestätigungs-Pop-up    -->
+
+   <!-- Natives Dialogfenster für eine barrierefreie Bedienung -->
+  <dialog
+    #loeschDialog
+    class="confirmation-modal"
+    aria-labelledby="delete-title"
+    aria-describedby="delete-description"
+    (cancel)="$event.preventDefault(); loeschenAbbrechen()"
+  >
+
+    <h2 id="delete-title">
+      Benutzerkonto löschen?
+    </h2>
+
+    <p id="delete-description">
+      Möchtest du dieses Benutzerkonto wirklich löschen?
+    </p>
+
+    <!-- Informationen zum ausgewählten Konto -->
+    @if (kontoZumLoeschen(); as konto) {
+
+      <div class="delete-account-info">
+
+        <strong>{{ konto.name }}</strong>
+
+        <p>{{ konto.email }}</p>
+
+      </div>
+
+    }
+
+    <p class="delete-warning">
+      Diese Aktion kann nicht rückgängig gemacht werden.
+    </p>
+
+    <div class="modal-actions">
+
+      <!-- Abbrechen erhält beim Öffnen automatisch den Fokus -->
+      <button
+        type="button"
+        class="secondary-button"
+        autofocus
+        (click)="loeschenAbbrechen()"
+      >
+        Abbrechen
+      </button>
+
+      <!-- Löschen bestätigen -->
+      <button
+        type="button"
+        class="confirm-delete-button"
+        (click)="loeschenBestaetigen()"
+      >
+        Konto löschen
+      </button>
+
+    </div>
+
+  </dialog>
+
+</section>
