@@ -67,11 +67,12 @@
         </p>
 
          <!-- Übersichtskarten für einen schnellen Überblick.
-          Die Zahlen sind momentan nur Beispieldaten.
-          Später sollen die tatsächlichen Zahlen aus dem Backend
-          geladen und hier angezeigt werden.
-          Durch Anklicken einer Karte gelangt man direkt
-          zum entsprechenden Verwaltungsbereich. -->
+         Die Anzahl der Professoren- und Studierendenkonten
+         wird automatisch aus dem gemeinsamen Datenservice berechnet.
+         Die Anzahl der offenen Kontoanfragen ist noch ein Beispielwert.
+         Später werden die tatsächlichen Daten aus dem Backend geladen.
+         Durch Anklicken einer Karte gelangt man direkt
+         zum entsprechenden Verwaltungsbereich. -->
         <div class="dashboard-cards">
 
           <!-- Anzahl der offenen Professorenkonto-Anfragen -->
@@ -84,14 +85,14 @@
           <!-- Anzahl der vorhandenen Professorenkonten -->
           <button type="button" class="dashboard-card"
                   (click)="bereichWechseln('professoren')">
-            <h2>12</h2>
+            <h2>{{ anzahlProfessoren() }}</h2>
             <p>Professor:innen</p>
           </button>
 
           <!-- Anzahl der vorhandenen Studierendenkonten -->
           <button type="button" class="dashboard-card"
                   (click)="bereichWechseln('studierende')">
-            <h2>84</h2>
+            <h2>{{ anzahlStudierende() }}</h2>
             <p>Studierende</p>
           </button>
 
@@ -117,26 +118,17 @@
         <p>Dieser Bereich befindet sich noch in Entwicklung.</p>
       }
 
-      <!-- Bereich für die Verwaltung vorhandener Professorenkonten.
-        Hier sollen später Konten angezeigt, gesucht und gelöscht
-        sowie Passwörter zurückgesetzt werden können. -->
+            <!-- Kontenliste zur Verwaltung vorhandener Professorenkonten.
+        Der Kontotyp bestimmt, welche Benutzerkonten angezeigt werden. -->
       @case ('professoren') {
-        <h1>Professor:innen verwalten</h1>
-        <p class="subtitle">
-          Hier können Professorenkonten verwaltet werden.
-        </p>
-        <p>Dieser Bereich befindet sich noch in Entwicklung.</p>
+        <app-account-list kontotyp="professor"></app-account-list>
       }
 
-       <!-- Bereich für die Verwaltung vorhandener Studierendenkonten.
-        Hier sollen später Konten angezeigt, gesucht und gelöscht
-        sowie Passwörter zurückgesetzt werden können. -->
+      <!-- Dieselbe Kontenlisten-Komponente für Studierendenkonten.
+        Dadurch müssen die Verwaltungsfunktionen nicht doppelt
+        programmiert werden. -->
       @case ('studierende') {
-        <h1>Studierende verwalten</h1>
-        <p class="subtitle">
-          Hier können Studierendenkonten verwaltet werden.
-        </p>
-        <p>Dieser Bereich befindet sich noch in Entwicklung.</p>
+        <app-account-list kontotyp="studierende"></app-account-list>
       }
 
       <!-- Formular zur manuellen Erstellung von Professoren- und Studierendenkonten einbinden. -->
