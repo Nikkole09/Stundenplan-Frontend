@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -8,6 +8,7 @@ import {
 } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
+
 
 interface LoginResponse {
   token: string;
@@ -32,7 +33,8 @@ export class Login {
   constructor(
     private fb: FormBuilder,
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    private changeDetector: ChangeDetectorRef
   ) {
     this.loginForm = this.fb.group({
       email: ['', [
@@ -102,6 +104,7 @@ export class Login {
         } else {
           this.errorMessage = 'Anmeldung fehlgeschlagen.';
         }
+        this.changeDetector.markForCheck();
       }
     });
   }
