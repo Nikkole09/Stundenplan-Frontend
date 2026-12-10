@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
-  ReactiveFormsModule,
+  ReactiveFormsModule, 
   Validators
 } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -12,7 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 interface LoginResponse {
   token: string;
   tokenType: string;
-  roles: string[];
+  roles: string[]; 
 }
 
 @Component({
@@ -39,7 +39,9 @@ export class Login {
         Validators.required,
         Validators.email,
         Validators.pattern(
-          /^[^\s@]+@student\.htw-berlin\.de$/i
+          ///^[^\s@]+@student\.htw-berlin\.de$/i
+          /^[^\s@]+@(?:student\.)?htw-berlin\.de$/i
+
         )
       ]],
       password: ['', [
@@ -85,7 +87,9 @@ export class Login {
         }
 
         sessionStorage.setItem('token', response.token);
-        void this.router.navigate(['/uebersicht']);
+        //void this.router.navigate(['/uebersicht']);
+        const ziel = response.roles.includes('ROLE_PROF') ? '/statistik' : '/uebersicht';
+        void this.router.navigate([ziel]);
       },
 
       error: (error) => {
