@@ -10,85 +10,78 @@
       Anonym: keine Namen, keine Einzelnoten.
     </p>
   
-    <!-- Die Kohorte und alle Zahlen sind zunächst Beispieldaten. -->
+    
     <div class="auswahl">
       <div>
         <label for="kohorte">Kohorte</label>
-        <select id="kohorte">
-          <option value="ws2526">WS 25/26</option>
+        <select id="kohorte" #kohortenAuswahl
+                (change)="ladeStatistik(kohortenAuswahl.value)">
+          <option>WiSe 2026/27</option>
+          <option selected>WiSe 2025/26</option>
+          <option>WiSe 2024/25</option>
+          <option>WiSe 2023/24</option>
+          <option>WiSe 2022/23</option>
+          <option>WiSe 2021/22</option>
+          <option>WiSe 2020/21</option>
         </select>
       </div>
-      <span class="kleiner-text">Beispieldaten · WS 25/26</span>
-    </div>
-  
+    </div>  
+    
     <div class="uebersicht">
       <!-- Zeigt den durchschnittlichen Fortschritt der Kohorte. -->
       <article class="fortschritt-box">
         <h2>Durchschnittlicher Studienfortschritt</h2>
-        <p class="gesamtwert">58<span>%</span></p>
-  
-        <div class="gesamtbalken" aria-hidden="true">
-          <span></span>
-        </div>
-  
-        <p class="box-hinweis">Über alle Semester der Kohorte WS 25/26</p>
+        @if (statistik(); as daten) {
+          <p class="gesamtwert">{{ daten.durchschnittFortschritt }}<span>%</span></p>
+
+          <div class="gesamtbalken" aria-hidden="true">
+            <span [style.width.%]="daten.durchschnittFortschritt"></span>
+          </div>
+
+          <p class="box-hinweis">Über alle Semester der Kohorte {{ daten.kohorte }}</p>
+        } @else if (fehlermeldung()) {
+          <p>{{ fehlermeldung() }}</p>
+        } @else {
+          <p>Statistik wird geladen …</p>
+        }
       </article>
   
-      <!-- Die Balkenhöhe entspricht dem Prozentwert.
-           Dieselben Werte stehen auch in der Tabelle. -->
+      <!-- Die Balkenhöhe entspricht dem Prozentwert. -->
       <article class="diagramm-box">
-        <p class="eyebrow">Semester 1–3</p>
         <h2>Fortschritt je Semester</h2>
-  
-        <div class="legende">
-          <span><i class="farbe"></i>Fortschritt</span>
-          <span><i class="muster"></i>Bestandene Kurse</span>
-        </div>
-  
-        <div class="diagramm" aria-hidden="true">
-          <div class="balkengruppe">
-            <div class="balkenpaar">
-              <div class="balken farbe" style="height: 40%">
-                <span>40</span>
-              </div>
-              <div class="balken muster" style="height: 34%">
-                <span>34</span>
-              </div>
+      
+        @if (statistik(); as daten) {
+          @if (daten.semesterListe.length > 0) {
+            <div class="legende">
+              <span><i class="farbe"></i>Fortschritt</span>
+              <span><i class="muster"></i>Bestandene Kurse</span>
             </div>
-            <p>1. Sem.</p>
-          </div>
-  
-          <div class="balkengruppe">
-            <div class="balkenpaar">
-              <div class="balken farbe" style="height: 52%">
-                <span>52</span>
-              </div>
-              <div class="balken muster" style="height: 47%">
-                <span>47</span>
-              </div>
+      
+            <div class="diagramm" aria-hidden="true">
+              @for (semester of daten.semesterListe; track semester.semester) {
+                <div class="balkengruppe">
+                  <div class="balkenpaar">
+                    <div class="balken farbe" [style.height.%]="semester.fortschritt">
+                      <span>{{ semester.fortschritt }}</span>
+                    </div>
+                    <div class="balken muster" [style.height.%]="semester.bestandeneKurse">
+                      <span>{{ semester.bestandeneKurse }}</span>
+                    </div>
+                  </div>
+                  <p>{{ semester.semester }}. Sem.</p>
+                </div>
+              }
             </div>
-            <p>2. Sem.</p>
-          </div>
-  
-          <div class="balkengruppe">
-            <div class="balkenpaar">
-              <div class="balken farbe" style="height: 64%">
-                <span>64</span>
-              </div>
-              <div class="balken muster" style="height: 58%">
-                <span>58</span>
-              </div>
-            </div>
-            <p>3. Sem.</p>
-          </div>
-        </div>
+          } @else {
+            <p>Für diesen Jahrgang liegen keine Semesterwerte vor.</p>
+          }
+        }
       </article>
     </div>
   
-    <!-- Die Tabelle enthält nur zusammengefasste Beispielwerte. -->
+    
     <div class="tabelle-box">
       <div class="tabellenkopf">
-        <p class="eyebrow">Kohorte WS 25/26 · Semester 1–3</p>
         <h2>Semester im Vergleich</h2>
         <p class="kleiner-text">Werte in Prozent · Personen als Anzahl</p>
       </div>
@@ -96,8 +89,7 @@
       <div class="tabelle-scroll">
         <table>
           <caption class="nur-vorlesbar">
-            Beispielstatistik der Kohorte WS 25/26
-          </caption>
+            Semesterstatistik der ausgewählten Kohorte          </caption>
           <thead>
             <tr>
               <th scope="col">Semester</th>
@@ -107,30 +99,24 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="row">1. Semester</th>
-              <td>40 %</td>
-              <td>34 %</td>
-              <td>68</td>
-            </tr>
-            <tr>
-              <th scope="row">2. Semester</th>
-              <td>52 %</td>
-              <td>47 %</td>
-              <td>56</td>
-            </tr>
-            <tr>
-              <th scope="row">3. Semester</th>
-              <td>64 %</td>
-              <td>58 %</td>
-              <td>38</td>
-            </tr>
+            @if (statistik(); as daten) {
+              @for (semester of daten.semesterListe; track semester.semester) {
+                <tr>
+                  <th scope="row">{{ semester.semester }}. Semester</th>
+                  <td>{{ semester.fortschritt }} %</td>
+                  <td>{{ semester.bestandeneKurse }} %</td>
+                  <td>{{ semester.personen }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">Für diesen Jahrgang liegen keine Semesterwerte vor.</td>
+                </tr>
+              }
+            }
           </tbody>
         </table>
       </div>
-  
-      <p class="daten-hinweis">
-        Alle Werte sind Beispieldaten aus dem Design-Prototyp.
-      </p>
     </div>
   </section>
+  
+     
