@@ -2,10 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { AccountCreate } from './account-create/account-create';
 import { AccountList } from './account-list/account-list';
 import { AccountListData } from './account-list/account-list-data';
+import { AccountRequests } from './account-requests/account-requests';
+import { AccountRequestsData } from './account-requests/account-requests-data';
 
 // Hier wird festgelegt, welche HTML- und CSS-Dateien zu unserer Admin-Komponente gehören
 @Component({
-  imports: [AccountCreate, AccountList],
+  imports: [AccountCreate, AccountList, AccountRequests],
   selector: 'app-admin',
   styleUrl: './admin.css',
   templateUrl: './admin.html',
@@ -21,8 +23,15 @@ export class Admin {
   // Zeigt die aktuelle Anzahl der Professorenkonten an
   readonly anzahlProfessoren = this.accountListData.anzahlProfessoren;
 
-  // Zeigt die aktuelle Anzahl der Studierendenkonten an
-  readonly anzahlStudierende = this.accountListData.anzahlStudierende;
+    readonly anzahlStudierende = this.accountListData.anzahlStudierende;
+
+  // Holt die Kontoanfragen aus dem gemeinsamen Datenservice
+  private readonly accountRequestsData = inject(AccountRequestsData);
+
+  // Zeigt an, wie viele Anfragen noch bearbeitet werden müssen
+  readonly anzahlOffeneAnfragen = this.accountRequestsData.anzahlOffeneAnfragen;
+
+  // Diese Funktion wird aufgerufen, wenn ein Navigationsbutton oder eine Übersichtskarte angeklickt wird.
 
   // Diese Funktion wird aufgerufen, wenn ein Navigationsbutton oder eine Übersichtskarte angeklickt wird.
   // Der übergebene Bereich wird als aktiver Bereich gespeichert (dadurch wird automatisch der passende Inhalt angezeigt)

@@ -1,0 +1,330 @@
+<section class="account-requests">
+
+  <!-- Überschrift der Seite -->
+  <div class="page-heading">
+    <h1>Professorenkonto-Anfragen</h1>
+    <p>Verwalte eingehende Anfragen zur Erstellung eines Professorenkontos.</p>
+  </div>
+
+
+  <!-- Übersicht über die Anfragen -->
+  <div class="request-overview">
+
+    <div class="overview-card open-card">
+      <span>Offene Anfragen</span>
+      <strong>{{ anzahlOffeneAnfragen() }}</strong>
+    </div>
+
+    <div class="overview-card approved-card">
+      <span>Bestätigt</span>
+      <strong>{{ anzahlBestaetigteAnfragen() }}</strong>
+    </div>
+
+    <div class="overview-card rejected-card">
+      <span>Abgelehnt</span>
+      <strong>{{ anzahlAbgelehnteAnfragen() }}</strong>
+    </div>
+
+  </div>
+
+
+  <!-- Posteingang -->
+  <div class="inbox-card">
+
+    <div class="inbox-heading">
+      <h2>Posteingang</h2>
+
+      <span class="request-count">
+        {{ anzahlOffeneAnfragen() }} offen
+      </span>
+    </div>
+
+
+    <!-- Über die Filter kann zwischen den Status gewechselt werden. -->
+    <div class="request-filters"
+         role="group"
+         aria-label="Anfragen nach Status filtern">
+
+      <button
+        id="filter-alle"
+        type="button"
+        [class.active]="aktiverFilter() === 'Alle'"
+        [attr.aria-pressed]="aktiverFilter() === 'Alle'"
+        (click)="filterWechseln('Alle')">
+        Alle
+      </button>
+
+      <button
+        type="button"
+        [class.active]="aktiverFilter() === 'Offen'"
+        [attr.aria-pressed]="aktiverFilter() === 'Offen'"
+        (click)="filterWechseln('Offen')">
+        Offen
+      </button>
+
+      <button
+        type="button"
+        [class.active]="aktiverFilter() === 'Bestätigt'"
+        [attr.aria-pressed]="aktiverFilter() === 'Bestätigt'"
+        (click)="filterWechseln('Bestätigt')">
+        Bestätigt
+      </button>
+
+      <button
+        type="button"
+        [class.active]="aktiverFilter() === 'Abgelehnt'"
+        [attr.aria-pressed]="aktiverFilter() === 'Abgelehnt'"
+        (click)="filterWechseln('Abgelehnt')">
+        Abgelehnt
+      </button>
+
+    </div>
+
+
+    <!-- Liste der Anfragen -->
+    @if (gefilterteAnfragen().length > 0) {
+
+      <div class="request-list">
+
+        @for (anfrage of gefilterteAnfragen(); track anfrage.id) {
+
+          <article class="request-item">
+
+            <div class="request-header">
+
+              <div class="request-info">
+
+                <div class="mail-icon" aria-hidden="true">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                    <path d="m3 7 9 6 9-6"/>
+
+                  </svg>
+                </div>
+
+                <div class="request-details">
+
+                  <h3>{{ anfrage.email }}</h3>
+
+                  <p>
+                    Angefragt am
+                    <time [attr.datetime]="anfrage.datum">
+                      {{ datumFormatieren(anfrage.datum) }}
+                    </time>
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              <!-- Die Farbe richtet sich nach dem aktuellen Status -->
+              <span
+                class="request-status"
+                [class.status-open]="anfrage.status === 'Offen'"
+                [class.status-approved]="anfrage.status === 'Bestätigt'"
+                [class.status-rejected]="anfrage.status === 'Abgelehnt'">
+
+                {{ anfrage.status }}
+
+              </span>
+
+            </div>
+
+
+            <!-- Nur offene Anfragen können bearbeitet werden -->
+            @if (anfrage.status === 'Offen') {
+
+              <div class="request-actions">
+
+                <button
+                  type="button"
+                  class="reject-button"
+                  [attr.aria-label]="'Anfrage von ' + anfrage.email + ' ablehnen'"
+                  (click)="aktionAnfragen(anfrage, 'Abgelehnt')">
+
+                  Ablehnen
+
+                </button>
+
+                <button
+                  type="button"
+                  class="approve-button"
+                  [attr.aria-label]="'Anfrage von ' + anfrage.email + ' bestätigen'"
+                  (click)="aktionAnfragen(anfrage, 'Bestätigt')">
+
+                  Bestätigen
+
+                </button>
+
+              </div>
+
+            }
+
+          </article>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <!-- Hinweis, wenn keine passenden Anfragen vorhanden sind -->
+      <div class="empty-state">
+
+        @switch (aktiverFilter()) {
+
+          @case ('Offen') {
+            <h3>Keine offenen Anfragen</h3>
+            <p>Alle eingegangenen Anfragen wurden bearbeitet.</p>
+          }
+
+          @case ('Bestätigt') {
+            <h3>Keine bestätigten Anfragen</h3>
+            <p>Es wurden noch keine Anfragen bestätigt.</p>
+          }
+
+          @case ('Abgelehnt') {
+            <h3>Keine abgelehnten Anfragen</h3>
+            <p>Es wurden noch keine Anfragen abgelehnt.</p>
+          }
+
+          @default {
+            <h3>Keine Anfragen vorhanden</h3>
+            <p>Neue Professorenkonto-Anfragen erscheinen hier.</p>
+          }
+
+        }
+
+        @if (aktiverFilter() !== 'Alle') {
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="filterWechseln('Alle')">
+
+            Alle Anfragen anzeigen
+
+          </button>
+
+        }
+
+      </div>
+
+    }
+
+  </div>
+
+
+  <!-- Rückmeldung nach dem Bearbeiten einer Anfrage -->
+  <div role="status">
+
+    @if (erfolgsmeldung()) {
+
+      <div class="success-message">
+        {{ erfolgsmeldung() }}
+      </div>
+
+    }
+
+  </div>
+
+
+  <!-- Vor dem Bestätigen oder Ablehnen noch einmal nachfragen -->
+  <dialog
+    #bestaetigungsDialog
+    class="confirmation-modal"
+    aria-labelledby="dialog-title"
+    aria-describedby="dialog-description"
+    (cancel)="$event.preventDefault(); aktionAbbrechen()">
+
+    <h2 id="dialog-title">
+
+      @if (ausgewaehlteAktion() === 'Bestätigt') {
+        Anfrage bestätigen?
+      } @else {
+        Anfrage ablehnen?
+      }
+
+    </h2>
+
+    <p id="dialog-description">
+
+      @if (ausgewaehlteAktion() === 'Bestätigt') {
+        Möchtest du diese Professorenkonto-Anfrage wirklich bestätigen?
+      } @else {
+        Möchtest du diese Professorenkonto-Anfrage wirklich ablehnen?
+      }
+
+    </p>
+
+
+    <!-- Damit klar ist, welche Anfrage gerade bearbeitet wird -->
+    @if (ausgewaehlteAnfrage(); as anfrage) {
+
+      <div class="selected-request">
+
+        <strong>{{ anfrage.email }}</strong>
+
+        <p>Angefragt am {{ datumFormatieren(anfrage.datum) }}</p>
+
+      </div>
+
+    }
+
+    <p class="simulation-hint">
+      Aktuell wird nur der Status geändert.
+      Es werden keine Konten erstellt oder E-Mails verschickt.
+    </p>
+
+    <div class="modal-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        autofocus
+        (click)="aktionAbbrechen()">
+
+        Abbrechen
+
+      </button>
+
+      @if (ausgewaehlteAktion() === 'Bestätigt') {
+
+        <button
+          type="button"
+          class="approve-button"
+          (click)="aktionBestaetigen()">
+
+          Bestätigen
+
+        </button>
+
+      } @else {
+
+        <button
+          type="button"
+          class="reject-button"
+          (click)="aktionBestaetigen()">
+
+          Ablehnen
+
+        </button>
+
+      }
+
+    </div>
+
+  </dialog>
+
+</section>
