@@ -2,6 +2,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 // Import der Admin-Komponente, die getestet werden soll
 import { Admin } from './admin';
+import { AccountRequestsData } from './account-requests/account-requests-data';
 
 // Gruppiert alle Tests der Admin-Komponente
 describe('Admin', () => {
@@ -171,6 +172,127 @@ describe('Admin', () => {
     const heading = formular.querySelector('h1');
 
     expect(heading.textContent).toContain('Neues Konto erstellen');
+  });
+ 
+  // ==================== Test 9: Posteingang anzeigen ====================
+
+  it('sollte den Posteingang über die Navigation anzeigen', async () => {
+    const buttons = fixture.nativeElement.querySelectorAll(
+      '.admin-navigation button'
+    );
+
+    buttons[1].click();
+
+    await fixture.whenStable();
+
+    const posteingang = fixture.nativeElement.querySelector(
+      'app-account-requests'
+    );
+
+    expect(posteingang).not.toBeNull();
+
+    expect(posteingang.querySelectorAll(
+      '.request-item'
+    ).length).toBe(5);
+  });
+
+
+   // ==================== Test 10: Posteingang über Übersichtskarte erreichbar ====================
+
+  it('sollte den Posteingang über die Dashboard-Karte anzeigen', async () => {
+    const karte = fixture.nativeElement.querySelector(
+      '.dashboard-card'
+    );
+
+    karte.click();
+
+    await fixture.whenStable();
+
+    expect(component.aktiverBereich()).toBe('kontoanfragen');
+
+    expect(fixture.nativeElement.querySelector(
+      'app-account-requests'
+    )).not.toBeNull();
+  });
+
+
+  // ==================== Test 11: Anzahl offener Anfragen in Übersicht ====================
+  
+
+  it('sollte die richtige Anzahl offener Anfragen anzeigen', () => {
+    expect(component.anzahlOffeneAnfragen()).toBe(3);
+
+    const anzahl = fixture.nativeElement.querySelector(
+      '.dashboard-card h2'
+    );
+
+    expect(anzahl.textContent.trim()).toBe('3');
+  });
+
+
+  // ==================== Test 12: Zahl im Dashboard nach Bearbeitung ====================
+
+  it('sollte die Anzahl offener Anfragen im Dashboard aktualisieren', async () => {
+    const service = TestBed.inject(AccountRequestsData);
+
+    service.anfrageBestaetigen(1);
+
+    await fixture.whenStable();
+
+    expect(component.anzahlOffeneAnfragen()).toBe(2);
+
+    const anzahl = fixture.nativeElement.querySelector(
+      '.dashboard-card h2'
+    );
+
+    expect(anzahl.textContent.trim()).toBe('2');
+
+    service.anfrageAblehnen(2);
+
+    await fixture.whenStable();
+
+    expect(component.anzahlOffeneAnfragen()).toBe(1);
+    expect(anzahl.textContent.trim()).toBe('1');
+  });
+
+
+  // ==================== Test 13: Bearbeitete Anfragen sollen beim Wechseln der Seite erhalten bleiben ====================
+
+  it('sollte bearbeitete Anfragen beim Navigationswechsel behalten', async () => {
+    const service = TestBed.inject(AccountRequestsData);
+
+    component.bereichWechseln('kontoanfragen');
+
+    await fixture.whenStable();
+
+    service.anfrageBestaetigen(1);
+    service.anfrageAblehnen(2);
+
+    component.bereichWechseln('uebersicht');
+
+    await fixture.whenStable();
+
+    expect(component.anzahlOffeneAnfragen()).toBe(1);
+
+    component.bereichWechseln('kontoanfragen');
+
+    await fixture.whenStable();
+
+    const posteingang = fixture.nativeElement.querySelector(
+      'app-account-requests'
+    );
+
+    expect(posteingang.querySelectorAll(
+      '.status-open'
+    ).length).toBe(1);
+
+    expect(posteingang.querySelectorAll(
+      '.status-approved'
+    ).length).toBe(2);
+
+    expect(posteingang.querySelectorAll(
+      '.status-rejected'
+    ).length).toBe(2);
   });
 
 });

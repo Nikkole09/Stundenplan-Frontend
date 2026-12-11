@@ -66,19 +66,16 @@
           Willkommen im Verwaltungsbereich des Studienplaners.
         </p>
 
-         <!-- Übersichtskarten für einen schnellen Überblick.
-         Die Anzahl der Professoren- und Studierendenkonten
-         wird automatisch aus dem gemeinsamen Datenservice berechnet.
-         Die Anzahl der offenen Kontoanfragen ist noch ein Beispielwert.
-         Später werden die tatsächlichen Daten aus dem Backend geladen.
-         Durch Anklicken einer Karte gelangt man direkt
-         zum entsprechenden Verwaltungsbereich. -->
+          <!-- Die Übersichtskarten zeigen, wie viele Konten und offene Anfragen es gibt.
+         Die Zahlen aktualisieren sich automatisch über die jeweiligen Datenservices.
+         Momentan arbeiten wir noch mit Beispieldaten.
+         Durch Anklicken einer Karte gelangt man direkt zum passenden Bereich. -->
         <div class="dashboard-cards">
 
           <!-- Anzahl der offenen Professorenkonto-Anfragen -->
           <button type="button" class="dashboard-card"
                   (click)="bereichWechseln('kontoanfragen')">
-            <h2>3</h2>
+             <h2>{{ anzahlOffeneAnfragen() }}</h2>
             <p>Offene Kontoanfragen</p>
           </button>
 
@@ -106,16 +103,9 @@
         </div>
       }
 
-       <!-- Bereich für eingehende Professorenkonto-Anfragen.
-        Hier sollen später Anfragen angezeigt, angenommen
-        oder abgelehnt werden können.
-        Die eigentliche Funktion wird in einem späteren Task umgesetzt. -->
+            <!-- Posteingang, in dem Professorenkonto-Anfragen bearbeitet werden können. -->
       @case ('kontoanfragen') {
-        <h1>Professorenkonto-Anfragen</h1>
-        <p class="subtitle">
-          Hier können eingehende Kontoanfragen verwaltet werden.
-        </p>
-        <p>Dieser Bereich befindet sich noch in Entwicklung.</p>
+        <app-account-requests></app-account-requests>
       }
 
             <!-- Kontenliste zur Verwaltung vorhandener Professorenkonten.
