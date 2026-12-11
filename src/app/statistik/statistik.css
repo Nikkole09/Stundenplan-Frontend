@@ -307,4 +307,14 @@
     td {
       padding: 14px;
     }
+    tr.auffaellig > th,
+tr.auffaellig > td {
+  background-color: #fff1d6;
+}
+
+.semester-hinweis {
+  margin: 0.25rem 0 0;
+  color: #704300;
+  font-weight: 600;
   }
+}

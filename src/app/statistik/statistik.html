@@ -101,12 +101,17 @@
           <tbody>
             @if (statistik(); as daten) {
               @for (semester of daten.semesterListe; track semester.semester) {
-                <tr>
-                  <th scope="row">{{ semester.semester }}. Semester</th>
-                  <td>{{ semester.fortschritt }} %</td>
-                  <td>{{ semester.bestandeneKurse }} %</td>
-                  <td>{{ semester.personen }}</td>
-                </tr>
+                <tr [class.auffaellig]="auffaelligeSemester().includes(semester.semester)">                 
+                  <th scope="row">
+                  {{ semester.semester }}. Semester
+                  @if (auffaelligeSemester().includes(semester.semester)) {
+                    <p class="semester-hinweis">Kurs anpassen?</p>
+                  }
+                </th>
+                <td>{{ semester.fortschritt }} %</td>
+                <td>{{ semester.bestandeneKurse }} %</td>
+                <td>{{ semester.personen }}</td>
+              </tr>
               } @empty {
                 <tr>
                   <td colspan="4">Für diesen Jahrgang liegen keine Semesterwerte vor.</td>
