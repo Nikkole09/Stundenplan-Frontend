@@ -5,7 +5,9 @@
 }
 
 .header-content {
-  max-width: 1200px;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
   height: 78px;
   margin: 0 auto;
   padding: 0 32px;
@@ -86,24 +88,135 @@
   max-width: 150px;
 }
 
+/* Dark-/Light-Umschalter */
+
+.theme-switch {
+  position: relative;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 84px;
+  height: 38px;
+  padding: 3px;
+  box-sizing: border-box;
+
+  background-color: #e7eddf;
+  border: 1px solid #d3ddc8;
+  border-radius: 30px;
+
+  flex-shrink: 0;
+  transition: background-color 0.3s ease,
+              border-color 0.3s ease;
+}
+
+/* Beweglicher weißer Kreis */
+
+.theme-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+
+  width: 30px;
+  height: 30px;
+
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+/* Buttons für Sonne und Mond */
+
+.theme-button {
+  position: relative;
+  z-index: 1;
+
+  width: 30px;
+  height: 30px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+
+  color: #7c8478;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+/* SVG-Symbole */
+
+.theme-button svg {
+  width: 20px;
+  height: 20px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Ausgewählter Light-Modus */
+
+.theme-button.aktiv {
+  color: #57871c;
+}
+
+/* Dark-Modus */
+
+.theme-switch.dark {
+  background-color: #30363c;
+  border-color: #30363c;
+}
+
+.theme-switch.dark .theme-slider {
+  transform: translateX(46px);
+}
+
+.theme-switch.dark .theme-button {
+  color: #a8b1ba;
+}
+
+.theme-switch.dark .theme-button.aktiv {
+  color: #30363c;
+}
+
+/* Tastaturbedienung */
+
+.theme-button:focus-visible {
+  outline: 2px solid #57871c;
+  outline-offset: 2px;
+}
+
+/* Darstellung auf mobilen Geräten */
+
 @media (max-width: 600px) {
   .header-content {
-    padding: 0 16px;
+    padding: 12px 16px;
     gap: 12px;
-    height: 72px;
+    height: auto;
+    min-height: 72px;
+    flex-wrap: wrap;
   }
 
   .logo-text {
     font-size: 22px;
   }
 
- 
-.fiw-icon {
-  width: 45px;
-  height: 45px;
-  object-fit: contain;
-}
-
+  .fiw-icon {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+  }
 
   .fiw-title {
     font-size: 15px;
@@ -112,5 +225,15 @@
   .fiw-subtitle {
     font-size: 9px;
     max-width: 110px;
+  }
+}
+
+/* Reduzierte Animationen */
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch,
+  .theme-slider,
+  .theme-button {
+    transition: none;
   }
 }

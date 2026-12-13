@@ -45,5 +45,54 @@
 </div>
 
 
+<!-- Dark-/Light-Umschalter -->
+<div class="theme-switch"
+     role="group"
+     aria-label="Darstellung"
+     [class.dark]="darstellungsModus === 'dark'">
+
+  <span class="theme-slider" aria-hidden="true"></span>
+
+  <!-- Light-Modus -->
+  <button
+    type="button"
+    class="theme-button"
+    [class.aktiv]="darstellungsModus === 'light'"
+    [attr.aria-pressed]="darstellungsModus === 'light'"
+    (click)="darstellungAendern('light')"
+    aria-label="Light-Modus"
+    title="Light-Modus">
+
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2V5 M12 19V22
+               M2 12H5 M19 12H22
+               M4.9 4.9L7 7
+               M17 17L19.1 19.1
+               M4.9 19.1L7 17
+               M17 7L19.1 4.9"/>
+    </svg>
+
+  </button>
+
+  <!-- Dark-Modus -->
+  <button
+    type="button"
+    class="theme-button"
+    [class.aktiv]="darstellungsModus === 'dark'"
+    [attr.aria-pressed]="darstellungsModus === 'dark'"
+    (click)="darstellungAendern('dark')"
+    aria-label="Dark-Modus"
+    title="Dark-Modus">
+
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3
+               A7 7 0 0 0 21 12.8Z"/>
+    </svg>
+
+  </button>
+
+</div>
+
   </div>
 </header>
