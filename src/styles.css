@@ -379,17 +379,16 @@ html.dark-mode body {
 }
 
 /* Navigation */
-
-.dark-mode app-dashboard-header .main-navigation a {
+.dark-mode app-dashboard-header .dashboard-header .main-navigation a {
   color: var(--secondary-text-color);
 }
 
-.dark-mode app-dashboard-header .main-navigation a.active {
+.dark-mode app-dashboard-header .dashboard-header .main-navigation a.active {
   color: var(--primary-color);
   border-bottom-color: var(--primary-color);
 }
 
-.dark-mode app-dashboard-header .main-navigation a:hover {
+.dark-mode app-dashboard-header .dashboard-header .main-navigation a:hover {
   color: var(--primary-color);
 }
 
@@ -415,4 +414,207 @@ html.dark-mode body {
 .dark-mode app-dashboard-header .profile-dropdown a:hover,
 .dark-mode app-dashboard-header .profile-dropdown button:hover {
   background-color: #363b30;
+}
+
+/* =================================
+   Dark-Modus: Dashboard
+   ================================= */
+
+/* Gesamter Seitenhintergrund */
+.dark-mode app-dashboard {
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
+
+/* Überschriften */
+.dark-mode app-dashboard .dashboard-page .dashboard-intro h1,
+.dark-mode app-dashboard .dashboard-page .modules-title {
+  color: var(--text-color);
+}
+
+/* Kleine Überschriften */
+.dark-mode app-dashboard .eyebrow,
+.dark-mode app-dashboard .eyebrow::before {
+  color: var(--primary-color);
+}
+
+/* Beschreibungen */
+.dark-mode app-dashboard .study-details,
+.dark-mode app-dashboard .modules-description {
+  color: var(--secondary-text-color);
+}
+
+/* Trennlinie */
+.dark-mode app-dashboard .intro-divider {
+  background-color: var(--border-color);
+}
+
+/* Semesterplan-Button */
+.dark-mode app-dashboard .semester-link {
+  background-color: var(--card-background);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-dashboard .semester-link:hover {
+  background-color: #363b30;
+}
+
+/* Fehlermeldungen */
+.dark-mode app-dashboard .error {
+  color: #ffb4b4;
+}
+
+.dark-mode app-dashboard .status-error {
+  background-color: #43282c;
+  border-color: #bd727b;
+  color: #ffb4b4;
+}
+
+/* =================================
+   Dark-Modus: Willkommensbereich
+   ================================= */
+
+.dark-mode app-welcome-box .welcome-box {
+  background-color: #303b26;
+  border-color: #526744;
+}
+
+.dark-mode app-welcome-box .welcome-content h2 {
+  color: var(--text-color);
+}
+
+.dark-mode app-welcome-box .welcome-description {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-welcome-box .welcome-label,
+.dark-mode app-welcome-box .welcome-label::before {
+  color: var(--primary-color);
+}
+
+/* =================================
+   Dark-Modus: Dashboard-Kennzahlen
+   ================================= */
+
+/* Ursprünglich weiße Karten */
+.dark-mode app-dashboard-metrics .metric:not(.metric-primary) {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+  color: var(--text-color);
+}
+
+/* Beschriftungen */
+.dark-mode app-dashboard-metrics
+.metric:not(.metric-primary) .metric-label,
+.dark-mode app-dashboard-metrics
+.metric:not(.metric-primary) .metric-description,
+.dark-mode app-dashboard-metrics
+.metric:not(.metric-primary) .metric-value span {
+  color: var(--secondary-text-color);
+}
+
+/* Semesterzahl */
+.dark-mode app-dashboard-metrics
+.metric:not(.metric-primary):last-child .metric-value span {
+  color: var(--text-color);
+}
+
+/* Grünes Quadrat */
+.dark-mode app-dashboard-metrics
+.metric:not(.metric-primary) .metric-square {
+  background-color: var(--primary-color);
+}
+
+/* Fortschrittsbalken */
+.dark-mode app-dashboard-metrics
+.metric:not(.metric-primary) .progress {
+  background-color: var(--border-color);
+}
+
+.dark-mode app-dashboard-metrics
+.metric:not(.metric-primary) .progress::-webkit-progress-bar {
+  background-color: var(--border-color);
+}
+
+/* =================================
+   Dark-Modus: Semesterkarten
+   ================================= */
+
+.dark-mode app-semester-card .semester-card {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-semester-card .semester-header {
+  border-color: var(--border-color);
+}
+
+.dark-mode app-semester-card .semester-header h3 {
+  color: var(--text-color);
+}
+
+.dark-mode app-semester-card .semester-header span {
+  color: var(--secondary-text-color);
+}
+
+
+/* =================================
+   Dark-Modus: Modulkarten
+   ================================= */
+
+.dark-mode app-module-card .module {
+  border-color: var(--border-color);
+}
+
+/* Modulname */
+.dark-mode app-module-card .module-name {
+  color: var(--text-color);
+}
+
+/* Modulnummer und Leistungspunkte */
+.dark-mode app-module-card .module-detail,
+.dark-mode app-module-card .module-part {
+  color: var(--secondary-text-color);
+}
+
+/* Teilmodule */
+.dark-mode app-module-card .module-part {
+  border-color: var(--border-color);
+}
+
+/* Teilmodulnummer und Note */
+.dark-mode app-module-card .part-number,
+.dark-mode app-module-card .module-grade {
+  color: var(--primary-color);
+}
+
+/* Allgemeiner Status */
+.dark-mode app-module-card .status-pill,
+.dark-mode app-module-card .status-pill.offen {
+  background-color: #404149;
+  color: var(--text-color);
+}
+
+/* Bestanden */
+.dark-mode app-module-card .status-pill.bestanden {
+  background-color: #243b2a;
+  color: #a7e8ad;
+}
+
+/* Belegt */
+.dark-mode app-module-card .status-pill.belegt {
+  background-color: #23354d;
+  color: #a9d0ff;
+}
+
+/* Durchgefallen */
+.dark-mode app-module-card .status-pill.durchgefallen {
+  background-color: #43282c;
+  color: #ffb4b4;
+}
+
+/* Hover-Effekt */
+.dark-mode app-module-card .status-pill:hover {
+  outline-color: var(--primary-color);
 }
