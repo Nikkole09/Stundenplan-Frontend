@@ -14,3 +14,46 @@ body {
   background: #f8f8f6;
 
 }
+/* Light-Modus */
+:root {
+  color-scheme: light;
+
+  --background-color: #f5f6fa;
+  --card-background: #ffffff;
+  --header-background: #ffffff;
+  --sidebar-background: #ffffff;
+  --text-color: #222222;
+  --secondary-text-color: #64748b;
+  --border-color: #dddddd;
+  --input-background: #ffffff;
+  --hover-background: #eeebfa;
+  --primary-color: #6953ba;
+  --button-text-color: #ffffff;
+  --shadow-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Dark-Modus */
+:root.dark-mode {
+  color-scheme: dark;
+
+  --background-color: #18191e;
+  --card-background: #272830;
+  --header-background: #272830;
+  --sidebar-background: #202127;
+  --text-color: #f4f4f5;
+  --secondary-text-color: #b0b0bb;
+  --border-color: #404040;
+  --input-background: #30313b;
+  --hover-background: #3c3458;
+  --primary-color: #b4a1f5;
+  --button-text-color: #18191e;
+  --shadow-color: rgba(0, 0, 0, 0.3);
+}
+
+html,
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  transition: background-color 0.3s ease,
+              color 0.3s ease;
+}
