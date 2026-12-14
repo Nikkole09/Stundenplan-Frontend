@@ -93,6 +93,14 @@
   </button>
 
 </div>
-
+@if (profil(); as daten) {
+  <a routerLink="/profil" aria-label="Mein Profil öffnen">
+    @if (daten.profilbildUrl; as bildUrl) {
+      <img [src]="bildUrl" alt="" width="32" height="32">
+    } @else {
+      {{ initialen(daten.name) }}
+    }
+  </a>
+}
   </div>
 </header>
