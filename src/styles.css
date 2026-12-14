@@ -32,28 +32,110 @@ body {
   --shadow-color: rgba(0, 0, 0, 0.08);
 }
 
-/* Dark-Modus */
-:root.dark-mode {
-  color-scheme: dark;
+/* =================================
+   T2: Dark-Modus
+   ================================= */
 
+:root.dark-mode {
   --background-color: #18191e;
   --card-background: #272830;
-  --header-background: #272830;
-  --sidebar-background: #202127;
+  --header-background: #24262b;
+  --footer-background: #24262b;
   --text-color: #f4f4f5;
   --secondary-text-color: #b0b0bb;
-  --border-color: #404040;
-  --input-background: #30313b;
-  --hover-background: #3c3458;
-  --primary-color: #b4a1f5;
-  --button-text-color: #18191e;
-  --shadow-color: rgba(0, 0, 0, 0.3);
+  --border-color: #50535e;
+  --primary-color: #a4d65e;
 }
 
-html,
-body {
+html.dark-mode body {
   background-color: var(--background-color);
   color: var(--text-color);
-  transition: background-color 0.3s ease,
-              color 0.3s ease;
+}
+
+/* Header und Footer */
+
+.dark-mode app-header .header,
+.dark-mode app-footer .footer {
+  background-color: var(--header-background);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-header .logo-block,
+.dark-mode app-header .logo-text,
+.dark-mode app-header .studien-icon {
+  color: var(--text-color);
+}
+
+.dark-mode app-header .fiw-subtitle {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-header .trennlinie {
+  background-color: var(--border-color);
+}
+
+.dark-mode app-footer .copyright,
+.dark-mode app-footer .footer-links a,
+.dark-mode app-footer .footer-links span,
+.dark-mode app-footer .footer-links summary {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-footer .github-dropdown-links {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+}
+
+/* Startseite */
+
+.dark-mode app-startseite h1,
+.dark-mode app-startseite .leistung-zahl,
+.dark-mode app-startseite .karte-spalten span,
+.dark-mode app-startseite .funktion h2 {
+  color: var(--text-color);
+}
+
+.dark-mode app-startseite .ausrufezeichen,
+.dark-mode app-startseite .karte-label {
+  color: var(--primary-color);
+}
+
+.dark-mode app-startseite .beschreibung,
+.dark-mode app-startseite .untertitel,
+.dark-mode app-startseite .karte-kopf,
+.dark-mode app-startseite .leistung-gesamt,
+.dark-mode app-startseite .leistung-text,
+.dark-mode app-startseite .spalten-titel,
+.dark-mode app-startseite .nummer,
+.dark-mode app-startseite .funktion p,
+.dark-mode app-startseite .karte-footer {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-startseite .vorschau-karte {
+  background-color: var(--card-background);
+  color: var(--text-color);
+}
+
+.dark-mode app-startseite .karte-kopf,
+.dark-mode app-startseite .karte-label,
+.dark-mode app-startseite .karte-spalten,
+.dark-mode app-startseite .karte-spalten div,
+.dark-mode app-startseite .karte-footer,
+.dark-mode app-startseite .funktionen,
+.dark-mode app-startseite .funktion {
+  border-color: var(--border-color);
+}
+
+.dark-mode app-startseite .fortschritt {
+  background-color: var(--border-color);
+}
+
+.dark-mode app-startseite .modul-beispiele span {
+  color: var(--secondary-text-color);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-startseite .modul-beispiele span:first-child {
+  color: #ffffff;
 }
