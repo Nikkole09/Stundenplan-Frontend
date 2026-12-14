@@ -8,6 +8,7 @@ import { PasswortZuruecksetzen } from './user/passwort-zuruecksetzen/passwort-zu
 import { Admin } from './admin/admin';
 import { Statistik } from './statistik/statistik';
 import { PasswortReset } from './passwort-reset/passwort-reset';
+import { ProfilSeite } from './profil/profil';
 
 //werden beide noch später benötigt, dann hier importieren
 //import { Profile } from './pages/dashboard/profile/profile';
@@ -28,6 +29,7 @@ export const routes: Routes = [
   { path: 'uebersicht', component: Dashboard },
   { path: 'passwort-reset', component: PasswortReset },
   { path: 'passwort-neu-setzen', component: PasswortReset },
+  { path: 'profil', component: ProfilSeite },
  
   // Hier später die Team-Komponenten eintragen:
   // { path: 'semesterplan', component: Semesterplan },
