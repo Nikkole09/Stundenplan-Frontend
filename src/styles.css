@@ -618,3 +618,126 @@ html.dark-mode body {
 .dark-mode app-module-card .status-pill:hover {
   outline-color: var(--primary-color);
 }
+
+/* =================================
+   Dark-Modus: Neues Passwort vergeben
+   ================================= */
+
+/* Globale Farben für Passwort-Reset */
+:root.dark-mode {
+  --reset-background: var(--background-color);
+  --reset-text: var(--text-color);
+  --reset-muted: var(--secondary-text-color);
+  --reset-border: var(--border-color);
+  --reset-accent: var(--primary-color);
+}
+
+/* Lokale Farbvariablen überschreiben */
+.dark-mode app-passwort-reset {
+  --background-color: var(--reset-background);
+  --text-color: var(--reset-text);
+  --muted-color: var(--reset-muted);
+  --border-color: var(--reset-border);
+}
+
+/* Seitenhintergrund */
+.dark-mode app-passwort-reset .reset-container {
+  background-color: var(--reset-background);
+}
+
+/* Formular-Karte */
+.dark-mode app-passwort-reset .reset-card {
+  background-color: var(--card-background);
+  border-color: var(--reset-border);
+  color: var(--reset-text);
+}
+
+/* Schloss-Symbol */
+.dark-mode app-passwort-reset .reset-icon {
+  background-color: #303b26;
+  color: var(--reset-accent);
+}
+
+/* Überschrift und Beschriftungen */
+.dark-mode app-passwort-reset h1,
+.dark-mode app-passwort-reset label {
+  color: var(--reset-text);
+}
+
+/* Beschreibung und Hinweise */
+.dark-mode app-passwort-reset .subtitle,
+.dark-mode app-passwort-reset .description,
+.dark-mode app-passwort-reset .password-hint,
+.dark-mode app-passwort-reset small {
+  color: var(--reset-muted);
+}
+
+/* Eingabefelder */
+.dark-mode app-passwort-reset .password-field input {
+  background-color: #30313b;
+  color: var(--reset-text);
+  border-color: var(--reset-border);
+}
+
+.dark-mode app-passwort-reset .password-field input::placeholder {
+  color: var(--reset-muted);
+}
+
+.dark-mode app-passwort-reset .password-field input:focus {
+  border-color: var(--reset-accent);
+}
+
+/* Reset-Token */
+.dark-mode app-passwort-reset .password-field.token-field input {
+  background-color: #202127;
+  color: var(--reset-muted);
+}
+
+/* Passwort anzeigen */
+.dark-mode app-passwort-reset .visibility-button {
+  color: var(--reset-muted);
+}
+
+.dark-mode app-passwort-reset .visibility-button:hover {
+  background-color: #363b30;
+  color: var(--reset-accent);
+}
+
+/* Zurück zur Anmeldung */
+.dark-mode app-passwort-reset .back-link {
+  color: var(--reset-muted);
+}
+
+.dark-mode app-passwort-reset .back-link:hover {
+  color: var(--reset-accent);
+}
+
+/* Fehlermeldungen */
+.dark-mode app-passwort-reset .error-message {
+  background-color: #43282c;
+  color: #ffb4b4;
+  border-color: #bd727b;
+}
+
+/* Erfolgsmeldungen */
+.dark-mode app-passwort-reset .success-message {
+  background-color: #243b2a;
+  border-color: #63936d;
+  color: #a7e8ad;
+}
+
+.dark-mode app-passwort-reset .success-icon {
+  background-color: #344b32;
+  color: #a7e8ad;
+}
+
+.dark-mode app-passwort-reset .success-content strong,
+.dark-mode app-passwort-reset .success-content p {
+  color: #a7e8ad;
+}
+
+/* Tastaturnavigation */
+.dark-mode app-passwort-reset button:focus-visible,
+.dark-mode app-passwort-reset a:focus-visible {
+  outline-color: var(--reset-accent);
+}
