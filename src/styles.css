@@ -944,3 +944,450 @@ html.dark-mode app-statistik {
 .dark-mode app-statistik .tabelle-box .semester-hinweis {
   color: #ffb4b4;
 }
+
+/* =================================
+   Dark-Modus: Admin-Dashboard
+   ================================= */
+
+.dark-mode app-admin .admin-layout {
+  background-color: var(--background-color);
+  border-color: var(--border-color);
+}
+
+/* Seitenleiste */
+.dark-mode app-admin .admin-sidebar {
+  background-color: var(--header-background);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin .admin-layout .admin-sidebar h2 {
+  color: var(--text-color);
+}
+
+.dark-mode app-admin .navigation-title {
+  color: var(--secondary-text-color);
+}
+
+/* Navigation */
+.dark-mode app-admin .admin-navigation button {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-admin .admin-navigation button:hover {
+  background-color: #363b30;
+}
+
+.dark-mode app-admin .admin-navigation button.active {
+  background-color: #303b26;
+  color: var(--primary-color);
+}
+
+/* Hauptbereich */
+.dark-mode app-admin .admin-content {
+  background-color: var(--background-color);
+}
+
+.dark-mode app-admin .admin-layout .admin-content h1 {
+  color: var(--text-color);
+}
+
+.dark-mode app-admin .subtitle {
+  color: var(--secondary-text-color);
+}
+
+/* Übersichtskarten */
+.dark-mode app-admin .dashboard-card {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin .dashboard-cards .dashboard-card h2 {
+  color: var(--primary-color);
+}
+
+.dark-mode app-admin .dashboard-card p {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-admin button.dashboard-card:hover {
+  background-color: #363b30;
+  border-color: var(--primary-color);
+}
+
+/* =================================
+   Dark-Modus: Konto erstellen
+   ================================= */
+
+/* Überschriften */
+.dark-mode app-admin app-account-create h1,
+.dark-mode app-admin app-account-create .form-card h2,
+.dark-mode app-admin app-account-create .account-type legend,
+.dark-mode app-admin app-account-create .form-group label,
+.dark-mode app-admin app-account-create .option-content strong {
+  color: var(--text-color);
+}
+
+/* Beschreibungen */
+.dark-mode app-admin app-account-create .subtitle,
+.dark-mode app-admin app-account-create .form-description,
+.dark-mode app-admin app-account-create .option-content span,
+.dark-mode app-admin app-account-create .email-hint,
+.dark-mode app-admin app-account-create .required-hint {
+  color: var(--secondary-text-color);
+}
+
+/* Formularkarte */
+.dark-mode app-admin app-account-create .form-card {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+}
+
+/* Kontotyp-Auswahl */
+.dark-mode app-admin app-account-create .account-option {
+  background-color: #30313b;
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-create .account-option:hover {
+  background-color: #383b45;
+}
+
+.dark-mode app-admin app-account-create .account-option.selected {
+  background-color: #23354d;
+  border-color: #a9d0ff;
+}
+
+/* Eingabefelder */
+.dark-mode app-admin app-account-create .form-group input {
+  background-color: #30313b;
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-create .form-group input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-admin app-account-create .form-group input:focus {
+  border-color: #a9d0ff;
+}
+
+/* Pflichtfelder */
+.dark-mode app-admin app-account-create .required {
+  color: #ffb4b4;
+}
+
+/* Trennlinie */
+.dark-mode app-admin app-account-create .form-actions {
+  border-color: var(--border-color);
+}
+
+/* Zweiter Button */
+.dark-mode app-admin app-account-create .secondary-button {
+  background-color: #30313b;
+  border-color: var(--border-color);
+  color: var(--text-color);
+}
+
+.dark-mode app-admin app-account-create .secondary-button:hover {
+  background-color: #404149;
+}
+
+/* Erfolgsmeldungen */
+.dark-mode app-admin app-account-create .success-message {
+  background-color: #243b2a;
+  border-color: #63936d;
+  color: #a7e8ad;
+}
+
+/* Fehlermeldungen */
+.dark-mode app-admin app-account-create .error-message {
+  background-color: #43282c;
+  border-color: #bd727b;
+  color: #ffb4b4;
+}
+
+/* Initialpasswort */
+.dark-mode app-admin app-account-create .password-box {
+  background-color: #40321f;
+  border-color: #a98644;
+}
+
+.dark-mode app-admin app-account-create .password-box h3,
+.dark-mode app-admin app-account-create .password-box p {
+  color: #ffd18a;
+}
+
+.dark-mode app-admin app-account-create .password-display {
+  background-color: var(--card-background);
+  border-color: #a98644;
+  color: var(--text-color);
+}
+
+/* =================================
+   Dark-Modus: Kontenlisten
+   ================================= */
+
+.dark-mode app-admin app-account-list .account-list,
+.dark-mode app-admin app-account-list .account-name {
+  color: var(--text-color);
+}
+
+/* Beschreibungen */
+.dark-mode app-admin app-account-list .page-heading p,
+.dark-mode app-admin app-account-list .list-header p,
+.dark-mode app-admin app-account-list .search-results,
+.dark-mode app-admin app-account-list .account-email,
+.dark-mode app-admin app-account-list .empty-state p {
+  color: var(--secondary-text-color);
+}
+
+/* Karten und Tabellenrahmen */
+.dark-mode app-admin app-account-list .list-card,
+.dark-mode app-admin app-account-list .table-container {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+}
+
+/* Suchfeld */
+.dark-mode app-admin app-account-list .search-input-group input {
+  background-color: #30313b;
+  border-color: var(--border-color);
+  color: var(--text-color);
+}
+
+.dark-mode app-admin app-account-list input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+/* Tabellenkopf */
+.dark-mode app-admin app-account-list .accounts-table thead {
+  background-color: #30313b;
+}
+
+.dark-mode app-admin app-account-list .accounts-table th {
+  color: var(--secondary-text-color);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-list .accounts-table td {
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-list .accounts-table tbody tr:hover {
+  background-color: #30313b;
+}
+
+/* Zweiter Button */
+.dark-mode app-admin app-account-list .secondary-button {
+  background-color: #30313b;
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-list .secondary-button:hover {
+  background-color: #404149;
+}
+
+/* Passwort zurücksetzen */
+.dark-mode app-admin app-account-list .password-button {
+  background-color: #23354d;
+  color: #a9d0ff;
+  border-color: #698fc1;
+}
+
+.dark-mode app-admin app-account-list .password-button:hover {
+  background-color: #304667;
+}
+
+/* Konto löschen */
+.dark-mode app-admin app-account-list .delete-button {
+  background-color: #43282c;
+  color: #ffb4b4;
+  border-color: #bd727b;
+}
+
+.dark-mode app-admin app-account-list .delete-button:hover {
+  background-color: #593338;
+}
+
+/* Leere Kontenliste */
+.dark-mode app-admin app-account-list .empty-state {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+}
+
+/* Erfolgsmeldungen */
+.dark-mode app-admin app-account-list .success-message {
+  background-color: #243b2a;
+  border-color: #63936d;
+  color: #a7e8ad;
+}
+
+/* Einmal-Passwort */
+.dark-mode app-admin app-account-list .password-card {
+  background-color: #40321f;
+  border-color: #a98644;
+}
+
+.dark-mode app-admin app-account-list .password-card h2,
+.dark-mode app-admin app-account-list .password-card p {
+  color: #ffd18a;
+}
+
+.dark-mode app-admin app-account-list .password-display {
+  background-color: var(--card-background);
+  border-color: #a98644;
+}
+
+.dark-mode app-admin app-account-list .password-display code {
+  color: #ffd18a;
+}
+
+/* Bestätigungsfenster */
+.dark-mode app-admin app-account-list .confirmation-modal {
+  background-color: var(--card-background);
+  color: var(--text-color);
+}
+
+.dark-mode app-admin app-account-list .confirmation-modal h2,
+.dark-mode app-admin app-account-list .delete-account-info strong {
+  color: var(--text-color);
+}
+
+.dark-mode app-admin app-account-list .confirmation-modal p {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-admin app-account-list .delete-account-info {
+  background-color: #30313b;
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-list .confirmation-modal .delete-warning {
+  color: #ffb4b4;
+}
+
+/* =================================
+   Dark-Modus: Kontoanfragen
+   ================================= */
+
+.dark-mode app-admin app-account-requests .account-requests {
+  color: var(--text-color);
+}
+
+/* Beschreibungen */
+.dark-mode app-admin app-account-requests .page-heading p,
+.dark-mode app-admin app-account-requests .overview-card span,
+.dark-mode app-admin app-account-requests .request-count,
+.dark-mode app-admin app-account-requests .request-details p,
+.dark-mode app-admin app-account-requests .empty-state p,
+.dark-mode app-admin app-account-requests .simulation-hint {
+  color: var(--secondary-text-color);
+}
+
+/* Karten und Posteingang */
+.dark-mode app-admin app-account-requests .overview-card,
+.dark-mode app-admin app-account-requests .inbox-card {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+}
+
+/* Anzahl der Anfragen */
+.dark-mode app-admin app-account-requests .open-card strong {
+  color: #ffd18a;
+}
+
+.dark-mode app-admin app-account-requests .approved-card strong {
+  color: #a7e8ad;
+}
+
+.dark-mode app-admin app-account-requests .rejected-card strong {
+  color: #ffb4b4;
+}
+
+/* Filter */
+.dark-mode app-admin app-account-requests .request-filters {
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-requests .request-filters button {
+  background-color: #30313b;
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-admin app-account-requests .request-filters button.active {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+/* Einzelne Anfrage */
+.dark-mode app-admin app-account-requests .request-item {
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-requests .mail-icon {
+  background-color: #23354d;
+  color: #a9d0ff;
+}
+
+/* Status: Offen */
+.dark-mode app-admin app-account-requests .status-open {
+  background-color: #40321f;
+  color: #ffd18a;
+}
+
+/* Status: Bestätigt */
+.dark-mode app-admin app-account-requests .status-approved {
+  background-color: #243b2a;
+  color: #a7e8ad;
+}
+
+/* Status: Abgelehnt */
+.dark-mode app-admin app-account-requests .status-rejected {
+  background-color: #43282c;
+  color: #ffb4b4;
+}
+
+/* Ablehnen-Button */
+.dark-mode app-admin app-account-requests .reject-button {
+  background-color: #43282c;
+  color: #ffb4b4;
+  border-color: #bd727b;
+}
+
+.dark-mode app-admin app-account-requests .reject-button:hover {
+  background-color: #593338;
+}
+
+/* Zweiter Button */
+.dark-mode app-admin app-account-requests .secondary-button {
+  background-color: #30313b;
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-admin app-account-requests .secondary-button:hover {
+  background-color: #404149;
+}
+
+/* Erfolgsmeldungen */
+.dark-mode app-admin app-account-requests .success-message {
+  background-color: #243b2a;
+  color: #a7e8ad;
+  border-color: #63936d;
+}
+
+/* Bestätigungsfenster */
+.dark-mode app-admin app-account-requests .confirmation-modal {
+  background-color: var(--card-background);
+  color: var(--text-color);
+}
+
+.dark-mode app-admin app-account-requests .selected-request {
+  background-color: #30313b;
+}
+
+.dark-mode app-admin app-account-requests .selected-request p {
+  color: var(--secondary-text-color);
+}
