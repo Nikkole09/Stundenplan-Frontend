@@ -1391,3 +1391,45 @@ html.dark-mode app-statistik {
 .dark-mode app-admin app-account-requests .selected-request p {
   color: var(--secondary-text-color);
 }
+
+/* Dark-Modus: Lesbarkeit der Anmeldung verbessern */
+
+/* Navigation oben */
+.dark-mode app-login .tabs a,
+.dark-mode app-login .tabs span {
+  color: var(--secondary-text-color) !important;
+}
+
+/* Aktiver Navigationspunkt */
+.dark-mode app-login .tabs .active {
+  color: var(--text-color) !important;
+  border-bottom-color: var(--primary-color) !important;
+}
+
+/* E-Mail und Passwort Beschriftungen */
+.dark-mode app-login label {
+  color: var(--text-color) !important;
+}
+
+/* Eingabefelder */
+.dark-mode app-login input {
+  background-color: #30313b !important;
+  color: var(--text-color) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Platzhalter */
+.dark-mode app-login input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+/* Noch kein Konto? */
+.dark-mode app-login .register-link,
+.dark-mode app-login .register-link a {
+  color: var(--primary-color) !important;
+}
+
+/* Augen-Symbol */
+.dark-mode app-login .eye-button {
+  color: var(--secondary-text-color) !important;
+}
