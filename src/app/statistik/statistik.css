@@ -318,3 +318,7 @@ tr.auffaellig > td {
   font-weight: 600;
   }
 }
+.tabelle-box tr.auffaellig > th,
+  .tabelle-box tr.auffaellig > td {
+    background-color: #fa7373;;;
+  }
