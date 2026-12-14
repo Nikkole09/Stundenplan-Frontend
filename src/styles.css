@@ -741,3 +741,94 @@ html.dark-mode body {
 .dark-mode app-passwort-reset a:focus-visible {
   outline-color: var(--reset-accent);
 }
+
+/* =================================
+   Dark-Modus: Statusfenster
+   ================================= */
+
+/* Hintergrund hinter dem Fenster */
+.dark-mode app-status-modal .status-modal::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+/* Bearbeitungsfenster */
+.dark-mode app-status-modal .status-modal {
+  background-color: var(--card-background);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+/* Überschrift */
+.dark-mode app-status-modal .status-modal .modal-header h2 {
+  color: var(--text-color);
+}
+
+/* Beschreibungen und Hinweise */
+.dark-mode app-status-modal .modal-label,
+.dark-mode app-status-modal .modal-module,
+.dark-mode app-status-modal .choice-description,
+.dark-mode app-status-modal .grade-note,
+.dark-mode app-status-modal .grade-heading label span {
+  color: var(--secondary-text-color);
+}
+
+/* Schließen und Abbrechen */
+.dark-mode app-status-modal .close-button,
+.dark-mode app-status-modal .cancel-button {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-status-modal .close-button:hover,
+.dark-mode app-status-modal .cancel-button:hover {
+  color: var(--text-color);
+}
+
+/* Statusauswahl */
+.dark-mode app-status-modal .status-choice {
+  background-color: #30313b;
+  border-color: var(--border-color);
+  color: var(--text-color);
+}
+
+/* Ausgewählter Status */
+.dark-mode app-status-modal .status-choice.selected {
+  background-color: #303b26;
+  border-color: var(--primary-color);
+}
+
+/* Auswahl-Häkchen */
+.dark-mode app-status-modal .choice-check {
+  color: var(--primary-color);
+}
+
+/* Notenbereich */
+.dark-mode app-status-modal .grade-heading {
+  color: var(--text-color);
+}
+
+/* Eingabefeld */
+.dark-mode app-status-modal #module-grade {
+  background-color: #30313b;
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-status-modal #module-grade::placeholder {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-status-modal #module-grade:focus {
+  border-color: var(--primary-color);
+}
+
+/* Deaktiviertes Eingabefeld */
+.dark-mode app-status-modal #module-grade:disabled {
+  background-color: #202127;
+  border-color: var(--border-color);
+  color: var(--secondary-text-color);
+}
+
+/* Fehlermeldungen */
+.dark-mode app-status-modal .form-error {
+  color: #ffb4b4;
+}
