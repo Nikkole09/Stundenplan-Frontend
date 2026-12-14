@@ -314,3 +314,37 @@ html.dark-mode body {
   background-color: #243b2a;
   border-color: #a4d65e !important;
 }
+/* =================================
+   Dark-Modus: Passwort zurücksetzen
+   ================================= */
+
+.dark-mode app-passwort-zuruecksetzen .reset-page {
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
+
+/* Überschrift und Beschriftung */
+.dark-mode app-passwort-zuruecksetzen h1,
+.dark-mode app-passwort-zuruecksetzen label {
+  color: var(--text-color);
+}
+
+/* Eingabefeld */
+.dark-mode app-passwort-zuruecksetzen input {
+  background-color: #30313b;
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-passwort-zuruecksetzen input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-passwort-zuruecksetzen input:focus {
+  outline-color: var(--primary-color);
+}
+
+/* Fehlermeldungen */
+.dark-mode app-passwort-zuruecksetzen .error {
+  color: #ffb4b4;
+}
