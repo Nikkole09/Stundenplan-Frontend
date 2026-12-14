@@ -214,3 +214,103 @@ html.dark-mode body {
   background-color: #43282c;
   color: #ffb4b4;
 }
+
+/* =================================
+   Dark-Modus: Registrierung
+   ================================= */
+
+/* Hintergrund */
+.dark-mode app-registrierung .registrierung {
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
+
+/* Überschrift und Beschriftungen */
+.dark-mode app-registrierung h1,
+.dark-mode app-registrierung label {
+  color: var(--text-color);
+}
+
+/* Beschreibung und Hinweise */
+.dark-mode app-registrierung .eyebrow,
+.dark-mode app-registrierung .untertitel,
+.dark-mode app-registrierung .hinweis,
+.dark-mode app-registrierung .schon-konto,
+.dark-mode app-registrierung .footer {
+  color: var(--secondary-text-color);
+}
+
+/* Navigation */
+.dark-mode app-registrierung .tabs {
+  border-color: var(--border-color);
+}
+
+.dark-mode app-registrierung .tab {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-registrierung .tab.aktiv {
+  color: var(--text-color);
+  border-bottom-color: var(--primary-color);
+}
+
+/* Eingabefelder und Studienjahrgang */
+.dark-mode app-registrierung input,
+.dark-mode app-registrierung select {
+  background-color: #30313b;
+  color: var(--text-color);
+  border-color: var(--border-color);
+  color-scheme: dark;
+}
+
+.dark-mode app-registrierung input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-registrierung input:focus,
+.dark-mode app-registrierung select:focus {
+  outline-color: var(--primary-color);
+}
+
+/* Passwort anzeigen */
+.dark-mode app-registrierung .auge-button {
+  color: var(--text-color);
+}
+
+/* Trennlinie */
+.dark-mode app-registrierung hr {
+  border-color: var(--border-color);
+}
+
+/* Anmelden-Link */
+.dark-mode app-registrierung .schon-konto a {
+  color: var(--primary-color);
+}
+
+/* Fehlermeldungen */
+.dark-mode app-registrierung .fehler {
+  background-color: #43282c;
+  color: #ffb4b4;
+}
+
+.dark-mode app-registrierung .feld-fehler {
+  color: #ffb4b4;
+}
+
+/* Erfolgsmeldungen */
+.dark-mode app-registrierung .erfolg {
+  background-color: #243b2a;
+  color: #a7e8ad;
+}
+
+/* Ungültige Eingabefelder */
+.dark-mode app-registrierung input.fehler-input {
+  background-color: #43282c;
+  border-color: #ff8888 !important;
+}
+
+/* Gültige Eingabefelder */
+.dark-mode app-registrierung input.gueltig-input {
+  background-color: #243b2a;
+  border-color: #a4d65e !important;
+}
