@@ -832,3 +832,115 @@ html.dark-mode body {
 .dark-mode app-status-modal .form-error {
   color: #ffb4b4;
 }
+
+/* =================================
+   Dark-Modus: Statistik
+   ================================= */
+
+/* Seitenhintergrund */
+html.dark-mode app-statistik {
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
+
+/* Überschriften */
+.dark-mode app-statistik .statistik h1,
+.dark-mode app-statistik .diagramm-box h2,
+.dark-mode app-statistik .tabellenkopf h2 {
+  color: var(--text-color);
+}
+
+/* Beschreibungen und Hinweise */
+.dark-mode app-statistik .eyebrow,
+.dark-mode app-statistik .kleiner-text,
+.dark-mode app-statistik .untertitel,
+.dark-mode app-statistik .daten-hinweis,
+.dark-mode app-statistik label {
+  color: var(--secondary-text-color);
+}
+
+/* Trennlinie */
+.dark-mode app-statistik .seitenkopf {
+  border-color: var(--border-color);
+}
+
+/* Anonymitätshinweis */
+.dark-mode app-statistik .anonym-hinweis {
+  background-color: var(--card-background);
+  color: var(--text-color);
+  border-color: var(--border-color);
+  border-left-color: var(--primary-color);
+}
+
+/* Kohortenauswahl */
+.dark-mode app-statistik select {
+  background-color: #30313b;
+  color: var(--text-color);
+  border-color: var(--border-color);
+  color-scheme: dark;
+}
+
+/* Diagramm und Tabelle */
+.dark-mode app-statistik .diagramm-box,
+.dark-mode app-statistik .tabelle-box {
+  background-color: var(--card-background);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+/* Diagrammbeschriftungen */
+.dark-mode app-statistik .legende,
+.dark-mode app-statistik .balken > span,
+.dark-mode app-statistik .balkengruppe > p {
+  color: var(--secondary-text-color);
+}
+
+/* Diagrammbalken */
+.dark-mode app-statistik .farbe {
+  background-color: var(--primary-color);
+}
+
+/* Schraffierte Diagrammbalken */
+.dark-mode app-statistik .muster {
+  border-color: var(--primary-color);
+  background: repeating-linear-gradient(
+    135deg,
+    #272830 0 3px,
+    #a4d65e 3px 5px
+  );
+}
+
+/* Diagrammlinie */
+.dark-mode app-statistik .balkenpaar {
+  border-color: var(--border-color);
+}
+
+/* Tabellenüberschriften */
+.dark-mode app-statistik thead th {
+  background-color: #30313b;
+  color: var(--secondary-text-color);
+}
+
+/* Tabelleninhalte */
+.dark-mode app-statistik tbody th,
+.dark-mode app-statistik td {
+  color: var(--text-color);
+}
+
+/* Tabellenrahmen */
+.dark-mode app-statistik th,
+.dark-mode app-statistik td {
+  border-color: var(--border-color);
+}
+
+/* Auffällige Semester */
+.dark-mode app-statistik .tabelle-box tr.auffaellig > th,
+.dark-mode app-statistik .tabelle-box tr.auffaellig > td {
+  background-color: #43282c;
+  color: #ffb4b4;
+}
+
+/* Hinweis bei auffälligen Semestern */
+.dark-mode app-statistik .tabelle-box .semester-hinweis {
+  color: #ffb4b4;
+}
