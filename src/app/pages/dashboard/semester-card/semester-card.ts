@@ -13,6 +13,13 @@ export class SemesterCard {
   @Input({ required: true })
   semester!:DashboardSemester;
 
+   // Nur die Anzeige filtern, nicht die LP-Berechnung.
+   @Input() visibleModules: DashboardModule[] | null = null;
+
+   get displayedModules(): DashboardModule[] {
+     return this.visibleModules ?? this.semester.modules;
+   }
+
   @Output()
   editStatus = new EventEmitter<DashboardModule>();
 
