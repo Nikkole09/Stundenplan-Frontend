@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DashboardHeader } from './dashboard-header';
+import { provideRouter } from '@angular/router';
 
 describe('DashboardHeader', () => {
   let component: DashboardHeader;
@@ -8,6 +9,7 @@ describe('DashboardHeader', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DashboardHeader],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardHeader);
