@@ -1,4 +1,4 @@
-import { Component, inject, signal} from '@angular/core';
+import { Component, computed, inject, signal} from '@angular/core';
 import { Subscription } from 'rxjs';
 import { StatistikApiService } from '../core/services/statistik-api.service';
 import { StatistikResponse } from '../models/statistik.model';
@@ -17,6 +17,29 @@ export class Statistik {
 
   readonly statistik = signal<StatistikResponse | null>(null);
   readonly fehlermeldung = signal('');
+  readonly auffaelligeSemester = computed(() => {
+    const semesterMitDaten = (this.statistik()?.semesterListe ?? [])
+      .filter((semester) => semester.personen > 0);
+  
+    if (semesterMitDaten.length < 2) {
+      return [];
+    }
+  
+    return semesterMitDaten.filter((semester) => {
+      const andere = semesterMitDaten.filter(
+        (eintrag) => eintrag.semester !== semester.semester
+      );
+      const fortschritt = andere.reduce(
+        (summe, eintrag) => summe + eintrag.fortschritt, 0
+      ) / andere.length;
+      const bestandeneKurse = andere.reduce(
+        (summe, eintrag) => summe + eintrag.bestandeneKurse, 0
+      ) / andere.length;
+  
+      return fortschritt - semester.fortschritt >= 10
+        && bestandeneKurse - semester.bestandeneKurse >= 10;
+    }).map((semester) => semester.semester);
+  });
 
   ngOnInit(): void {
     this.ladeStatistik('WiSe 2025/26');
