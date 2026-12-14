@@ -348,3 +348,71 @@ html.dark-mode body {
 .dark-mode app-passwort-zuruecksetzen .error {
   color: #ffb4b4;
 }
+
+/* =================================
+   Dark-Modus: Dashboard-Header
+   ================================= */
+
+/* Hintergrund */
+
+.dark-mode app-dashboard-header .dashboard-header {
+  background-color: var(--header-background);
+  border-color: var(--border-color);
+}
+
+/* Logo */
+
+.dark-mode app-dashboard-header .logo-block,
+.dark-mode app-dashboard-header .logo-text,
+.dark-mode app-dashboard-header .studien-icon {
+  color: var(--text-color);
+}
+
+/* FIW */
+
+.dark-mode app-dashboard-header .fiw-subtitle {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-dashboard-header .trennlinie {
+  background-color: var(--border-color);
+}
+
+/* Navigation */
+
+.dark-mode app-dashboard-header .main-navigation a {
+  color: var(--secondary-text-color);
+}
+
+.dark-mode app-dashboard-header .main-navigation a.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+}
+
+.dark-mode app-dashboard-header .main-navigation a:hover {
+  color: var(--primary-color);
+}
+
+/* Benutzerprofil */
+
+.dark-mode app-dashboard-header .profile-button {
+  color: var(--text-color);
+}
+
+/* Profilmenü */
+
+.dark-mode app-dashboard-header .profile-dropdown {
+  background-color: var(--card-background);
+  border-color: var(--border-color);
+}
+
+.dark-mode app-dashboard-header .profile-dropdown a,
+.dark-mode app-dashboard-header .profile-dropdown button {
+  background-color: var(--card-background);
+  color: var(--text-color);
+}
+
+.dark-mode app-dashboard-header .profile-dropdown a:hover,
+.dark-mode app-dashboard-header .profile-dropdown button:hover {
+  background-color: #363b30;
+}
