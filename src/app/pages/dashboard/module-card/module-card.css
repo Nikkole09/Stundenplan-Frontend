@@ -115,3 +115,31 @@
   font-weight: 600;
   font-size: 12px;
 }
+
+/* Darstellung der Module im Semesterplan */
+:host(.semesterplan-module) .module {
+  padding: 16px 0;
+}
+
+:host(.semesterplan-module) .module-content {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+:host(.semesterplan-module) .module-name {
+  font-size: 14px;
+}
+
+:host(.semesterplan-module) .module-detail {
+  font-size: 12px;
+}
+
+:host(.semesterplan-module) .status-pill {
+  font-size: 10px;
+  flex-shrink: 0;
+  cursor: default;
+}
+
+:host(.semesterplan-module) .status-pill:hover {
+  outline: none;
+}
