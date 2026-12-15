@@ -14,4 +14,52 @@
     </div>
   </section>
   <div class="intro-divider"></div>
+  <section>
+    <div class="plan-section-heading">
+      <div>
+        <p class="eyebrow">DEINE PLANUNG</p>
+        <h2 class="modules-title">Deine Semester</h2>
+      </div>
+   </div>
+
+   <div class="semester-grid">
+      @for (s of sortierteSemester; track s.semesterNr) {
+        <article class="plan-card">
+          <div class="plan-heading">
+            <div>
+             <h3>{{ s.semesterNr }}. Semester</h3>
+              <span>{{ s.zeitraum }}</span>
+            </div>
+
+            <span
+            class="semester-lp"
+            aria-label="Erreichte und eingeplante LP"
+            >
+             {{ erreichteLp(s.modules) }} /
+              {{ lp(s.modules) }} LP
+           </span>
+         </div>
+
+          <div class="plan-modules">
+            @for (modul of s.modules; track modul.id) {
+              <app-module-card
+                [modul]="modul"
+                [readOnly]="true"
+              />
+            } @empty {
+              <p class="empty">
+                Noch nichts geplant
+              </p>
+            }
+          </div>
+        </article>
+
+      }
+      @empty {
+          <p class="empty">
+           Du hast noch keine Semester geplant.
+         </p>
+        }
+    </div>
+  </section>
 </main>
