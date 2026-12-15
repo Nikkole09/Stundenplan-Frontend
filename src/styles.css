@@ -1475,3 +1475,22 @@ html.dark-mode app-statistik {
   background-color: #344b32;
   color: #a7e8ad;
 }
+
+/* =================================
+   T4: Farbkorrektur Registrierung
+   ================================= */
+
+/* Hinweis: Schon ein Konto? */
+.dark-mode app-registrierung .schon-konto {
+  color: var(--secondary-text-color) !important;
+}
+
+/* Anmelden-Link */
+.dark-mode app-registrierung .schon-konto a {
+  color: var(--primary-color) !important;
+}
+
+/* Hover-Effekt */
+.dark-mode app-registrierung .schon-konto a:hover {
+  color: var(--text-color) !important;
+}
