@@ -1,0 +1,17 @@
+<app-dashboard-header [user]="user" />
+<main class="dashboard-page">
+  <section class="dashboard-intro">
+    <div class="intro-text">
+      <p class="eyebrow">DEIN STUDIUM</p>
+      <h1>Semesterplan</h1>
+      @if (user) {
+        <p class="study-details">
+          {{ user.name }}
+          · Studienordnung {{ studienordnung }}
+          · Studienbeginn {{ studienbeginn }}
+        </p>
+      }
+    </div>
+  </section>
+  <div class="intro-divider"></div>
+</main>
