@@ -1,0 +1,95 @@
+.plan-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* Semesterkarte entsprechend dem Prototyp */
+.plan-card {
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #d3dcd0;
+  min-width: 0;
+  min-height: 240px;
+  padding: 20px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Semesterüberschrift und Leistungspunkte */
+.plan-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e7df;
+}
+
+.plan-heading h3 {
+  margin: 0;
+  color: #1c2419;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+/* Semesterzeitraum */
+.plan-heading .term {
+  margin: 6px 0 0;
+  color: #7b8474;
+  font-size: 12px;
+}
+
+/* Erreichte und eingeplante LP */
+.semester-lp {
+  color: #7b8474;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Zugeordnete Module */
+.plan-modules {
+  flex: 1;
+}
+
+/* Semester ohne Module */
+.empty {
+  color: #81897d;
+  font-size: 14px;
+  text-align: center;
+  padding: 35px 0;
+  flex: 1;
+}
+
+/* Hinweis bei einem vollständig leeren Semesterplan */
+.empty-plan {
+  width: 100%;
+  text-align: center;
+  padding: 60px 0;
+  margin: 0;
+  font-size: 14px;
+  color: #81897d;
+}
+
+.metrics {
+  margin: 24px 0 32px;
+}
+
+.metrics .metric {
+  min-height: 160px;
+}
+
+@media (max-width: 600px) {
+  .plan-section-heading {
+    flex-wrap: wrap;
+  }
+
+  .metrics .metric-value {
+    font-size: 28px;
+  }
+}
