@@ -1433,3 +1433,45 @@ html.dark-mode app-statistik {
 .dark-mode app-login .eye-button {
   color: var(--secondary-text-color) !important;
 }
+
+/* =================================
+   T4: Farbkorrektur Passwort-Reset
+   ================================= */
+
+/* Eingabefelder */
+.dark-mode app-passwort-reset .reset-card .password-field input {
+  background-color: #30313b;
+  color: var(--text-color);
+  border-color: var(--border-color);
+  color-scheme: dark;
+}
+
+/* Reset-Token */
+.dark-mode app-passwort-reset .reset-card .token-field input {
+  background-color: #202127;
+  color: var(--secondary-text-color);
+}
+
+/* Platzhalter */
+.dark-mode app-passwort-reset .reset-card input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+/* Erfolgsmeldung */
+.dark-mode app-passwort-reset .reset-card .success-message {
+  background-color: #243b2a;
+  border-color: #63936d;
+  color: #a7e8ad;
+}
+
+/* Überschrift und Beschreibung der Erfolgsmeldung */
+.dark-mode app-passwort-reset .success-message .success-content strong,
+.dark-mode app-passwort-reset .success-message .success-content p {
+  color: #a7e8ad;
+}
+
+/* Grünes Häkchen */
+.dark-mode app-passwort-reset .success-message .success-icon {
+  background-color: #344b32;
+  color: #a7e8ad;
+}
