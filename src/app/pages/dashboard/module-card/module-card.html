@@ -13,9 +13,9 @@
       <span>·</span>
       {{ modul.ects }} LP
       <!-- Gespeicherte Note bei bestandenen Modulen anzeigen. -->
-      @if (modul.status === 'BESTANDEN' && modul.note !== null) {
+      @if (readOnly || modul.status === 'BESTANDEN' && modul.note !== null) {
      <span class="module-grade">
-      · Note: {{ modul.note.toString().replace('.', ',') }}
+      · Note: {{ modul.note?.toString().replace('.', ',') }}
      </span>}
     </div>
 
@@ -54,6 +54,7 @@
     <span aria-hidden="true">▾</span>
   </button>
 } @else {
+  <!-- Modulstatus im Semesterplan nur anzeigen -->
   <span class="status-pill"
   [class.bestanden]="modul.status === 'BESTANDEN'"
   [class.belegt]="modul.status === 'BELEGT'"
