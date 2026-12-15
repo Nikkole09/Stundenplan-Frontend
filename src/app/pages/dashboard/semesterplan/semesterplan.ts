@@ -44,4 +44,26 @@ export class Semesterplan {
     .filter(module => module.status === 'BESTANDEN')
     .reduce((sum, module) => sum + module.ects, 0);
   }
+
+  // Anzahl aller eingeplanten Module
+  get modulAnzahl(): number {
+    return this.semester.reduce(
+      (sum, semester) => sum + semester.modules.length, 0
+    );
+  }
+
+  // Summe der einplanierten LP aller Semester
+  get gesamtLp(): number {
+    return this.semester.reduce(
+      (sum, semester) => sum + this.lp(semester.modules), 0
+    );
+  }
+
+  // Anteil der eingeplanten LP am Studienplan in Prozent
+  get planungsFortschritt(): number {
+    if (this.totalEcts <= 0) {
+      return 0;
+    }
+    return Math.min(100, (this.gesamtLp / this.totalEcts) * 100);
+  }
 }
