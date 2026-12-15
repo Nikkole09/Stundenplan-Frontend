@@ -55,6 +55,7 @@ export class ThemeService {
   private modusAnwenden(modus: 'light' | 'dark'): void {
     this.modus.set(modus);
 
+    // Dark-Modus global aktivieren oder deaktivieren
     this.document.documentElement.classList.toggle(
       'dark-mode',
       modus === 'dark'

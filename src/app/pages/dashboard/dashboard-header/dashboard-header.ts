@@ -1,7 +1,9 @@
-import { Component, HostListener, Input } from '@angular/core';
+import { Component, HostListener, Input,inject  } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { DashboardUser } from '../../../models/dashboard.model';
+import { ThemeService } from '../../../core/theme.service';
+
 /**
  * Darstellung und Interaktion der Seite.
  * Zeigt die Navigation, den Avatar und das Profilmenü.
@@ -15,6 +17,16 @@ import { DashboardUser } from '../../../models/dashboard.model';
     styleUrl: './dashboard-header.css'
 })
 export class DashboardHeader {
+        // Dark-/Light-Modus
+    private readonly themeService = inject(ThemeService);
+
+    get darstellungsModus(): 'light' | 'dark' {
+        return this.themeService.modus();
+    }
+
+    darstellungAendern(modus: 'light' | 'dark'): void {
+        this.themeService.setzeModus(modus);
+    }
     @Input()
     user: DashboardUser | null = null;
     profileMenuOpen = false;
