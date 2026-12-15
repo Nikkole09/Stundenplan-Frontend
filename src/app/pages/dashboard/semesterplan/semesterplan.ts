@@ -32,4 +32,16 @@ export class Semesterplan {
       (a, b) => a.semesterNr - b.semesterNr
     );
   }
+
+  // Summiert die LP aller eingeplanten Module
+  lp(modules: DashboardModule[]): number {
+    return modules.reduce((sum, module) => sum + module.ects, 0);
+  }
+
+  // Summiert ausschließlich die LP bestandener Module
+  erreichteLp(modules: DashboardModule[]): number {
+    return modules
+    .filter(module => module.status === 'BESTANDEN')
+    .reduce((sum, module) => sum + module.ects, 0);
+  }
 }
