@@ -39,6 +39,7 @@
   </div>
 
   <!-- Statusbutton -->
+   @if (!readOnly) {
   <button
     type="button"
     class="status-pill"
@@ -52,5 +53,13 @@
     {{ modul.status }}
     <span aria-hidden="true">▾</span>
   </button>
+} @else {
+  <span class="status-pill"
+  [class.bestanden]="modul.status === 'BESTANDEN'"
+  [class.belegt]="modul.status === 'BELEGT'"
+  [class.offen]="modul.status === 'OFFEN'"
+  [class.durchgefallen]="modul.status === 'DURCHGEFALLEN'">
+  {{ modul.status }}</span>
+}
 
 </div>
