@@ -26,6 +26,9 @@ export class Semesterplan {
     modules: DashboardModule[];
   }[] = [];
 
+  // Wird in T3 mit der Modulliste der eigenen StuPO aus der API gefüllt.
+  angeboteneModule: DashboardModule[] = [];
+
   // Semester nach ihrer Semesternummer sortieren.
   get sortierteSemester() {
     return [...this.semester].sort(
@@ -78,6 +81,27 @@ export class Semesterplan {
       zeitraum,
       modules: []
     }];
+  }
+
+  // Filtert die vom Backend gelieferten Module zusätzlich lokal.
+  get verfuegbareModule(): DashboardModule[] {
+    const eingeplanteIds = new Set(
+      this.semester.flatMap(
+        s => s.modules.map(m => m.id)
+      )
+    );
+
+    return this.angeboteneModule.filter(modul => {
+      if (
+        modul.status === 'BESTANDEN' ||
+        eingeplanteIds.has(modul.id)
+      ) {
+        return false;
+      }
+
+      eingeplanteIds.add(modul.id);
+      return true;
+    });
   }
 
   // Summiert die LP aller eingeplanten Module
