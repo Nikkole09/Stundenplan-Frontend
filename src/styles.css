@@ -1494,3 +1494,23 @@ html.dark-mode app-statistik {
 .dark-mode app-registrierung .schon-konto a:hover {
   color: var(--text-color) !important;
 }
+
+/* =================================
+   Fix: Lesbarkeit der Semester-Texte
+   im Dark-Modus
+   ================================= */
+
+/* Semesterüberschriften: 1. Semester, 2. Semester usw. */
+.dark-mode app-semester-card .semester-header h3 {
+  color: var(--text-color) !important;
+}
+
+/* Leistungspunkte der Semesterkarten */
+.dark-mode app-semester-card .semester-header span {
+  color: var(--secondary-text-color) !important;
+}
+
+/* Semesteranzahl in der Kennzahlenkarte */
+.dark-mode app-dashboard-metrics .metric:not(.metric-primary):last-child .metric-value span {
+  color: var(--text-color) !important;
+}
