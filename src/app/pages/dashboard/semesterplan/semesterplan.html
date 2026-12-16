@@ -212,6 +212,11 @@
   </div>
 
   <div class="dialog-footer">
+    <span class="selection-summary" aria-live="polite">
+      {{ ausgewaehlteModule.length }} ausgewählt
+      · {{ lp(ausgewaehlteModule) }} LP
+    </span>
+
     <div class="dialog-actions">
       <button
         type="button"
@@ -219,6 +224,15 @@
         (click)="modulDialogSchliessen(modulDialog)"
       >
         Schließen
+      </button>
+
+      <button
+      type="button"
+      class="dialog-confirm"
+      [disabled]="ausgewaehlteModule.length === 0"
+      (click)="moduleHinzufuegen(modulDialog)"
+      >
+      Module hinzufügen
       </button>
     </div>
   </div>
