@@ -29,6 +29,11 @@ export class Semesterplan {
   // Wird in T3 mit der Modulliste der eigenen StuPO aus der API gefüllt.
   angeboteneModule: DashboardModule[] = [];
 
+  // Zustand des Modulsuchfensters.
+  ausgewaehltesSemester: number | null = null;
+  suchbegriff = '';
+  ausgewaehlteModulIds = new Set<number>();
+
   // Semester nach ihrer Semesternummer sortieren.
   get sortierteSemester() {
     return [...this.semester].sort(
@@ -136,5 +141,23 @@ export class Semesterplan {
       return 0;
     }
     return Math.min(100, (this.gesamtLp / this.totalEcts) * 100);
+  }
+
+  // Öffnet die Modulauswahl für das gewählte Semester.
+  modulDialogOeffnen(semesterNr: number, dialog: HTMLDialogElement) : void {
+    this.ausgewaehltesSemester = semesterNr;
+    this.suchbegriff = '';
+    this.ausgewaehlteModulIds.clear();
+
+    dialog.showModal();
+  }
+
+  // Schließt das Fenster ohne Übernahme der Auswahl.
+  modulDialogSchliessen(dialog: HTMLDialogElement): void {
+    dialog.close();
+
+    this.ausgewaehltesSemester = null;
+    this.suchbegriff = '';
+    this.ausgewaehlteModulIds.clear();
   }
 }
