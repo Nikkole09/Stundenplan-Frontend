@@ -63,6 +63,13 @@ export class Dashboard implements OnInit {
     return this.filteredSemesters.reduce((sum, s) => sum + this.getFilteredModules(s).length, 0);
   }
 
+  // Nur die Darstellung des Balkens berechnen; LP kommen vom Backend.
+  lpProzent(erreicht: number, erforderlich: number): number {
+    return erforderlich > 0 
+      ? Math.min(100, Math.max(0, erreicht / erforderlich * 100)) 
+      : 0;
+  }
+
   resetFilters(): void {
     this.searchTerm = '';
     this.selectedSemester = 0;
