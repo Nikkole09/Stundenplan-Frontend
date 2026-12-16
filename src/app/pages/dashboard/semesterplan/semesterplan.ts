@@ -187,4 +187,26 @@ export class Semesterplan {
       this.ausgewaehlteModulIds.has(modul.id)
     );
   }
+
+  // Ordnet die ausgewählten Module dem gewünschten Semester zu.
+  moduleHinzufuegen(dialog: HTMLDialogElement): void {
+    const ziel = this.semester.find(
+      s => s.semesterNr === this.ausgewaehltesSemester
+    );
+
+    const module = this.ausgewaehlteModule;
+
+    if (!ziel || module.length === 0) {
+      return;
+    }
+
+    // Nur die Planung ändern, nicht den tatsächlichen Status oder die Note.
+    this.semester = this.semester.map(s =>
+      s.semesterNr === ziel.semesterNr
+      ? { ...s, modules: [...s.modules, ...module] }
+      : s
+    );
+
+    this.modulDialogSchliessen(dialog);
+  }
 }
