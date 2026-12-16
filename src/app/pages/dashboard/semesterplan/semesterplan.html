@@ -76,9 +76,17 @@
           Plane deine Module passend zu deinem individuellen Studienverlauf.
         </p>
       </div>
-   </div>
+      <button
+        type="button"
+        class="add-semester"
+        [disabled]="!naechsterZeitraum"
+        (click)="semesterHinzufuegen()"
+      >
+      + Semester hinzufügen
+      </button>
+    </div>
 
-   <div class="semester-grid">
+    <div class="semester-grid">
       @for (s of sortierteSemester; track s.semesterNr) {
         <article class="plan-card">
           <div class="plan-heading">
