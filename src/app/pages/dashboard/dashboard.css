@@ -176,15 +176,69 @@
 }
 
 /* Suche und Filter */
-.module-filters { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:10px; margin-bottom:14px; }
-.module-filters input, .module-filters select, .module-filters button { min-width:0; min-height:42px; padding:10px 12px; background:white; border:1px solid #cbd3c5; border-radius:3px; color:#202b19; font:inherit; font-size:13px; }
-.module-filters button, .module-filters select { cursor:pointer; }
-.module-filters button:hover { background:#f0f5eb; }
-.module-filters :focus-visible { outline:2px solid #526c38; outline-offset:2px; }
-.filter-result { color:#687664; font-size:12px; margin:0 0 16px; }
-.empty-filter-result { grid-column:1/-1; padding:24px; text-align:center; background:white; }
-@media(max-width:1000px){ .module-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:740px){ .module-filters { grid-template-columns:1fr; } }
+.module-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.module-filters input,
+.module-filters select,
+.module-filters button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid #cbd3c5;
+  border-radius: 3px;
+  color: #202b19;
+  font: inherit;
+  font-size: 13px;
+}
+
+.module-filters button,
+.module-filters select {
+  cursor: pointer;
+}
+
+.module-filters button:hover {
+  background: #f0f5eb;
+}
+
+.module-filters :focus-visible {
+  outline: 2px solid #526c38;
+  outline-offset: 2px;
+}
+
+/* Anzahl der gefundenen Module */
+.filter-result {
+  color: #687664;
+  font-size: 12px;
+  margin: 0 0 16px;
+}
+
+/* Hinweis, wenn keine passenden Module gefunden wurden */
+.empty-filter-result {
+  grid-column: 1 / -1;
+  padding: 24px;
+  text-align: center;
+  background: white;
+}
+
+/* Tablet: Filter in zwei Spalten */
+@media (max-width: 1000px) {
+  .module-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Smartphone: Filter untereinander */
+@media (max-width: 740px) {
+  .module-filters {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* Studienmeilensteine und Symbollegende */
 .lp-section {
