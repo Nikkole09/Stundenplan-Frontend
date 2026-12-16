@@ -117,6 +117,15 @@
               </p>
             }
           </div>
+
+          <button
+            type="button"
+            class="add-module"
+            (click)="modulDialogOeffnen(s.semesterNr, modulDialog)"
+          >
+            + Modul hinzufügen
+          </button>
+
         </article>
       }
     </div>
@@ -128,3 +137,44 @@
     }
   </section>
 </main>
+
+<dialog
+  #modulDialog
+  class="module-dialog"
+  aria-labelledby="module-dialog-title"
+  (cancel)="$event.preventDefault(); modulDialogSchliessen(modulDialog)"
+>
+  <div class="dialog-header">
+    <div>
+      <h2 id="module-dialog-title">
+        Module zum {{ ausgewaehltesSemester }}. Semester hinzufügen
+      </h2>
+
+      <p>Wähle die Module aus, die du einplanen möchtest.</p>
+    </div>
+
+    <button
+      type="button"
+      class="dialog-close"
+      aria-label="Fenster schließen"
+      (click)="modulDialogSchliessen(modulDialog)"
+    >
+      ×
+    </button>
+  </div>
+
+  <div class="dialog-body">
+  </div>
+
+  <div class="dialog-footer">
+    <div class="dialog-actions">
+      <button
+        type="button"
+        class="dialog-cancel"
+        (click)="modulDialogSchliessen(modulDialog)"
+      >
+        Schließen
+      </button>
+    </div>
+  </div>
+</dialog>
