@@ -25,6 +25,7 @@ export interface DashboardResponse {
   // Echte Kennzahlen aus dem Semesterplan.
   plannedSemesters: number;
   plannedModules: number;
+  lpFortschritt?: DashboardLpFortschritt[];
 }
 
 export interface DashboardSemester {
@@ -46,6 +47,7 @@ export interface DashboardModule {
   semester: number;
   status: ModuleStatus;
   note: number | null;
+  voraussetzungen?: DashboardVoraussetzung[];
   teile: DashboardModulePart[];// Teilmodule des Hauptmoduls.
 }
 
@@ -53,4 +55,21 @@ export interface DashboardModule {
 export interface DashboardModulePart {
   nummer: string;
   name: string;
+}
+
+// Erfüllungsstand einer Modul- oder LP-Voraussetzung.
+export interface DashboardVoraussetzung {
+  typ: 'NV' | 'EV'; 
+  beschreibung: string; 
+  erfuellt: boolean;
+  erforderlicheLp: number | null; 
+  erreichteLp: number | null;
+}
+// LP-Fortschritt für Praktikum und Bachelorarbeit.
+export interface DashboardLpFortschritt {
+  titel: string; 
+  modulnummer: string; 
+  erforderlicheLp: number; 
+  erreichteLp: number; 
+  fehlendeLp: number;
 }
