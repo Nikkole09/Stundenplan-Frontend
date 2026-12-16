@@ -9,6 +9,7 @@ import { Admin } from './admin/admin';
 import { Statistik } from './statistik/statistik';
 import { PasswortReset } from './passwort-reset/passwort-reset';
 import { Semesterplan } from './pages/dashboard/semesterplan/semesterplan';
+import { adminGuard } from './core/guards/admin-guard';
 
 //werden beide noch später benötigt, dann hier importieren
 //import { Profile } from './pages/dashboard/profile/profile';
@@ -24,7 +25,7 @@ export const routes: Routes = [
   { path: 'anmeldung', component: Login },
   { path: 'registrierung', component: Registrierung },
   { path: 'passwort-zuruecksetzen', component: PasswortZuruecksetzen },
-  { path: 'admin', component: Admin },
+  { path: 'admin', component: Admin, canActivate: [adminGuard] },
   { path: 'statistik', component: Statistik },
   { path: 'uebersicht', component: Dashboard },
   { path: 'passwort-reset', component: PasswortReset },
