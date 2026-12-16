@@ -164,6 +164,51 @@
   </div>
 
   <div class="dialog-body">
+    <input
+      #suche
+      type="search"
+      class="module-search"
+      placeholder="Modulname oder Modulnummer"
+      aria-label="Module suchen"
+      [value]="suchbegriff"
+      (input)="suchbegriff = suche.value"
+      autofocus
+    />
+
+    <div class="module-results">
+      @for (modul of gefilterteModule; track modul.id) {
+        <label
+        class="module-choice"
+        [attr.for]="'modul-auswahl-' + modul.id"
+        >
+
+        <input
+          #auswahl
+          type="checkbox"
+          [id]="'modul-auswahl-' + modul.id"
+          [checked]="ausgewaehlteModulIds.has(modul.id)"
+          (change)="auswahl.checked
+          ? modulAuswaehlen(modul.id)
+          : modulAbwaehlen(modul.id)"
+        />
+
+        <span class="visually-hidden">
+          {{ modul.name }} auswählen
+        </span>
+
+        <app-module-card
+          class="semesterplan-module"
+          [modul]="modul"
+          [readOnly]="true"
+        />
+        </label>
+      } @empty {
+        <p class="empty">
+          Keine passenden verfügbaren Module gefunden.
+        </p>
+      }
+
+    </div>
   </div>
 
   <div class="dialog-footer">
