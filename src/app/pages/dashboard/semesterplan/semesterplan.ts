@@ -170,4 +170,21 @@ export class Semesterplan {
     this.suchbegriff = '';
     this.ausgewaehlteModulIds.clear();
   }
+
+  // Fügt ein Modul zur aktuellen Auswahl hinzu.
+  modulAuswaehlen(modulId: number): void {
+    this.ausgewaehlteModulIds.add(modulId);
+  }
+
+  // Entfernt ein Modul aus der aktuellen Auswahl.
+  modulAbwaehlen(modulId: number): void {
+    this.ausgewaehlteModulIds.delete(modulId);
+  }
+
+  // Liefert ausschließlich noch verfügbare ausgewählte Module.
+  get ausgewaehlteModule(): DashboardModule[] {
+    return this.verfuegbareModule.filter(modul =>
+      this.ausgewaehlteModulIds.has(modul.id)
+    );
+  }
 }
