@@ -109,6 +109,16 @@ export class Semesterplan {
     });
   }
 
+  // Filtert verfügbare Module anhand des Suchbegriffs.
+  get gefilterteModule(): DashboardModule[] {
+    const suche = this.suchbegriff.trim().toLowerCase();
+
+    return this.verfuegbareModule.filter(modul =>
+      modul.name.toLowerCase().includes(suche) ||
+      modul.nummer.toLowerCase().includes(suche)
+    );
+  }
+
   // Summiert die LP aller eingeplanten Module
   lp(modules: DashboardModule[]): number {
     return modules.reduce((sum, module) => sum + module.ects, 0);
