@@ -26,10 +26,96 @@ export class Semesterplan {
     modules: DashboardModule[];
   }[] = [];
 
+  // Wird in T3 mit der Modulliste der eigenen StuPO aus der API gefüllt.
+  angeboteneModule: DashboardModule[] = [];
+
+  // Zustand des Modulsuchfensters.
+  ausgewaehltesSemester: number | null = null;
+  suchbegriff = '';
+  ausgewaehlteModulIds = new Set<number>();
+
   // Semester nach ihrer Semesternummer sortieren.
   get sortierteSemester() {
     return [...this.semester].sort(
       (a, b) => a.semesterNr - b.semesterNr
+    );
+  }
+
+  // Ermittelt die nächste freie Semesterzahl.
+  get naechsteSemesterNr(): number {
+    return Math.max(
+      0,
+      ...this.semester.map(s => s.semesterNr)
+    ) + 1;
+  }
+
+  // Ermittelt den Semesterzeitraum anhand des Studienbeginns.
+  get naechsterZeitraum(): string | null {
+    const beginn = /^(WiSe|SoSe)\s+(\d{4})(?:\/\d{2,4})?$/i
+    .exec(this.studienbeginn.trim());
+
+    if (!beginn) {
+      return null;
+    }
+
+    const startjahr = Number(beginn[2]);
+
+    const startHalbjahr =
+    beginn[1].toLowerCase() === 'wise' ? 1 : 0;
+
+    const halbjahr =
+    startHalbjahr + this.naechsteSemesterNr - 1;
+
+    const jahr = startjahr + Math.floor(halbjahr / 2);
+
+    return halbjahr % 2 === 1
+    ? `WiSe ${jahr}/${String(jahr + 1).slice(-2)}`
+    : `SoSe ${jahr}`;
+  }
+
+  // Erstellt ein neues Semester ohne eingeplante Module.
+  semesterHinzufuegen(): void {
+    const zeitraum = this.naechsterZeitraum;
+
+    if (!zeitraum) {
+      return;
+    }
+
+    this.semester = [...this.semester, {
+      semesterNr: this.naechsteSemesterNr,
+      zeitraum,
+      modules: []
+    }];
+  }
+
+  // Filtert die vom Backend gelieferten Module zusätzlich lokal.
+  get verfuegbareModule(): DashboardModule[] {
+    const eingeplanteIds = new Set(
+      this.semester.flatMap(
+        s => s.modules.map(m => m.id)
+      )
+    );
+
+    return this.angeboteneModule.filter(modul => {
+      if (
+        modul.status === 'BESTANDEN' ||
+        eingeplanteIds.has(modul.id)
+      ) {
+        return false;
+      }
+
+      eingeplanteIds.add(modul.id);
+      return true;
+    });
+  }
+
+  // Filtert verfügbare Module anhand des Suchbegriffs.
+  get gefilterteModule(): DashboardModule[] {
+    const suche = this.suchbegriff.trim().toLowerCase();
+
+    return this.verfuegbareModule.filter(modul =>
+      modul.name.toLowerCase().includes(suche) ||
+      modul.nummer.toLowerCase().includes(suche)
     );
   }
 
@@ -65,5 +151,62 @@ export class Semesterplan {
       return 0;
     }
     return Math.min(100, (this.gesamtLp / this.totalEcts) * 100);
+  }
+
+  // Öffnet die Modulauswahl für das gewählte Semester.
+  modulDialogOeffnen(semesterNr: number, dialog: HTMLDialogElement) : void {
+    this.ausgewaehltesSemester = semesterNr;
+    this.suchbegriff = '';
+    this.ausgewaehlteModulIds.clear();
+
+    dialog.showModal();
+  }
+
+  // Schließt das Fenster ohne Übernahme der Auswahl.
+  modulDialogSchliessen(dialog: HTMLDialogElement): void {
+    dialog.close();
+
+    this.ausgewaehltesSemester = null;
+    this.suchbegriff = '';
+    this.ausgewaehlteModulIds.clear();
+  }
+
+  // Fügt ein Modul zur aktuellen Auswahl hinzu.
+  modulAuswaehlen(modulId: number): void {
+    this.ausgewaehlteModulIds.add(modulId);
+  }
+
+  // Entfernt ein Modul aus der aktuellen Auswahl.
+  modulAbwaehlen(modulId: number): void {
+    this.ausgewaehlteModulIds.delete(modulId);
+  }
+
+  // Liefert ausschließlich noch verfügbare ausgewählte Module.
+  get ausgewaehlteModule(): DashboardModule[] {
+    return this.verfuegbareModule.filter(modul =>
+      this.ausgewaehlteModulIds.has(modul.id)
+    );
+  }
+
+  // Ordnet die ausgewählten Module dem gewünschten Semester zu.
+  moduleHinzufuegen(dialog: HTMLDialogElement): void {
+    const ziel = this.semester.find(
+      s => s.semesterNr === this.ausgewaehltesSemester
+    );
+
+    const module = this.ausgewaehlteModule;
+
+    if (!ziel || module.length === 0) {
+      return;
+    }
+
+    // Nur die Planung ändern, nicht den tatsächlichen Status oder die Note.
+    this.semester = this.semester.map(s =>
+      s.semesterNr === ziel.semesterNr
+      ? { ...s, modules: [...s.modules, ...module] }
+      : s
+    );
+
+    this.modulDialogSchliessen(dialog);
   }
 }

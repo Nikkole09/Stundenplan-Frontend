@@ -76,9 +76,17 @@
           Plane deine Module passend zu deinem individuellen Studienverlauf.
         </p>
       </div>
-   </div>
+      <button
+        type="button"
+        class="add-semester"
+        [disabled]="!naechsterZeitraum"
+        (click)="semesterHinzufuegen()"
+      >
+      + Semester hinzufügen
+      </button>
+    </div>
 
-   <div class="semester-grid">
+    <div class="semester-grid">
       @for (s of sortierteSemester; track s.semesterNr) {
         <article class="plan-card">
           <div class="plan-heading">
@@ -109,6 +117,15 @@
               </p>
             }
           </div>
+
+          <button
+            type="button"
+            class="add-module"
+            (click)="modulDialogOeffnen(s.semesterNr, modulDialog)"
+          >
+            + Modul hinzufügen
+          </button>
+
         </article>
       }
     </div>
@@ -120,3 +137,103 @@
     }
   </section>
 </main>
+
+<dialog
+  #modulDialog
+  class="module-dialog"
+  aria-labelledby="module-dialog-title"
+  (cancel)="$event.preventDefault(); modulDialogSchliessen(modulDialog)"
+>
+  <div class="dialog-header">
+    <div>
+      <h2 id="module-dialog-title">
+        Module zum {{ ausgewaehltesSemester }}. Semester hinzufügen
+      </h2>
+
+      <p>Wähle die Module aus, die du einplanen möchtest.</p>
+    </div>
+
+    <button
+      type="button"
+      class="dialog-close"
+      aria-label="Fenster schließen"
+      (click)="modulDialogSchliessen(modulDialog)"
+    >
+      ×
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <input
+      #suche
+      type="search"
+      class="module-search"
+      placeholder="Modulname oder Modulnummer"
+      aria-label="Module suchen"
+      [value]="suchbegriff"
+      (input)="suchbegriff = suche.value"
+      autofocus
+    />
+
+    <div class="module-results">
+      @for (modul of gefilterteModule; track modul.id) {
+        <label
+        class="module-choice"
+        [attr.for]="'modul-auswahl-' + modul.id"
+        >
+
+        <input
+          #auswahl
+          type="checkbox"
+          [id]="'modul-auswahl-' + modul.id"
+          [checked]="ausgewaehlteModulIds.has(modul.id)"
+          (change)="auswahl.checked
+          ? modulAuswaehlen(modul.id)
+          : modulAbwaehlen(modul.id)"
+        />
+
+        <span class="visually-hidden">
+          {{ modul.name }} auswählen
+        </span>
+
+        <app-module-card
+          class="semesterplan-module"
+          [modul]="modul"
+          [readOnly]="true"
+        />
+        </label>
+      } @empty {
+        <p class="empty">
+          Keine passenden verfügbaren Module gefunden.
+        </p>
+      }
+
+    </div>
+  </div>
+
+  <div class="dialog-footer">
+    <span class="selection-summary" aria-live="polite">
+      {{ ausgewaehlteModule.length }} ausgewählt
+      · {{ lp(ausgewaehlteModule) }} LP
+    </span>
+
+    <div class="dialog-actions">
+      <button
+        type="button"
+        class="dialog-cancel"
+        (click)="modulDialogSchliessen(modulDialog)"
+      >
+        Schließen
+      </button>
+
+      <button
+      type="button"
+      class="dialog-confirm"
+      [disabled]="ausgewaehlteModule.length === 0"
+      (click)="moduleHinzufuegen(modulDialog)"
+      >
+      Module hinzufügen
+      </button>
+    </div>
+  </div>
+</dialog>
