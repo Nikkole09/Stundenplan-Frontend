@@ -33,6 +33,53 @@ export class Semesterplan {
     );
   }
 
+  // Ermittelt die nächste freie Semesterzahl.
+  get naechsteSemesterNr(): number {
+    return Math.max(
+      0,
+      ...this.semester.map(s => s.semesterNr)
+    ) + 1;
+  }
+
+  // Ermittelt den Semesterzeitraum anhand des Studienbeginns.
+  get naechsterZeitraum(): string | null {
+    const beginn = /^(WiSe|SoSe)\s+(\d{4})(?:\/\d{2,4})?$/i
+    .exec(this.studienbeginn.trim());
+
+    if (!beginn) {
+      return null;
+    }
+
+    const startjahr = Number(beginn[2]);
+
+    const startHalbjahr =
+    beginn[1].toLowerCase() === 'wise' ? 1 : 0;
+
+    const halbjahr =
+    startHalbjahr + this.naechsteSemesterNr - 1;
+
+    const jahr = startjahr + Math.floor(halbjahr / 2);
+
+    return halbjahr % 2 === 1
+    ? `WiSe ${jahr}/${String(jahr + 1).slice(-2)}`
+    : `SoSe ${jahr}`;
+  }
+
+  // Erstellt ein neues Semester ohne eingeplante Module.
+  semesterHinzufuegen(): void {
+    const zeitraum = this.naechsterZeitraum;
+
+    if (!zeitraum) {
+      return;
+    }
+
+    this.semester = [...this.semester, {
+      semesterNr: this.naechsteSemesterNr,
+      zeitraum,
+      modules: []
+    }];
+  }
+
   // Summiert die LP aller eingeplanten Module
   lp(modules: DashboardModule[]): number {
     return modules.reduce((sum, module) => sum + module.ects, 0);
