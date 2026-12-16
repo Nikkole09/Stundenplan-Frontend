@@ -1,0 +1,122 @@
+<app-dashboard-header [user]="user" />
+<main class="dashboard-page">
+  <section class="dashboard-intro">
+    <div class="intro-text">
+      <p class="eyebrow">DEIN STUDIUM</p>
+      <h1>Semesterplan</h1>
+      @if (user) {
+        <p class="study-details">
+          Studienordnung {{ studienordnung }}
+          · Studienbeginn {{ studienbeginn }}
+        </p>
+      }
+    </div>
+  </section>
+  <div class="intro-divider"></div>
+  <section class="metrics">
+    <article class="metric metric-primary">
+      <div class="metric-label">
+        LEISTUNGSPUNKTE
+      </div>
+
+      <div class="metric-value">
+        {{ gesamtLp }} / {{ totalEcts }} LP
+      </div>
+
+      <progress
+      class="progress"
+      max="100"
+      [value]="planungsFortschritt"
+      aria-label="Anteil eingeplanter Leistungspunkte am Studienziel"
+      ></progress>
+
+      <p class="metric-description">
+        Eingeplante Leistungspunkte
+      </p>
+    </article>
+
+    <article class="metric">
+      <div class="metric-label">
+        DEINE MODULE
+      </div>
+
+      <div class="metric-value">
+        {{ modulAnzahl }} Module
+      </div>
+
+      <p class="metric-description">
+       In deinem Semesterplan
+      </p>
+    </article>
+
+    <article class="metric">
+
+      <div class="metric-label">
+        DEIN SEMESTERPLAN
+      </div>
+
+      <div class="metric-value">
+        {{ semester.length }} Semester
+      </div>
+
+      <p class="metric-description">
+        Individuelle Planung
+      </p>
+
+    </article>
+
+  </section>
+
+  <section>
+    <div class="plan-section-heading">
+      <div>
+        <p class="eyebrow">DEINE PLANUNG</p>
+        <h2 class="modules-title">Deine Semester</h2>
+        <p class="modules-description">
+          Plane deine Module passend zu deinem individuellen Studienverlauf.
+        </p>
+      </div>
+   </div>
+
+   <div class="semester-grid">
+      @for (s of sortierteSemester; track s.semesterNr) {
+        <article class="plan-card">
+          <div class="plan-heading">
+            <div>
+             <h3>{{ s.semesterNr }}. Semester</h3>
+              <p class="term">{{ s.zeitraum }}</p>
+            </div>
+
+            <span
+            class="semester-lp"
+            aria-label="Erreichte und eingeplante LP"
+            >
+             {{ erreichteLp(s.modules) }} /
+              {{ lp(s.modules) }} LP
+           </span>
+         </div>
+
+          <div class="plan-modules">
+            @for (modul of s.modules; track modul.id) {
+              <app-module-card
+                class="semesterplan-module"
+                [modul]="modul"
+                [readOnly]="true"
+              />
+            } @empty {
+              <p class="empty">
+                Noch nichts geplant
+              </p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+    <!-- Hinweis, wenn noch keine Semester vorhanden sind -->
+    @if (semester.length === 0) {
+      <p class="empty-plan">
+        Du hast noch keine Semester geplant.
+      </p>
+    }
+  </section>
+</main>

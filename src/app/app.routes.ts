@@ -8,10 +8,11 @@ import { PasswortZuruecksetzen } from './user/passwort-zuruecksetzen/passwort-zu
 import { Admin } from './admin/admin';
 import { Statistik } from './statistik/statistik';
 import { PasswortReset } from './passwort-reset/passwort-reset';
+import { Semesterplan } from './pages/dashboard/semesterplan/semesterplan';
 
 //werden beide noch später benötigt, dann hier importieren
 //import { Profile } from './pages/dashboard/profile/profile';
-//import { Semesterplan } from './pages/dashboard/semesterplan/semesterplan';
+
 
 /**
  * Legt fest, welche Angular-Komponente unter welcher URL erreichbar ist.
@@ -28,9 +29,9 @@ export const routes: Routes = [
   { path: 'uebersicht', component: Dashboard },
   { path: 'passwort-reset', component: PasswortReset },
   { path: 'passwort-neu-setzen', component: PasswortReset },
- 
+  { path: 'semesterplan', component: Semesterplan },
+
   // Hier später die Team-Komponenten eintragen:
-  // { path: 'semesterplan', component: Semesterplan },
   // { path: 'profil', component: Profil },
 
   { path: '**', redirectTo: 'uebersicht' }

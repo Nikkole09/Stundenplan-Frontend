@@ -12,11 +12,14 @@ export class ModuleCard {
   @Input({ required: true })
   modul!: DashboardModule;
 
+  @Input() readOnly = false; // Im Semesterplaner soll der Status nur angezeigt werden. bearbeitung kommt später
+
   @Output()
   editStatus = new EventEmitter<DashboardModule>();
 
-  // Öffnet über die Dashboard-Seite das Statusfenster
+  //  Öffnet das Statusfenster nur bei bearbeitbaren Modulen.
   openStatus(): void {
+    if(this.readOnly) {return;}
     this.editStatus.emit(this.modul);
   }
 }
