@@ -36,6 +36,31 @@
 
     }
 
+    @if (nv.length || ev.length) {
+      <div class="requirement-icons">
+        @if (nv.length) {
+          <button type="button" [class.nv-ok]="nvErfuellt" [class.nv-missing]="!nvErfuellt"
+            [title]="nvErfuellt ? 'NV erfüllt' : 'NV fehlt'" [attr.aria-label]="nvErfuellt ? 'NV erfüllt' : 'NV fehlt'"
+            [attr.aria-expanded]="detailsVisible" (click)="detailsVisible = !detailsVisible">
+        @if (nvErfuellt) {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m7 12 3 3 7-7"/>
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+          </svg>
+        }
+          </button>
+        }
+        @if (ev.length) {
+          <button type="button" class="ev-info" title="Empfohlene Voraussetzungen" aria-label="Empfohlene Voraussetzungen"
+            [attr.aria-expanded]="detailsVisible" (click)="detailsVisible = !detailsVisible"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></button>
+        }
+      </div>
+    }
   </div>
 
   <!-- Statusbutton -->
@@ -54,3 +79,17 @@
   </button>
 
 </div>
+
+@if (detailsVisible && (nv.length || ev.length)) {
+  <div class="requirement-details">
+    <h4>Notwendige Voraussetzungen (NV)</h4>
+    @for (v of nv; track $index) {
+      <p><strong [class.nv-ok]="v.erfuellt" [class.nv-missing]="!v.erfuellt">{{ v.erfuellt ? 'Erfüllt' : 'Fehlt' }}</strong> · {{ v.beschreibung }}</p>
+      @if (v.erforderlicheLp !== null) { <p>{{ v.erreichteLp }} / {{ v.erforderlicheLp }} LP erreicht</p> }
+    } @empty { <p>Keine NV hinterlegt.</p> }
+    <h4>Empfohlene Voraussetzungen (EV)</h4>
+    @for (v of ev; track $index) { <p>{{ v.beschreibung }} · {{ v.erfuellt ? 'Erfüllt' : 'Noch offen' }}</p> }
+    @empty { <p>Keine EV hinterlegt.</p> }
+    @if (ev.length) { <p>EV verhindern die Belegung nicht.</p> }
+  </div>
+}

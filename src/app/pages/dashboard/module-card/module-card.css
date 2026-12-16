@@ -15,6 +15,7 @@
 }
 
 .module-content {
+  flex: 1;
   min-width: 0;
 }
 
@@ -61,6 +62,7 @@
 
 /* Allgemeiner Statusbutton */
 .status-pill {
+  flex-shrink: 0;
   min-width: 84px;
   padding: 7px 11px;
 
@@ -115,3 +117,67 @@
   font-weight: 600;
   font-size: 12px;
 }
+
+/* Kleine Symbole nach Note und Teilmodulen */
+.module-name, .module-part { 
+  overflow-wrap:anywhere; 
+}
+
+.requirement-icons { 
+  display:flex; 
+  gap:4px; 
+  margin-top:4px; 
+}
+.requirement-icons button { 
+  display:inline-flex; 
+  align-items:center; 
+  justify-content:center; 
+  width:24px; 
+  height:24px;
+  padding:3px; 
+  border:0; 
+  background:transparent; 
+  cursor:pointer; 
+}
+.requirement-icons button:hover {
+   background:#edf2e8; 
+  }
+.requirement-icons button:focus-visible {
+   outline:2px solid #526c38;
+   }
+.requirement-icons svg {
+   width:16px; 
+   height:16px; 
+   fill:none; 
+   stroke:currentColor; 
+   stroke-width:1.8; 
+   stroke-linecap:round; 
+   stroke-linejoin:round; 
+  }
+
+.nv-ok { 
+  color:#648c36; 
+} 
+.nv-missing { 
+  color:#a77924; 
+} 
+.ev-info { 
+  color:#487f9b; 
+}
+
+.requirement-details { 
+  background:#f8f9f6; 
+  border:1px solid #dce3d6; 
+  padding:10px; 
+  margin:0 0 10px; 
+  font-size:11px; 
+  line-height:1.5; 
+  color:#687664; 
+}
+.requirement-details h4 {
+   margin:8px 0 4px; 
+   color:#1c2419; 
+  }
+  .requirement-details p { 
+    margin:4px 0; 
+  }
