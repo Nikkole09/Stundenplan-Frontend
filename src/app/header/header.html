@@ -4,21 +4,12 @@
     <a routerLink="/" class="logo-block">
       <span class="studien-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none">
-          <path d="M2 9.5L12 4L22 9.5L12 15L2 9.5Z"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round" />
-          <path d="M6 11.5V16C8.8 18 15.2 18 18 16V11.5"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round" />
-          <path d="M22 9.5V15"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round" />
+          <path d="M2 9.5L12 4L22 9.5L12 15L2 9.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M6 11.5V16C8.8 18 15.2 18 18 16V11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M22 9.5V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" />
         </svg>
       </span>
 
@@ -27,80 +18,65 @@
 
     <div class="trennlinie"></div>
 
-<div class="fiw-block">
+    <div class="fiw-block">
 
-  <img
-    src="/assets/fiw-logo.jpg"
-    alt="FIW Logo"
-    class="fiw-icon"
-  />
+      <img src="/assets/fiw-logo.jpg" alt="FIW Logo" class="fiw-icon" />
 
-  <div class="fiw-text-block">
-    <span class="fiw-title">FIW</span>
-    <span class="fiw-subtitle">
-      Informatik und Wirtschaft
-    </span>
-  </div>
+      <div class="fiw-text-block">
+        <span class="fiw-title">FIW</span>
+        <span class="fiw-subtitle">
+          Informatik und Wirtschaft
+        </span>
+      </div>
 
-</div>
+    </div>
 
 
-<!-- Dark-/Light-Umschalter -->
-<div class="theme-switch"
-     role="group"
-     aria-label="Darstellung"
-     [class.dark]="darstellungsModus === 'dark'">
+    <!-- Dark-/Light-Umschalter -->
+    <div class="theme-switch" role="group" aria-label="Darstellung" [class.dark]="darstellungsModus === 'dark'">
 
-  <span class="theme-slider" aria-hidden="true"></span>
+      <span class="theme-slider" aria-hidden="true"></span>
 
-  <!-- Light-Modus -->
-  <button
-    type="button"
-    class="theme-button"
-    [class.aktiv]="darstellungsModus === 'light'"
-    [attr.aria-pressed]="darstellungsModus === 'light'"
-    (click)="darstellungAendern('light')"
-    aria-label="Light-Modus"
-    title="Light-Modus">
+      <!-- Light-Modus -->
+      <button type="button" class="theme-button" [class.aktiv]="darstellungsModus === 'light'"
+        [attr.aria-pressed]="darstellungsModus === 'light'" (click)="darstellungAendern('light')"
+        aria-label="Light-Modus" title="Light-Modus">
 
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4"/>
-      <path d="M12 2V5 M12 19V22
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2V5 M12 19V22
                M2 12H5 M19 12H22
                M4.9 4.9L7 7
                M17 17L19.1 19.1
                M4.9 19.1L7 17
-               M17 7L19.1 4.9"/>
-    </svg>
+               M17 7L19.1 4.9" />
+        </svg>
 
-  </button>
+      </button>
 
-  <!-- Dark-Modus -->
-  <button
-    type="button"
-    class="theme-button"
-    [class.aktiv]="darstellungsModus === 'dark'"
-    [attr.aria-pressed]="darstellungsModus === 'dark'"
-    (click)="darstellungAendern('dark')"
-    aria-label="Dark-Modus"
-    title="Dark-Modus">
+      <!-- Dark-Modus -->
+      <button type="button" class="theme-button" [class.aktiv]="darstellungsModus === 'dark'"
+        [attr.aria-pressed]="darstellungsModus === 'dark'" (click)="darstellungAendern('dark')" aria-label="Dark-Modus"
+        title="Dark-Modus">
 
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M21 12.8A9 9 0 1 1 11.2 3
-               A7 7 0 0 0 21 12.8Z"/>
-    </svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3
+               A7 7 0 0 0 21 12.8Z" />
+        </svg>
 
-  </button>
+      </button>
 
-</div>
-@if (profil(); as daten) {
-  <a routerLink="/profil" aria-label="Mein Profil öffnen">
-    @if (daten.profilbildUrl; as bildUrl) {
-      <img [src]="bildUrl" alt="" width="32" height="32">
-    } @else {
+    </div>
+    @if (profil(); as daten) {
+    @if (!router.url.startsWith('/anmeldung')) {
+    <a routerLink="/profil" aria-label="Mein Profil öffnen">
+      @if (bildUrl(); as url) {
+      <img [src]="url" alt="" width="32" height="32">
+      } @else {
       {{ initialen(daten.name) }}
+      }
+    </a>
     }
-  </a>
-}
+    }
   </div>
 </header>

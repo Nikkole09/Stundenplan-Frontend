@@ -1,28 +1,69 @@
-<section>
+<section class="profil-seite">
     <h1>Mein Profil</h1>
-  
+    <p class="untertitel">Persönliche Informationen und Einstellungen</p>
+
     @if (profil(); as daten) {
-      <h2>Persönliche Informationen</h2>
-  
-      @if (daten.profilbildUrl; as bildUrl) {
+    <div class="profil-karte">
+        <h2>Persönliche Informationen</h2>
+
+        @if (bildUrl(); as bildUrl) {
         <img [src]="bildUrl" alt="Profilbild" width="64" height="64">
-      } @else {
-        <p>{{ initialen() }}</p>
-      }
-  
-      <dl>
-        <dt>Name</dt>
-        <dd>{{ daten.name }}</dd>
-  
-        <dt>E-Mail-Adresse</dt>
-        <dd>{{ daten.email }}</dd>
-  
-        <dt>Rolle</dt>
-        <dd>{{ daten.rolle === 'ROLE_PROF' ? 'Professor:in' : daten.rolle }}</dd>
-      </dl>
+        } @else {
+        <p class="initialen">{{ initialen() }}</p>
+        }
+
+
+        <dl>
+            <dt>Name</dt>
+            <dd>{{ daten.name }}</dd>
+
+            <dt>E-Mail-Adresse</dt>
+            <dd>{{ daten.email }}</dd>
+
+            <dt>Rolle</dt>
+            <dd>{{ daten.rolle === 'ROLE_PROF' ? 'Professor:in' : daten.rolle }}
+
+            </dd>
+        </dl>
+        <!-- hier wird das Profilbild ausgewählt -->
+        <input 
+        type="file" 
+        accept="image/png,image/jpeg" 
+        [disabled]="bildWirdGespeichert()"
+        (change)="bildAuswaehlen($event)">
+
+        <!-- hier wird das Profilbild gespeichert -->
+        <button type="button" class="speichern" [disabled]="bildWirdGespeichert()"
+            [attr.aria-busy]="bildWirdGespeichert()" (click)="bildSpeichern()">
+            @if (bildWirdGespeichert()) {
+            <span class="ladekreis" aria-hidden="true"></span>
+            Wird gespeichert …
+            } @else {
+            Speichern
+            }
+        </button>
+
+        <!-- hier wird das Profilbild entfernt -->
+        @if (bildUrl()) {
+        <button 
+            type="button" 
+            [disabled]="bildWirdGespeichert()"
+            (click)="bildEntfernen()"
+        >
+            Profilbild entfernen
+            
+        </button>
+        }
+
+        <!-- zeigt eine Fehlermeldung an, wenn etwas nciht geklappt hat -->
+        @if (fehlermeldung()) {
+        <p class="fehlermeldung" role="alert">{{ fehlermeldung() }}</p>
+        }
+
+    </div>
     } @else if (fehlermeldung()) {
-      <p role="alert">{{ fehlermeldung() }}</p>
+    <p class="fehlermeldung" role="alert">{{ fehlermeldung() }}</p>
     } @else {
-      <p>Profil wird geladen …</p>
+    <p>Profil wird geladen …</p>
     }
-  </section>
+</section>

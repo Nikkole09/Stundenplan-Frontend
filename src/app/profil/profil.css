@@ -1,0 +1,146 @@
+.profil-seite {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    background: #f3f5ef;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-family: Georgia, serif;
+    font-size: 42px;
+    font-weight: normal;
+}
+
+.profil-karte {
+    padding: 28px;
+    border: 1px solid #dfe3d9;
+    background: white;
+}
+
+h2 {
+    margin: 0 0 24px;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: normal;
+}
+
+dl {
+    margin: 24px 0;
+}
+
+dt {
+    margin-bottom: 6px;
+    color: #62685d;
+    font-size: 13px;
+}
+
+dd {
+    margin: 0 0 22px;
+    padding: 12px;
+    border: 1px solid #dcded7;
+    background: white;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+button {
+    margin: 16px 8px 0 0;
+    padding: 12px 20px;
+    border: 1px solid #2b4600;
+    background: #2b4600;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #3c5c0b;
+}
+
+button:focus-visible {
+    outline: 3px solid #638523;
+    outline-offset: 3px;
+}
+
+.profil-karte img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.initialen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    margin: 0;
+    border-radius: 50%;
+    background: #e8eddc;
+    color: #2b4600;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.untertitel {
+    margin: 0 0 28px;
+    color: #71766d;
+    font-size: 14px;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    font-size: 14px;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 10px 16px;
+    border: 1px solid #dcded7;
+    background: white;
+    color: #2b4600;
+    cursor: pointer;
+}
+
+.speichern {
+    display: block;
+    margin: 20px 0 0 auto;
+    min-width: 180px;
+}
+
+.fehlermeldung {
+    margin-top: 16px;
+    color: #a32121;
+    font-size: 14px;
+}
+
+.ladekreis {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    vertical-align: middle;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: drehen 0.8s linear infinite;
+  }
+  
+  @keyframes drehen {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .ladekreis {
+      animation: none;
+    }
+  }
