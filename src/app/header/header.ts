@@ -19,8 +19,10 @@ export class Header {
   private themeService = inject(ThemeService);
   private readonly auth = inject(AuthService);
   private readonly profilApi = inject(ProfilApiService);
+  readonly router = inject(Router);
   readonly bildUrl = signal<string | null>(null);
   readonly profil = toSignal(
+    
 
     merge(
       //ladet das Profil nach der Anmeldung
