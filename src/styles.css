@@ -1514,3 +1514,20 @@ html.dark-mode app-statistik {
 .dark-mode app-dashboard-metrics .metric:not(.metric-primary):last-child .metric-value span {
   color: var(--text-color) !important;
 }
+
+/* Dark Mode: Lesbarkeit der Admin-Navigation */
+
+.dark-mode app-admin .admin-navigation button {
+  color: var(--text-color) !important;
+}
+
+/* Hintergrund beim Überfahren mit der Maus */
+.dark-mode app-admin .admin-navigation button:hover {
+  background-color: #363b30 !important;
+}
+
+/* Aktuell ausgewählter Menüpunkt */
+.dark-mode app-admin .admin-navigation button.active {
+  background-color: #303b26 !important;
+  color: var(--primary-color) !important;
+}

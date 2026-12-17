@@ -4,10 +4,11 @@ import { AccountList } from './account-list/account-list';
 import { AccountListData } from './account-list/account-list-data';
 import { AccountRequests } from './account-requests/account-requests';
 import { AccountRequestsData } from './account-requests/account-requests-data';
+import { Modules } from './modules/modules';
 
 // Hier wird festgelegt, welche HTML- und CSS-Dateien zu unserer Admin-Komponente gehören
 @Component({
-  imports: [AccountCreate, AccountList, AccountRequests],
+  imports: [AccountCreate, AccountList, AccountRequests, Modules],
   selector: 'app-admin',
   styleUrl: './admin.css',
   templateUrl: './admin.html',

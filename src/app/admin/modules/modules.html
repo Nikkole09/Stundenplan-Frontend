@@ -1,0 +1,78 @@
+<section class="moduluebersicht">
+
+  <header class="page-heading">
+    <h1>Module</h1>
+    <p>Übersicht aller vorhandenen Module.</p>
+  </header>
+
+  <div class="modul-card">
+
+    <!-- Ladezustand -->
+    @if (laedt()) {
+
+      <p class="status-text" role="status">
+        Module werden geladen ...
+      </p>
+
+    } @else if (fehlermeldung()) {
+
+      <!-- Fehlermeldung bei fehlgeschlagenem API-Aufruf -->
+      <p class="fehlermeldung" role="alert">
+        {{ fehlermeldung() }}
+      </p>
+
+      <button
+        type="button"
+        class="neu-laden"
+        (click)="moduleLaden()">
+        Erneut versuchen
+      </button>
+
+    } @else if (module().length === 0) {
+
+      <p class="status-text">
+        Es sind keine Module vorhanden.
+      </p>
+
+    } @else {
+
+      <div class="table-header">
+        <h2>Modulübersicht</h2>
+
+        <span>{{ module().length }} Module</span>
+      </div>
+
+      <div class="table-container">
+
+        <table class="modul-tabelle">
+          <thead>
+            <tr>
+              <th scope="col">Modulnummer</th>
+              <th scope="col">Modulname</th>
+              <th scope="col">LP</th>
+              <th scope="col">Fachsemester</th>
+              <th scope="col">StuPO</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (modul of module(); track modul.id) {
+              <tr>
+                <td class="modulnummer">{{ modul.nummer }}</td>
+                <td>{{ modul.name }}</td>
+                <td>{{ modul.ects }}</td>
+                <td>{{ modul.semester }}</td>
+                <td>{{ modul.studienordnungKennung }}</td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>
