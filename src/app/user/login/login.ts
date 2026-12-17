@@ -1,13 +1,9 @@
 
 import { ChangeDetectorRef, Component } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule, 
-  Validators
-} from '@angular/forms';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 
 
 interface LoginResponse {
@@ -34,7 +30,8 @@ export class Login {
     private fb: FormBuilder,
     private http: HttpClient,
     private router: Router,
-    private changeDetector: ChangeDetectorRef
+    private changeDetector: ChangeDetectorRef,
+    private authService: AuthService
   ) {
     this.loginForm = this.fb.group({
       email: ['', [
@@ -88,9 +85,18 @@ export class Login {
           return;
         }
 
-        sessionStorage.setItem('token', response.token);
-        //void this.router.navigate(['/uebersicht']);
-        const ziel = response.roles.includes('ROLE_PROF') ? '/statistik' : '/uebersicht';
+        // Speichert den Token zusammen mit den Benutzerrollen
+        this.authService.setToken(response.token, response.roles);
+
+        // Leitet die angemeldete Person zur passenden Seite weiter
+        let ziel = '/uebersicht';
+
+        if (response.roles.includes('ROLE_ADMIN')) {
+          ziel = '/admin';
+        } else if (response.roles.includes('ROLE_PROF')) {
+          ziel = '/statistik';
+        }
+
         void this.router.navigate([ziel]);
       },
 

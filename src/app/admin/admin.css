@@ -218,4 +218,19 @@ button.dashboard-card:focus-visible,
   .dashboard-cards {
     grid-template-columns: 1fr;
   }
+
+  /* Lesbarkeit der Navigation im Dark Mode */
+
+:host-context(.dark-mode) .admin-navigation button {
+  color: var(--secondary-text-color);
+}
+
+:host-context(.dark-mode) .admin-navigation button:hover {
+  background-color: #363b30;
+}
+
+:host-context(.dark-mode) .admin-navigation button.active {
+  background-color: #303b26;
+  color: var(--primary-color);
+}
 }

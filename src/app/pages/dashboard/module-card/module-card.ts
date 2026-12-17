@@ -12,11 +12,40 @@ export class ModuleCard {
   @Input({ required: true })
   modul!: DashboardModule;
 
+  @Input() readOnly = false; // Im Semesterplaner soll der Status nur angezeigt werden. bearbeitung kommt später
+
   @Output()
   editStatus = new EventEmitter<DashboardModule>();
 
-  // Öffnet über die Dashboard-Seite das Statusfenster
+  // Steuert die Anzeige der Voraussetzungsdetails.
+detailsVisible = false;
+
+// Notwendige Voraussetzungen.
+get nv() {
+  return (this.modul.voraussetzungen ?? [])
+    .filter(v => v.typ === 'NV');
+}
+
+// Empfohlene Voraussetzungen.
+get ev() {
+  return (this.modul.voraussetzungen ?? [])
+    .filter(v => v.typ === 'EV');
+}
+
+// Prüft, ob alle notwendigen Voraussetzungen erfüllt sind.
+get nvErfuellt(): boolean {
+  return this.nv.length > 0 &&
+    this.nv.every(v => v.erfuellt);
+}
+
+  
+  //  Öffnet das Statusfenster nur bei bearbeitbaren Modulen.
   openStatus(): void {
+    if(this.readOnly) {
+      return;
+    }
+
+
     this.editStatus.emit(this.modul);
-  }
+}
 }

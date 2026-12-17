@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { DashboardApiService } from './../../core/services/dashboard-api.service';
-import { DashboardResponse } from './../../models/dashboard.model';
+import { FormsModule } from "@angular/forms";
+import { DashboardResponse, DashboardSemester, ModuleStatus } from './../../models/dashboard.model';
 import { WelcomeBox } from './welcome-box/welcome-box';
 import { DashboardHeader } from './dashboard-header/dashboard-header';
 import { Router, RouterLink } from '@angular/router';
@@ -15,7 +16,7 @@ import { StatusModal, StatusChange } from './status-modal/status-modal';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [WelcomeBox, DashboardHeader, RouterLink, DashboardMetrics, SemesterCard, StatusModal],
+  imports: [WelcomeBox, DashboardHeader, RouterLink, DashboardMetrics, SemesterCard, StatusModal, FormsModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
@@ -36,14 +37,52 @@ export class Dashboard implements OnInit {
 
   // Steuert, ob die Welcome Box angezeigt wird
   welcomeVisible = true;
+  searchTerm = '';
+  selectedSemester = 0;
+  selectedStatus: ModuleStatus | '' = '';
+
+  // Die Originaldaten bleiben unverändert.
+  getFilteredModules(semester: DashboardSemester): DashboardModule[] {
+    const search = this.searchTerm.trim().toLowerCase();
+    return semester.modules.filter(m =>
+      (m.name.toLowerCase().includes(search) || m.nummer.toLowerCase().includes(search)) &&
+      (!this.selectedStatus || m.status === this.selectedStatus));
+  }
+
+  get filteredSemesters(): DashboardSemester[] {
+    return (this.dashboard?.semesters ?? []).filter(s =>
+      (!this.selectedSemester || s.semester === this.selectedSemester) &&
+      ((!this.searchTerm.trim() && !this.selectedStatus) || this.getFilteredModules(s).length > 0));
+  }
+
+  get totalModuleCount(): number {
+    return (this.dashboard?.semesters ?? []).reduce((sum, s) => sum + s.modules.length, 0);
+  }
+
+  get visibleModuleCount(): number {
+    return this.filteredSemesters.reduce((sum, s) => sum + this.getFilteredModules(s).length, 0);
+  }
+
+  // Nur die Darstellung des Balkens berechnen; LP kommen vom Backend.
+  lpProzent(erreicht: number, erforderlich: number): number {
+    return erforderlich > 0 
+      ? Math.min(100, Math.max(0, erreicht / erforderlich * 100)) 
+      : 0;
+  }
+
+  resetFilters(): void {
+    this.searchTerm = '';
+    this.selectedSemester = 0;
+    this.selectedStatus = '';
+  }
 
 
   // Lädet beim öffnen die eachten Dashboard-Daten
   ngOnInit(): void { this.loadDashboard();}
 
   // Holt die Daten des angemeldeten Benutzers
-  private loadDashboard(): void {
-    this.loading = true;
+  private loadDashboard(showLoading: boolean = true): void {
+    this.loading = showLoading;
     this.errorMessage = '';
 
     this.dashboardApi.getDashboard().subscribe({
@@ -142,7 +181,7 @@ export class Dashboard implements OnInit {
       next: () => {
         this.savingStatus = false;
         this.selectedModule = null;
-        this.loadDashboard(); // Nach dem Speichern alle Kennzahlen neu laden.
+        this.loadDashboard(false);// Dashboard ohne Ladeunterbrechung aktualisieren.
         this.cdr.markForCheck(); // Aktualisiert die Oberfläche und schließt das Statusfenster.
       },
 

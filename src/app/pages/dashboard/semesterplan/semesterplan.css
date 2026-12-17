@@ -1,0 +1,309 @@
+.plan-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* Semesterkarte entsprechend dem Prototyp */
+.plan-card {
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #d3dcd0;
+  min-width: 0;
+  min-height: 240px;
+  padding: 20px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Semesterüberschrift und Leistungspunkte */
+.plan-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e7df;
+}
+
+.plan-heading h3 {
+  margin: 0;
+  color: #1c2419;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+/* Semesterzeitraum */
+.plan-heading .term {
+  margin: 6px 0 0;
+  color: #7b8474;
+  font-size: 12px;
+}
+
+/* Erreichte und eingeplante LP */
+.semester-lp {
+  color: #7b8474;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Zugeordnete Module */
+.plan-modules {
+  flex: 1;
+}
+
+/* Semester ohne Module */
+.empty {
+  color: #81897d;
+  font-size: 14px;
+  text-align: center;
+  padding: 35px 0;
+  flex: 1;
+}
+
+/* Hinweis bei einem vollständig leeren Semesterplan */
+.empty-plan {
+  width: 100%;
+  text-align: center;
+  padding: 60px 0;
+  margin: 0;
+  font-size: 14px;
+  color: #81897d;
+}
+
+.metrics {
+  margin: 24px 0 32px;
+}
+
+.metrics .metric {
+  min-height: 160px;
+}
+
+@media (max-width: 600px) {
+  .plan-section-heading {
+    flex-wrap: wrap;
+  }
+
+  .metrics .metric-value {
+    font-size: 28px;
+  }
+}
+
+/* Aktionen für die Semesterplanung */
+.add-semester,
+.add-module {
+  padding: 13px 20px;
+  background: #ffffff;
+  border: 1px solid #cbd3c5;
+  border-radius: 3px;
+  color: #202b19;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.add-semester {
+  white-space: nowrap;
+}
+
+/* Button am unteren Rand der Semesterkarte */
+.add-module {
+  width: 100%;
+  margin-top: 16px;
+  border-style: dashed;
+  color: #426629;
+  font-weight: 600;
+}
+
+/* Darstellung beim Überfahren der Buttons */
+.add-semester:hover:not(:disabled),
+.add-module:hover {
+  background: #f0f5eb;
+}
+
+/* Darstellung bei deaktiviertem Button */
+.add-semester:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Modulsuchfenster */
+.module-dialog {
+  box-sizing: border-box;
+  width: min(620px, 94vw);
+  max-height: 85vh;
+  padding: 0;
+  background: #ffffff;
+  border: 1px solid #d3dcd0;
+  color: #1c2419;
+  box-shadow: 0 20px 60px rgba(21, 32, 13, 0.25);
+}
+
+/* Hintergrund hinter dem geöffneten Fenster */
+.module-dialog::backdrop {
+  background: #17240e66;
+}
+
+/* Kopfbereich */
+.dialog-header,
+.dialog-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+}
+
+.dialog-header {
+  border-bottom: 1px solid #e2e7df;
+}
+
+.dialog-header h2 {
+  margin: 0 0 8px;
+  font: 500 27px Georgia, serif;
+}
+
+.dialog-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #687664;
+}
+
+/* Schließen-Symbol */
+.dialog-close {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #687664;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Suchbereich */
+.dialog-body {
+  padding: 20px 24px;
+}
+
+.module-search {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd3c5;
+  font: inherit;
+}
+
+/* Scrollbare Ergebnisliste */
+.module-results {
+  max-height: 42vh;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+
+/* Darstellung der auswählbaren Module */
+.module-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.module-choice input {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: #426629;
+}
+
+.module-choice app-module-card {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Zugängliche Beschriftung für Screenreader */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  -webkit-clip-path: inset(50%);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Unterer Aktionsbereich */
+.dialog-footer {
+  align-items: center;
+  padding: 18px 24px;
+  border-top: 1px solid #e2e7df;
+  flex-wrap: wrap;
+}
+
+/* Anzahl ausgewählter Module und LP */
+.selection-summary {
+  font-size: 13px;
+  color: #687664;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Schließen- und Bestätigungsbutton */
+.dialog-cancel,
+.dialog-confirm {
+  padding: 12px 17px;
+  background: #ffffff;
+  border: 1px solid #cbd3c5;
+  border-radius: 3px;
+  color: #202b19;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dialog-confirm {
+  background: #253e04;
+  border-color: #253e04;
+  color: white;
+  font-weight: 700;
+}
+
+.dialog-confirm:hover:not(:disabled) {
+  background: #3c5a14;
+}
+
+.dialog-confirm:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Sichtbarer Fokus bei Tastaturbedienung */
+.module-dialog :focus-visible,
+.add-semester:focus-visible,
+.add-module:focus-visible {
+  outline: 2px solid #526c38;
+  outline-offset: 2px;
+}
+
+/* Darstellung auf kleinen Bildschirmen */
+@media (max-width: 600px) {
+  .dialog-header,
+  .dialog-body,
+  .dialog-footer {
+    padding: 16px;
+  }
+
+  .dialog-header h2 {
+    font-size: 23px;
+  }
+}

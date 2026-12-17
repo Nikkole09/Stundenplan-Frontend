@@ -49,14 +49,14 @@ describe('Admin', () => {
   // ==================== Test 3: Navigationsbuttons ====================
 
   // Prüft, ob alle fünf vorgesehenen Navigationsbuttons vorhanden sind
-  it('sollte fünf Navigationsbuttons anzeigen', () => {
+ it('sollte sechs Navigationsbuttons anzeigen', () => {
     // Sucht alle Buttons innerhalb der seitlichen Navigation
     const buttons = fixture.nativeElement.querySelectorAll(
       '.admin-navigation button'
     );
 
     // Vergleicht die Anzahl der gefundenen Buttons mit der erwarteten Anzahl
-    expect(buttons.length).toBe(5);
+    expect(buttons.length).toBe(6);
   });
 
 

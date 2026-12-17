@@ -62,6 +62,24 @@
      [plannedSemesters]="dashboard.plannedSemesters"
      [plannedModules]="dashboard.plannedModules">
      </app-dashboard-metrics>
+     @if (dashboard.lpFortschritt?.length) {
+      <section class="lp-section">
+        <p class="eyebrow">DEIN FORTSCHRITT</p>
+        <h2 class="modules-title">Deine Voraussetzungen</h2>
+        <div class="lp-grid">
+          @for (f of dashboard.lpFortschritt; track f.modulnummer) {
+            <article class="lp-card">
+              <h3>{{ f.titel }}</h3>
+              <p class="lp-value">{{ f.erreichteLp }} / {{ f.erforderlicheLp }} LP</p>
+              <div class="lp-track" role="progressbar" [attr.aria-label]="f.titel" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="lpProzent(f.erreichteLp, f.erforderlicheLp)">
+                <div class="lp-fill" [style.width.%]="lpProzent(f.erreichteLp, f.erforderlicheLp)"></div>
+              </div>
+              <p class="lp-description">{{ f.fehlendeLp > 0 ? 'Noch ' + f.fehlendeLp + ' relevante LP erforderlich' : 'LP-Voraussetzung erfüllt' }}</p>
+            </article>
+          }
+        </div>
+      </section>
+    }
 
     <!-- T4: Zeigt die Semesterkarten an. -->
     <section
@@ -75,17 +93,50 @@
       Studienordnung, nach Semestern sortiert.
      </p>
 
+     <!-- Suche und kombinierbare Filter -->
+     <div class="module-filters">
+      <input type="search" aria-label="Modulname oder Modulnummer" placeholder="Modulname oder Modulnummer" [(ngModel)]="searchTerm">
+      <select aria-label="Semester" [(ngModel)]="selectedSemester">
+        <option [ngValue]="0">Alle Semester</option>
+        @for (s of dashboard.semesters; track s.semester) {
+          <option [ngValue]="s.semester">{{ s.semester }}. Semester</option>
+        }
+      </select>
+      <select aria-label="Modulstatus" [(ngModel)]="selectedStatus">
+        <option value="">Alle Status</option>
+        <option value="OFFEN">Offen</option><option value="BELEGT">Belegt</option>
+        <option value="BESTANDEN">Bestanden</option><option value="DURCHGEFALLEN">Durchgefallen</option>
+      </select>
+      <button type="button" (click)="resetFilters()">Zurücksetzen</button>
+     </div>
+     <div class="requirement-legend"><span class="legend-ok">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>
+      </svg> NV erfüllt</span><span class="legend-lock">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="2"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+        </svg> NV fehlt</span><span class="legend-info">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>
+          </svg> EV – empfohlen</span>
+        </div>
+     <p class="filter-result" aria-live="polite">{{ visibleModuleCount }} von {{ totalModuleCount }} Modulen angezeigt</p>
+
      <!-- Alle Semester aus der API -->
      <div class="semester-grid">
         @for(
-        semester of dashboard.semesters;
+        semester of filteredSemesters;
         track semester.semester){
 
           <app-semester-card
             [semester]="semester"
+            [visibleModules]="getFilteredModules(semester)"
             (editStatus)="openStatus($event)">
           </app-semester-card>
 
+        }@empty {
+          <p class="empty-filter-result">Keine passenden Module gefunden.</p>
         }
      </div>
     </section>

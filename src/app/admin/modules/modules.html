@@ -1,0 +1,189 @@
+<section class="moduluebersicht">
+
+  <header class="page-heading">
+    <h1>Module</h1>
+    <p>Übersicht aller vorhandenen Module.</p>
+  </header>
+
+  <div class="modul-card">
+
+    <!-- Ladezustand -->
+    @if (laedt()) {
+
+      <p class="status-text" role="status">
+        Module werden geladen ...
+      </p>
+
+    } @else if (fehlermeldung()) {
+
+      <!-- Fehlermeldung -->
+      <p class="fehlermeldung" role="alert">
+        {{ fehlermeldung() }}
+      </p>
+
+      <button
+        type="button"
+        class="neu-laden"
+        (click)="moduleLaden()">
+        Erneut versuchen
+      </button>
+
+    } @else if (module().length === 0) {
+
+      <p class="status-text">
+        Es sind keine Module vorhanden.
+      </p>
+
+    } @else {
+
+      <!-- Such- und Filterbereich -->
+      <div class="filter-bereich">
+
+        <!-- Suchfeld -->
+        <div class="filter-gruppe">
+
+          <label for="modulsuche">
+            Module suchen
+          </label>
+
+          <input
+            id="modulsuche"
+            type="search"
+            #modulsuche
+            placeholder="Modulnummer oder Modulname eingeben"
+            [value]="suchbegriff()"
+            (input)="suchbegriff.set(modulsuche.value)"
+          />
+
+        </div>
+
+        <!-- StuPO-Dropdown -->
+        <div class="filter-gruppe">
+
+          <span class="filter-label" id="stupo-label">
+            Studienordnung
+          </span>
+
+          <details
+            class="stupo-dropdown"
+            #stupoDropdown
+            (keydown.escape)="stupoDropdown.open = false; stupoSummary.focus()">
+
+            <summary
+              #stupoSummary
+              aria-labelledby="stupo-label stupo-wert">
+
+              <span id="stupo-wert">
+                {{ ausgewaehlteStuPOKennung() }}
+              </span>
+
+              <span class="dropdown-pfeil" aria-hidden="true">
+                ⌄
+              </span>
+
+            </summary>
+
+            <div class="stupo-optionen">
+
+              <!-- Alle Studienordnungen anzeigen -->
+              <button
+                type="button"
+                class="stupo-option"
+                [class.ausgewaehlt]="ausgewaehlteStuPO() === ''"
+                [attr.aria-pressed]="ausgewaehlteStuPO() === ''"
+                (click)="ausgewaehlteStuPO.set(''); stupoDropdown.open = false; stupoSummary.focus()">
+                Alle StuPO
+              </button>
+
+              <!-- Vorhandene Studienordnungen -->
+              @for (stupo of studienordnungen(); track stupo.id) {
+
+                <button
+                  type="button"
+                  class="stupo-option"
+                  [class.ausgewaehlt]="ausgewaehlteStuPO() === stupo.id.toString()"
+                  [attr.aria-pressed]="ausgewaehlteStuPO() === stupo.id.toString()"
+                  (click)="ausgewaehlteStuPO.set(stupo.id.toString()); stupoDropdown.open = false; stupoSummary.focus()">
+
+                  {{ stupo.kennung }}
+
+                </button>
+
+              }
+
+            </div>
+
+          </details>
+
+        </div>
+
+        <!-- Suche und Filter zurücksetzen -->
+        <button
+          type="button"
+          class="filter-reset"
+          (click)="filterZuruecksetzen(); stupoDropdown.open = false">
+          Zurücksetzen
+        </button>
+
+      </div>
+
+      <!-- Tabellenüberschrift -->
+      <div class="table-header">
+
+        <h2>Modulübersicht</h2>
+
+        <span aria-live="polite">
+          {{ gefilterteModule().length }} von
+          {{ module().length }} Modulen
+        </span>
+
+      </div>
+
+      <!-- Modultabelle -->
+      <div class="table-container">
+
+        <table class="modul-tabelle">
+
+          <thead>
+            <tr>
+              <th scope="col">Modulnummer</th>
+              <th scope="col">Modulname</th>
+              <th scope="col">LP</th>
+              <th scope="col">Fachsemester</th>
+              <th scope="col">StuPO</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (modul of gefilterteModule(); track modul.id) {
+
+              <tr>
+                <td class="modulnummer">{{ modul.nummer }}</td>
+                <td>{{ modul.name }}</td>
+                <td>{{ modul.ects }}</td>
+                <td>{{ modul.semester }}</td>
+                <td>{{ modul.studienordnungKennung }}</td>
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="5" class="keine-treffer">
+                  Keine passenden Module gefunden.
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </div>
+
+</section>

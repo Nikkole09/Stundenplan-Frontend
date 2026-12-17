@@ -174,3 +174,158 @@
     font-size: 31px;
   }
 }
+
+/* Suche und Filter */
+.module-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.module-filters input,
+.module-filters select,
+.module-filters button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  background: white;
+  border: 1px solid #cbd3c5;
+  border-radius: 3px;
+  color: #202b19;
+  font: inherit;
+  font-size: 13px;
+}
+
+.module-filters button,
+.module-filters select {
+  cursor: pointer;
+}
+
+.module-filters button:hover {
+  background: #f0f5eb;
+}
+
+.module-filters :focus-visible {
+  outline: 2px solid #526c38;
+  outline-offset: 2px;
+}
+
+/* Anzahl der gefundenen Module */
+.filter-result {
+  color: #687664;
+  font-size: 12px;
+  margin: 0 0 16px;
+}
+
+/* Hinweis, wenn keine passenden Module gefunden wurden */
+.empty-filter-result {
+  grid-column: 1 / -1;
+  padding: 24px;
+  text-align: center;
+  background: white;
+}
+
+/* Tablet: Filter in zwei Spalten */
+@media (max-width: 1000px) {
+  .module-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Smartphone: Filter untereinander */
+@media (max-width: 740px) {
+  .module-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Studienmeilensteine und Symbollegende */
+.lp-section {
+  margin: 28px 0;
+}
+
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lp-card {
+  background: white;
+  border: 1px solid #d6dcd2;
+  padding: 20px;
+}
+
+.lp-card h3 {
+  margin: 0;
+  color: #526c38;
+  font-size: 13px;
+}
+
+.lp-value {
+  font: 30px Georgia, serif;
+  margin: 12px 0;
+  color: #1c2419;
+}
+
+.lp-track {
+  height: 5px;
+  background: #e1e6da;
+  overflow: hidden;
+}
+
+.lp-fill {
+  height: 100%;
+  background: #83ae48;
+}
+
+.lp-description {
+  color: #687664;
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+/* Legende für notwendige und empfohlene Voraussetzungen */
+.requirement-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 12px 0;
+  font-size: 12px;
+}
+
+.requirement-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.requirement-legend svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.legend-ok {
+  color: #648c36;
+}
+
+.legend-lock {
+  color: #a77924;
+}
+
+.legend-info {
+  color: #487f9b;
+}
+
+/* Smartphone: Fortschrittskarten untereinander */
+@media (max-width: 740px) {
+  .lp-grid {
+    grid-template-columns: 1fr;
+  }
+}

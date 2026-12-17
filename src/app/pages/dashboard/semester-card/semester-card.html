@@ -16,7 +16,7 @@
   <!-- Module des Semesters -->
   <div class="semester-modules">
 
-    @for (modul of semester.modules; track modul.id) {
+    @for (modul of displayedModules; track modul.id) {
 
       <app-module-card
         [modul]="modul"
