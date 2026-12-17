@@ -45,6 +45,12 @@
         Konto erstellen
       </button>
 
+      <button type="button"
+        [class.active]="aktiverBereich() === 'module'"
+        (click)="bereichWechseln('module')">
+  Module
+</button>
+
     </nav>
   </aside>
 
@@ -125,6 +131,10 @@
       @case ('konto-erstellen') {
         <app-account-create></app-account-create>
       }
+
+      @case ('module') {
+  <app-modules></app-modules>
+}
 
     }
 
