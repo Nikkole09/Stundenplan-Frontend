@@ -63,6 +63,13 @@ export class Dashboard implements OnInit {
     return this.filteredSemesters.reduce((sum, s) => sum + this.getFilteredModules(s).length, 0);
   }
 
+  // Nur die Darstellung des Balkens berechnen; LP kommen vom Backend.
+  lpProzent(erreicht: number, erforderlich: number): number {
+    return erforderlich > 0 
+      ? Math.min(100, Math.max(0, erreicht / erforderlich * 100)) 
+      : 0;
+  }
+
   resetFilters(): void {
     this.searchTerm = '';
     this.selectedSemester = 0;
@@ -74,8 +81,8 @@ export class Dashboard implements OnInit {
   ngOnInit(): void { this.loadDashboard();}
 
   // Holt die Daten des angemeldeten Benutzers
-  private loadDashboard(): void {
-    this.loading = true;
+  private loadDashboard(showLoading: boolean = true): void {
+    this.loading = showLoading;
     this.errorMessage = '';
 
     this.dashboardApi.getDashboard().subscribe({
@@ -174,7 +181,7 @@ export class Dashboard implements OnInit {
       next: () => {
         this.savingStatus = false;
         this.selectedModule = null;
-        this.loadDashboard(); // Nach dem Speichern alle Kennzahlen neu laden.
+        this.loadDashboard(false);// Dashboard ohne Ladeunterbrechung aktualisieren.
         this.cdr.markForCheck(); // Aktualisiert die Oberfläche und schließt das Statusfenster.
       },
 

@@ -17,9 +17,35 @@ export class ModuleCard {
   @Output()
   editStatus = new EventEmitter<DashboardModule>();
 
+  // Steuert die Anzeige der Voraussetzungsdetails.
+detailsVisible = false;
+
+// Notwendige Voraussetzungen.
+get nv() {
+  return (this.modul.voraussetzungen ?? [])
+    .filter(v => v.typ === 'NV');
+}
+
+// Empfohlene Voraussetzungen.
+get ev() {
+  return (this.modul.voraussetzungen ?? [])
+    .filter(v => v.typ === 'EV');
+}
+
+// Prüft, ob alle notwendigen Voraussetzungen erfüllt sind.
+get nvErfuellt(): boolean {
+  return this.nv.length > 0 &&
+    this.nv.every(v => v.erfuellt);
+}
+
+  
   //  Öffnet das Statusfenster nur bei bearbeitbaren Modulen.
   openStatus(): void {
-    if(this.readOnly) {return;}
+    if(this.readOnly) {
+      return;
+    }
+
+
     this.editStatus.emit(this.modul);
-  }
+}
 }
