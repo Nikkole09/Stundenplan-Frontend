@@ -1,0 +1,320 @@
+:host {
+  display: block;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Dunkler Hintergrund hinter dem Pop-up */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(28, 36, 25, 0.55);
+}
+
+/* Weißes Pop-up in der Mitte */
+.dialog {
+  width: 100%;
+  max-width: 720px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-radius: 18px;
+  background: #fffdf7;
+  box-shadow: 0 24px 60px rgba(32, 53, 5, 0.28);
+}
+
+/* Kopfbereich mit Titel und X-Button */
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px 0;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  color: #263b08;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.dialog-untertitel {
+  margin: 8px 0 0;
+  color: #7b8176;
+  font-size: 15px;
+}
+
+.schliessen-button {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: #eef3df;
+  color: #263b08;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.schliessen-button:hover {
+  background: #d6e2b8;
+}
+
+/* Inhalt in der Mitte */
+.dialog-inhalt {
+  padding: 26px 32px;
+}
+
+/* Upload-Feld in Schritt 1 */
+.upload-feld {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 44px 24px;
+  border: 2px dashed #a9b99a;
+  border-radius: 16px;
+  background: #f7f9f0;
+  text-align: center;
+  cursor: pointer;
+}
+
+.upload-feld:hover {
+  border-color: #57871c;
+  background: #eef3df;
+}
+
+.upload-feld input {
+  display: none;
+}
+
+.upload-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #263b08;
+  color: #ffffff;
+  font-size: 28px;
+}
+
+.upload-titel {
+  color: #263b08;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.upload-text {
+  max-width: 430px;
+  color: #7b8176;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.datei-name {
+  max-width: 100%;
+  padding: 8px 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #d6e2b8;
+  color: #263b08;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tabelle in Schritt 2 */
+.tabelle-wrapper {
+  overflow-x: auto;
+  border: 1px solid #dce2d6;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.vorschau-tabelle {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.vorschau-tabelle th {
+  padding: 14px 16px;
+  background: #eef3df;
+  color: #263b08;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.vorschau-tabelle td {
+  padding: 13px 16px;
+  border-top: 1px solid #e7ebdf;
+  color: #253020;
+  vertical-align: middle;
+}
+
+.vorschau-tabelle input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #57871c;
+  cursor: pointer;
+}
+
+.vorschau-tabelle input[type='checkbox']:disabled {
+  cursor: not-allowed;
+}
+
+/* Ausgegraute Zeilen */
+.vorschau-tabelle tr.ausgegraut td {
+  color: #9aa093;
+  background: #f4f5f1;
+}
+
+/* Status-Badges */
+.status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-neu {
+  background: #e3f2d5;
+  color: #3f6d12;
+}
+
+.status-konflikt {
+  background: #fdeeda;
+  color: #9a5a00;
+}
+
+.status-vorhanden {
+  background: #e8eae4;
+  color: #6f756a;
+}
+
+.status-nicht-zugeordnet {
+  background: #fbe9e7;
+  color: #9b2c2c;
+}
+
+/* Fehler und Erfolg */
+.fehler-text {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fbe9e7;
+  color: #9b2c2c;
+  font-size: 14px;
+}
+
+.erfolgs-text {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #e3f2d5;
+  color: #3f6d12;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Buttons unten */
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 0 32px 28px;
+}
+
+.button {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button-abbrechen {
+  border: 1px solid #cfd8c3;
+  background: #ffffff;
+  color: #263b08;
+}
+
+.button-abbrechen:hover {
+  background: #eef3df;
+}
+
+.button-haupt {
+  border: none;
+  background: #263b08;
+  color: #ffffff;
+}
+
+.button-haupt:hover:not(:disabled) {
+  background: #57871c;
+}
+
+.button-haupt:disabled {
+  background: #c9cec2;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+/* Tastaturbedienung */
+.schliessen-button:focus-visible,
+.button:focus-visible,
+.upload-feld:focus-within {
+  outline: 2px solid #65b52c;
+  outline-offset: 3px;
+}
+
+/* Handy */
+@media (max-width: 650px) {
+  .dialog-overlay {
+    padding: 14px;
+  }
+
+  .dialog-header {
+    padding: 22px 20px 0;
+  }
+
+  .dialog-header h2 {
+    font-size: 24px;
+  }
+
+  .dialog-inhalt {
+    padding: 20px;
+  }
+
+  .upload-feld {
+    padding: 32px 16px;
+  }
+
+  .dialog-footer {
+    flex-direction: column-reverse;
+    padding: 0 20px 22px;
+  }
+
+  .button {
+    width: 100%;
+  }
+}

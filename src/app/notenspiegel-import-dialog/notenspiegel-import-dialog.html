@@ -1,0 +1,161 @@
+<!-- Dunkler Hintergrund hinter dem Pop-up -->
+<div class="dialog-overlay" (click)="schliessen()">
+  <!-- Weißes Pop-up in der Mitte -->
+  <div
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dialog-titel"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Kopfbereich mit Titel und X-Button -->
+    <div class="dialog-header">
+      <div>
+        <h2 id="dialog-titel">Notenspiegel importieren</h2>
+        <p class="dialog-untertitel">
+          @if (schritt === 1) {
+            Schritt 1 von 2: PDF auswählen
+          } @else {
+            Schritt 2 von 2: Erkannte Leistungen prüfen
+          }
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="schliessen-button"
+        aria-label="Dialog schließen"
+        (click)="schliessen()"
+      >
+        ×
+      </button>
+    </div>
+
+    <!-- Schritt 1: PDF auswählen -->
+    @if (schritt === 1) {
+      <div class="dialog-inhalt">
+        <label class="upload-feld">
+          <span class="upload-symbol" aria-hidden="true">⇪</span>
+          <span class="upload-titel">PDF hier ablegen oder auswählen</span>
+          <span class="upload-text">
+            Nur PDF-Dateien sind erlaubt und die Datei darf höchstens 10 MB groß sein.
+          </span>
+
+          @if (dateiName) {
+            <span class="datei-name">{{ dateiName }}</span>
+          }
+
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            (change)="dateiAusgewaehlt($event)"
+          >
+        </label>
+
+        @if (fehler) {
+          <p class="fehler-text">{{ fehler }}</p>
+        }
+      </div>
+
+      <div class="dialog-footer">
+        <button
+          type="button"
+          class="button button-abbrechen"
+          (click)="schliessen()"
+        >
+          Abbrechen
+        </button>
+
+        <button
+          type="button"
+          class="button button-haupt"
+          [disabled]="!datei || laedt"
+          (click)="vorschauAnzeigen()"
+        >
+          @if (laedt) {
+            Vorschau wird geladen …
+          } @else {
+            Vorschau anzeigen
+          }
+        </button>
+      </div>
+    }
+
+    <!-- Schritt 2: Vorschau prüfen -->
+    @if (schritt === 2) {
+      <div class="dialog-inhalt">
+        <div class="tabelle-wrapper">
+          <table class="vorschau-tabelle">
+            <thead>
+            <tr>
+              <th aria-label="Ausgewählt"></th>
+              <th>Modulname</th>
+              <th>Status</th>
+              <th>Note</th>
+            </tr>
+            </thead>
+
+            <tbody>
+              @for (eintrag of eintraege; track eintrag.modulname) {
+                <tr [class.ausgegraut]="eintrag.status === 'VORHANDEN' || eintrag.status === 'NICHT_ZUGEORDNET'">
+                  <td>
+                    <input
+                      type="checkbox"
+                      [checked]="eintrag.ausgewaehlt"
+                      [disabled]="eintrag.status === 'VORHANDEN' || eintrag.status === 'NICHT_ZUGEORDNET'"
+                      (change)="eintragUmschalten(eintrag)"
+                    >
+                  </td>
+                  <td>{{ eintrag.modulname }}</td>
+                  <td>
+                    <span
+                      class="status"
+                      [class.status-neu]="eintrag.status === 'NEU'"
+                      [class.status-konflikt]="eintrag.status === 'KONFLIKT'"
+                      [class.status-vorhanden]="eintrag.status === 'VORHANDEN'"
+                      [class.status-nicht-zugeordnet]="eintrag.status === 'NICHT_ZUGEORDNET'"
+                    >
+                      {{ eintrag.status }}
+                    </span>
+                  </td>
+                  <td>{{ eintrag.note ?? '–' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (fehler) {
+          <p class="fehler-text">{{ fehler }}</p>
+        }
+
+        @if (erfolgsNachricht) {
+          <p class="erfolgs-text">{{ erfolgsNachricht }}</p>
+        }
+      </div>
+
+      <div class="dialog-footer">
+        <button
+          type="button"
+          class="button button-abbrechen"
+          (click)="schliessen()"
+        >
+          Abbrechen
+        </button>
+
+        <button
+          type="button"
+          class="button button-haupt"
+          [disabled]="anzahlAusgewaehlt === 0 || laedt"
+          (click)="importBestaetigen()"
+        >
+          @if (laedt) {
+            Noten werden übernommen …
+          } @else {
+            {{ anzahlAusgewaehlt }} Noten übernehmen
+          }
+        </button>
+      </div>
+    }
+  </div>
+</div>
