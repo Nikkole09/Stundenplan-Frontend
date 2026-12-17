@@ -16,7 +16,7 @@
 
     } @else if (fehlermeldung()) {
 
-      <!-- Fehlermeldung bei fehlgeschlagenem API-Aufruf -->
+      <!-- Fehlermeldung -->
       <p class="fehlermeldung" role="alert">
         {{ fehlermeldung() }}
       </p>
@@ -36,15 +36,114 @@
 
     } @else {
 
-      <div class="table-header">
-        <h2>Modulübersicht</h2>
+      <!-- Such- und Filterbereich -->
+      <div class="filter-bereich">
 
-        <span>{{ module().length }} Module</span>
+        <!-- Suchfeld -->
+        <div class="filter-gruppe">
+
+          <label for="modulsuche">
+            Module suchen
+          </label>
+
+          <input
+            id="modulsuche"
+            type="search"
+            #modulsuche
+            placeholder="Modulnummer oder Modulname eingeben"
+            [value]="suchbegriff()"
+            (input)="suchbegriff.set(modulsuche.value)"
+          />
+
+        </div>
+
+        <!-- StuPO-Dropdown -->
+        <div class="filter-gruppe">
+
+          <span class="filter-label" id="stupo-label">
+            Studienordnung
+          </span>
+
+          <details
+            class="stupo-dropdown"
+            #stupoDropdown
+            (keydown.escape)="stupoDropdown.open = false; stupoSummary.focus()">
+
+            <summary
+              #stupoSummary
+              aria-labelledby="stupo-label stupo-wert">
+
+              <span id="stupo-wert">
+                {{ ausgewaehlteStuPOKennung() }}
+              </span>
+
+              <span class="dropdown-pfeil" aria-hidden="true">
+                ⌄
+              </span>
+
+            </summary>
+
+            <div class="stupo-optionen">
+
+              <!-- Alle Studienordnungen anzeigen -->
+              <button
+                type="button"
+                class="stupo-option"
+                [class.ausgewaehlt]="ausgewaehlteStuPO() === ''"
+                [attr.aria-pressed]="ausgewaehlteStuPO() === ''"
+                (click)="ausgewaehlteStuPO.set(''); stupoDropdown.open = false; stupoSummary.focus()">
+                Alle StuPO
+              </button>
+
+              <!-- Vorhandene Studienordnungen -->
+              @for (stupo of studienordnungen(); track stupo.id) {
+
+                <button
+                  type="button"
+                  class="stupo-option"
+                  [class.ausgewaehlt]="ausgewaehlteStuPO() === stupo.id.toString()"
+                  [attr.aria-pressed]="ausgewaehlteStuPO() === stupo.id.toString()"
+                  (click)="ausgewaehlteStuPO.set(stupo.id.toString()); stupoDropdown.open = false; stupoSummary.focus()">
+
+                  {{ stupo.kennung }}
+
+                </button>
+
+              }
+
+            </div>
+
+          </details>
+
+        </div>
+
+        <!-- Suche und Filter zurücksetzen -->
+        <button
+          type="button"
+          class="filter-reset"
+          (click)="filterZuruecksetzen(); stupoDropdown.open = false">
+          Zurücksetzen
+        </button>
+
       </div>
 
+      <!-- Tabellenüberschrift -->
+      <div class="table-header">
+
+        <h2>Modulübersicht</h2>
+
+        <span aria-live="polite">
+          {{ gefilterteModule().length }} von
+          {{ module().length }} Modulen
+        </span>
+
+      </div>
+
+      <!-- Modultabelle -->
       <div class="table-container">
 
         <table class="modul-tabelle">
+
           <thead>
             <tr>
               <th scope="col">Modulnummer</th>
@@ -56,7 +155,9 @@
           </thead>
 
           <tbody>
-            @for (modul of module(); track modul.id) {
+
+            @for (modul of gefilterteModule(); track modul.id) {
+
               <tr>
                 <td class="modulnummer">{{ modul.nummer }}</td>
                 <td>{{ modul.name }}</td>
@@ -64,7 +165,17 @@
                 <td>{{ modul.semester }}</td>
                 <td>{{ modul.studienordnungKennung }}</td>
               </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="5" class="keine-treffer">
+                  Keine passenden Module gefunden.
+                </td>
+              </tr>
+
             }
+
           </tbody>
 
         </table>
