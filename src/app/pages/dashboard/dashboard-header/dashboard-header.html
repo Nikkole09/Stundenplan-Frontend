@@ -78,6 +78,14 @@
 
         Semesterplan
       </a>
+
+      <button
+        type="button"
+        class="nav-button"
+        (click)="notenspiegelImportOeffnen()"
+      >
+        Notenspiegel importieren
+      </button>
     </nav>
 
     <!-- Rechts: Profil und Dropdown -->
@@ -179,3 +187,10 @@
 
   </div>
 </header>
+
+@if (notenspiegelDialogGeoeffnet) {
+  <app-notenspiegel-import-dialog
+    (geschlossen)="notenspiegelImportSchliessen()"
+    (importiert)="notenspiegelImportiert()"
+  ></app-notenspiegel-import-dialog>
+}
