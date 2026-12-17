@@ -1,0 +1,28 @@
+<section>
+    <h1>Mein Profil</h1>
+  
+    @if (profil(); as daten) {
+      <h2>Persönliche Informationen</h2>
+  
+      @if (daten.profilbildUrl; as bildUrl) {
+        <img [src]="bildUrl" alt="Profilbild" width="64" height="64">
+      } @else {
+        <p>{{ initialen() }}</p>
+      }
+  
+      <dl>
+        <dt>Name</dt>
+        <dd>{{ daten.name }}</dd>
+  
+        <dt>E-Mail-Adresse</dt>
+        <dd>{{ daten.email }}</dd>
+  
+        <dt>Rolle</dt>
+        <dd>{{ daten.rolle === 'ROLE_PROF' ? 'Professor:in' : daten.rolle }}</dd>
+      </dl>
+    } @else if (fehlermeldung()) {
+      <p role="alert">{{ fehlermeldung() }}</p>
+    } @else {
+      <p>Profil wird geladen …</p>
+    }
+  </section>
