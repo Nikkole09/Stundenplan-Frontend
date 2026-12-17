@@ -26,17 +26,32 @@
             </dd>
         </dl>
         <!-- hier wird das Profilbild ausgewählt -->
-        <input type="file" accept="image/png,image/jpeg" (change)="bildAuswaehlen($event)">
+        <input 
+        type="file" 
+        accept="image/png,image/jpeg" 
+        [disabled]="bildWirdGespeichert()"
+        (change)="bildAuswaehlen($event)">
 
         <!-- hier wird das Profilbild gespeichert -->
-        <button type="button" class="speichern" (click)="bildSpeichern()">
+        <button type="button" class="speichern" [disabled]="bildWirdGespeichert()"
+            [attr.aria-busy]="bildWirdGespeichert()" (click)="bildSpeichern()">
+            @if (bildWirdGespeichert()) {
+            <span class="ladekreis" aria-hidden="true"></span>
+            Wird gespeichert …
+            } @else {
             Speichern
+            }
         </button>
 
         <!-- hier wird das Profilbild entfernt -->
         @if (bildUrl()) {
-        <button type="button" (click)="bildEntfernen()">
+        <button 
+            type="button" 
+            [disabled]="bildWirdGespeichert()"
+            (click)="bildEntfernen()"
+        >
             Profilbild entfernen
+            
         </button>
         }
 
