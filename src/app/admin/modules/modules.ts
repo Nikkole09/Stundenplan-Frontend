@@ -1,11 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal
-} from '@angular/core';
-
+import {Component,DestroyRef,computed, inject,  OnInit, signal} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdminModul } from '../../models/admin-modul.model';
@@ -13,6 +6,8 @@ import { AdminModulApiService } from '../../core/services/admin-modul-api.servic
 
 /**
  * Zeigt alle vorhandenen Module im Admin-Bereich an.
+ * Ermöglicht die Suche nach Modulnummer und Modulname
+ * sowie die Filterung nach Studienordnung.
  */
 @Component({
   selector: 'app-modules',
@@ -25,23 +20,105 @@ export class Modules implements OnInit {
   private readonly modulService = inject(AdminModulApiService);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Enthält die geladenen Moduldaten.
+
+  // ==================== Moduldaten ====================
+
+  // Enthält alle geladenen Module.
   readonly module = signal<AdminModul[]>([]);
 
   // Zeigt an, ob die Daten gerade geladen werden.
   readonly laedt = signal(true);
 
-  // Enthält eine mögliche Fehlermeldung.
+  // Enthält mögliche Fehlermeldungen.
   readonly fehlermeldung = signal('');
+
+
+  // ==================== Suche und Filter ====================
+
+  // Speichert den eingegebenen Suchbegriff.
+  readonly suchbegriff = signal('');
+
+  // Speichert die ausgewählte Studienordnungs-ID.
+  readonly ausgewaehlteStuPO = signal('');
+
+
+  // ==================== Studienordnungen ====================
+
+  /**
+   * Ermittelt die verfügbaren Studienordnungen
+   * automatisch aus den geladenen Moduldaten.
+   * Doppelte Studienordnungen werden vermieden.
+   */
+  readonly studienordnungen = computed(() => {
+    const ordnungen = new Map<number, string>();
+
+    for (const modul of this.module()) {
+      ordnungen.set(
+        modul.studienordnungId,
+        modul.studienordnungKennung
+      );
+    }
+
+    return Array.from(ordnungen, ([id, kennung]) => ({
+      id,
+      kennung
+    }));
+  });
+
+  /**
+   * Zeigt die Kennung der ausgewählten Studienordnung
+   * im Dropdown an.
+   */
+  readonly ausgewaehlteStuPOKennung = computed(() =>
+    this.studienordnungen().find(
+      stupo => String(stupo.id) === this.ausgewaehlteStuPO()
+    )?.kennung ?? 'Alle StuPO'
+  );
+
+
+  // ==================== Gefilterte Modulliste ====================
+
+  /**
+   * Filtert die Module nach Modulnummer, Modulname
+   * und ausgewählter Studienordnung.
+   */
+  readonly gefilterteModule = computed(() => {
+
+    const suche = this.suchbegriff().trim().toLowerCase();
+    const stupo = this.ausgewaehlteStuPO();
+
+    return this.module().filter(modul => {
+
+      // Suche nach Modulnummer oder Modulname.
+      const passtZurSuche =
+        modul.nummer.toLowerCase().includes(suche) ||
+        modul.name.toLowerCase().includes(suche);
+
+      // Filterung nach Studienordnung.
+      const passtZurStuPO =
+        stupo === '' ||
+        String(modul.studienordnungId) === stupo;
+
+      // Beide Bedingungen müssen erfüllt sein.
+      return passtZurSuche && passtZurStuPO;
+    });
+  });
+
+
+  // ==================== Initialisierung ====================
 
   ngOnInit(): void {
     this.moduleLaden();
   }
 
+
+  // ==================== Backend-Anbindung ====================
+
   /**
-   * Ruft alle Module über die Backend-API ab.
+   * Ruft alle vorhandenen Module über die Backend-API ab.
    */
   moduleLaden(): void {
+
     this.laedt.set(true);
     this.fehlermeldung.set('');
     this.module.set([]);
@@ -49,6 +126,7 @@ export class Modules implements OnInit {
     this.modulService.getModule()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
+
         next: (daten) => {
           this.module.set(daten);
           this.laedt.set(false);
@@ -57,21 +135,40 @@ export class Modules implements OnInit {
         error: (fehler: HttpErrorResponse) => {
 
           if (fehler.status === 401) {
+
             this.fehlermeldung.set(
               'Bitte melde dich erneut an.'
             );
+
           } else if (fehler.status === 403) {
+
             this.fehlermeldung.set(
               'Du hast keine Berechtigung für die Modulverwaltung.'
             );
+
           } else {
+
             this.fehlermeldung.set(
               'Die Module konnten nicht geladen werden.'
             );
+
           }
 
           this.laedt.set(false);
         }
       });
   }
+
+
+  // ==================== Filter zurücksetzen ====================
+
+  /**
+   * Setzt den Suchbegriff und die ausgewählte
+   * Studienordnung zurück.
+   */
+  filterZuruecksetzen(): void {
+    this.suchbegriff.set('');
+    this.ausgewaehlteStuPO.set('');
+  }
+
 }

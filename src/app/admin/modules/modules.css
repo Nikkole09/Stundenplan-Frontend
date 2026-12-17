@@ -3,7 +3,7 @@
   min-width: 0;
 }
 
-/* Allgemeiner Seitenaufbau */
+/* ==================== Seitenaufbau ==================== */
 
 .moduluebersicht {
   width: 100%;
@@ -26,7 +26,8 @@
   color: var(--secondary-text-color);
 }
 
-/* Karte für die Modulübersicht */
+
+/* ==================== Karte ==================== */
 
 .modul-card {
   padding: 24px;
@@ -34,6 +35,191 @@
   border: 1px solid var(--border-color);
   border-radius: 12px;
 }
+
+
+/* ==================== Such- und Filterbereich ==================== */
+
+.filter-bereich {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.filter-gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Suchfeld über die gesamte Breite */
+
+.filter-gruppe:first-child {
+  grid-column: 1 / -1;
+}
+
+.filter-gruppe label,
+.filter-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--secondary-text-color);
+}
+
+
+/* ==================== Suchfeld ==================== */
+
+.filter-gruppe input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  background-color: var(--card-background);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.filter-gruppe input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+.filter-gruppe input:focus {
+  outline: 2px solid #6dbb00;
+  outline-offset: 1px;
+}
+
+
+/* ==================== StuPO-Dropdown ==================== */
+
+.stupo-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.stupo-dropdown summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  background-color: var(--card-background);
+  color: var(--text-color);
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Standardpfeil des Browsers entfernen */
+
+.stupo-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Eigener Dropdown-Pfeil */
+
+.dropdown-pfeil {
+  font-size: 18px;
+  color: var(--secondary-text-color);
+  transition: transform 0.2s;
+}
+
+.stupo-dropdown[open] .dropdown-pfeil {
+  transform: rotate(180deg);
+}
+
+.stupo-dropdown[open] summary {
+  border-color: #6dbb00;
+}
+
+/* Geöffnete Auswahlliste */
+
+.stupo-optionen {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 6px;
+  background-color: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+/* Einzelne Studienordnungen */
+
+.stupo-option {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.stupo-option:hover,
+.stupo-option.ausgewaehlt {
+  background-color: #eaf3dc;
+  color: #477d00;
+}
+
+.stupo-option.ausgewaehlt {
+  font-weight: 600;
+}
+
+/* Ausgewählte Option im Dark Mode */
+
+:host-context(.dark-mode) .stupo-option:hover,
+:host-context(.dark-mode) .stupo-option.ausgewaehlt {
+  background-color: #303b26;
+  color: #a4d65e;
+}
+
+/* Tastaturnavigation */
+
+.stupo-dropdown summary:focus-visible,
+.stupo-option:focus-visible {
+  outline: 2px solid #6dbb00;
+  outline-offset: 1px;
+}
+
+
+/* ==================== Zurücksetzen ==================== */
+
+.filter-reset {
+  height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  background-color: var(--card-background);
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.filter-reset:hover {
+  border-color: #6dbb00;
+}
+
+.filter-reset:focus-visible {
+  outline: 2px solid #6dbb00;
+  outline-offset: 2px;
+}
+
+
+/* ==================== Tabellenüberschrift ==================== */
 
 .table-header {
   display: flex;
@@ -47,6 +233,7 @@
 .table-header h2 {
   margin: 0;
   font-size: 20px;
+  color: var(--text-color);
 }
 
 .table-header span {
@@ -54,7 +241,8 @@
   color: var(--secondary-text-color);
 }
 
-/* Tabelle */
+
+/* ==================== Tabelle ==================== */
 
 .table-container {
   width: 100%;
@@ -96,7 +284,17 @@
   white-space: nowrap;
 }
 
-/* Ladezustand und Fehlermeldungen */
+
+/* ==================== Keine Suchergebnisse ==================== */
+
+.modul-tabelle .keine-treffer {
+  padding: 24px;
+  text-align: center;
+  color: var(--secondary-text-color);
+}
+
+
+/* ==================== Ladezustand und Fehler ==================== */
 
 .status-text {
   padding: 20px 0;
@@ -126,9 +324,11 @@
   outline-offset: 3px;
 }
 
-/* Kleinere Bildschirme */
+
+/* ==================== Kleinere Bildschirme ==================== */
 
 @media (max-width: 768px) {
+
   .modul-card {
     padding: 16px;
   }
@@ -136,4 +336,17 @@
   .page-heading h1 {
     font-size: 24px;
   }
+
+}
+
+@media (max-width: 520px) {
+
+  .filter-bereich {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-reset {
+    width: 100%;
+  }
+
 }
