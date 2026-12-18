@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, effect, HostListener, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ThemeService } from '../core/theme.service';
 import { NavigationEnd, Router } from '@angular/router';
@@ -22,7 +22,7 @@ export class Header {
   readonly router = inject(Router);
   readonly bildUrl = signal<string | null>(null);
   readonly profil = toSignal(
-    
+
 
     merge(
       //ladet das Profil nach der Anmeldung
@@ -82,6 +82,39 @@ export class Header {
         }
       });
     });
+  }
+  profileMenuOpen = false;
+
+  // Öffnet oder schließt das Profilmenü.
+  toggleProfileMenu(): void {
+    this.profileMenuOpen = !this.profileMenuOpen;
+  }
+
+  closeProfileMenu(): void {
+    this.profileMenuOpen = false;
+  }
+
+  // Schließt das Menü beim Klick außerhalb.
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target;
+
+    if (target instanceof Element &&
+      !target.closest('.profile-container')) {
+      this.closeProfileMenu();
+    }
+  }
+
+  // Schließt das Menü mit Escape.
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeProfileMenu();
+  }
+  // Meldet die Person ab.
+  abmelden(): void {
+    this.closeProfileMenu();
+    this.auth.clearToken();
+    this.router.navigateByUrl('/anmeldung');
   }
 
   initialen(name: string): string {
