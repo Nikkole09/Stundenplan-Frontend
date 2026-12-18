@@ -68,14 +68,36 @@
 
     </div>
     @if (profil(); as daten) {
-    @if (!router.url.startsWith('/anmeldung')) {
-    <a routerLink="/profil" aria-label="Mein Profil öffnen">
-      @if (bildUrl(); as url) {
-      <img [src]="url" alt="" width="32" height="32">
-      } @else {
-      {{ initialen(daten.name) }}
+    @if (
+    router.url.split('?')[0].split('#')[0] === '/profil'||
+    router.url.split('?')[0].split('#')[0] === '/statistik'
+    ) {
+    <div class="profile-container">
+      <button type="button" class="profile-button" [attr.aria-expanded]="profileMenuOpen" aria-controls="profilmenue"
+        (click)="toggleProfileMenu()">
+        @if (bildUrl(); as url) {
+        <img class="profile-image" [src]="url" alt="" width="43" height="43">
+        } @else {
+        <span class="profile-avatar">
+          {{ initialen(daten.name) }}
+        </span>
+        }
+
+        <span class="profile-name">{{ daten.name }}</span>
+      </button>
+
+      @if (profileMenuOpen) {
+      <div class="profile-dropdown" id="profilmenue">
+        <a routerLink="/profil" (click)="closeProfileMenu()">
+          Profil anzeigen
+        </a>
+
+        <button type="button" (click)="abmelden()">
+          Abmelden
+        </button>
+      </div>
       }
-    </a>
+    </div>
     }
     }
   </div>
