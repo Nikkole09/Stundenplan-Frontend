@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdminModul } from '../../models/admin-modul.model';
 import { AdminModulApiService } from '../../core/services/admin-modul-api.service';
+import { FormsModule } from '@angular/forms';
 
 /**
  * Zeigt alle vorhandenen Module im Admin-Bereich an.
@@ -11,7 +12,7 @@ import { AdminModulApiService } from '../../core/services/admin-modul-api.servic
  */
 @Component({
   selector: 'app-modules',
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './modules.html',
   styleUrl: './modules.css',
 })
@@ -32,29 +33,70 @@ export class Modules implements OnInit {
   // Enthält mögliche Fehlermeldungen.
   readonly fehlermeldung = signal('');
 
-  // ==================== Modulverwaltung ====================
+
+// ==================== Modulverwaltung ====================
 
 // Zeigt an, ob das Modulformular geöffnet ist.
 readonly formularGeoeffnet = signal(false);
 
 // Enthält das Modul, das bearbeitet werden soll.
-// Bei null wird ein neues Modul erstellt.
 readonly ausgewaehltesModul = signal<AdminModul | null>(null);
 
+// Enthält die Eingabedaten des Formulars.
+formular = {
+  studienordnungId: null as number | null,
+  nummer: '',
+  name: '',
+  ects: null as number | null,
+  semester: null as number | null,
+  angebotssemester: '',
+  modulTyp: ''
+};
+
 /**
- * Bereitet das Formular zum Erstellen eines Moduls vor.
+ * Öffnet ein leeres Formular zum Erstellen eines Moduls.
  */
 modulErstellen(): void {
   this.ausgewaehltesModul.set(null);
+
+  this.formular = {
+    studienordnungId: null,
+    nummer: '',
+    name: '',
+    ects: null,
+    semester: null,
+    angebotssemester: '',
+    modulTyp: ''
+  };
+
   this.formularGeoeffnet.set(true);
 }
 
 /**
- * Bereitet das Formular zum Bearbeiten eines Moduls vor.
+ * Öffnet das Formular mit den vorhandenen Moduldaten.
  */
 modulBearbeiten(modul: AdminModul): void {
   this.ausgewaehltesModul.set(modul);
+
+  this.formular = {
+    studienordnungId: modul.studienordnungId,
+    nummer: modul.nummer,
+    name: modul.name,
+    ects: modul.ects,
+    semester: modul.semester,
+    angebotssemester: '',
+    modulTyp: modul.modulTyp
+  };
+
   this.formularGeoeffnet.set(true);
+}
+
+/**
+ * Schließt das Modulformular.
+ */
+formularSchliessen(): void {
+  this.formularGeoeffnet.set(false);
+  this.ausgewaehltesModul.set(null);
 }
 
   // ==================== Suche und Filter ====================
