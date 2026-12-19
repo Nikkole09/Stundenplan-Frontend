@@ -205,4 +205,229 @@
 
   </div>
 
+
+<!-- ==================== Modulformular ==================== -->
+
+@if (formularGeoeffnet()) {
+
+  <div class="formular-overlay">
+
+    <div
+      class="formular-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="formular-titel"
+      (keydown.escape)="formularSchliessen()">
+
+      <!-- Dialogüberschrift -->
+
+      <div class="formular-header">
+
+        <h2 id="formular-titel">
+          {{ ausgewaehltesModul() ? 'Modul bearbeiten' : 'Modul erstellen' }}
+        </h2>
+
+        <button
+          type="button"
+          class="formular-schliessen"
+          aria-label="Formular schließen"
+          (click)="formularSchliessen()">
+          ×
+        </button>
+
+      </div>
+
+      <p class="formular-hinweis">
+        Bitte gib die erforderlichen Moduldaten ein.
+      </p>
+
+      <form class="modul-formular">
+
+        <!-- Studienordnung -->
+
+        <div class="formular-gruppe">
+
+          <label for="formular-stupo">
+            Studienordnung (StuPO) *
+          </label>
+
+          <select
+            id="formular-stupo"
+            name="studienordnungId"
+            [(ngModel)]="formular.studienordnungId"
+            required>
+
+            <option [ngValue]="null">
+              Bitte auswählen
+            </option>
+
+            @for (stupo of studienordnungen(); track stupo.id) {
+              <option [ngValue]="stupo.id">
+                {{ stupo.kennung }}
+              </option>
+            }
+
+          </select>
+
+        </div>
+
+        <!-- Modulnummer -->
+
+        <div class="formular-gruppe">
+
+          <label for="formular-nummer">
+            Modulnummer *
+          </label>
+
+          <input
+            id="formular-nummer"
+            name="nummer"
+            type="text"
+            placeholder="z. B. B11"
+            [(ngModel)]="formular.nummer"
+            maxlength="20"
+            required
+          />
+
+        </div>
+
+        <!-- Modulname -->
+
+        <div class="formular-gruppe">
+
+          <label for="formular-name">
+            Modulname *
+          </label>
+
+          <input
+            id="formular-name"
+            name="name"
+            type="text"
+            placeholder="z. B. Programmieren 1"
+            [(ngModel)]="formular.name"
+            required
+          />
+
+        </div>
+
+        <div class="formular-zeile">
+
+          <!-- Leistungspunkte -->
+
+          <div class="formular-gruppe">
+
+            <label for="formular-ects">
+              Leistungspunkte (LP) *
+            </label>
+
+            <input
+              id="formular-ects"
+              name="ects"
+              type="number"
+              min="1"
+              step="1"
+              [(ngModel)]="formular.ects"
+              required
+            />
+
+          </div>
+
+          <!-- Fachsemester -->
+
+          <div class="formular-gruppe">
+
+            <label for="formular-semester">
+              Fachsemester *
+            </label>
+
+            <input
+              id="formular-semester"
+              name="semester"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="formular.semester"
+              required
+            />
+
+          </div>
+
+        </div>
+
+        <!-- Angebotssemester -->
+
+        <div class="formular-gruppe">
+
+          <label for="formular-angebot">
+            Angebotssemester *
+          </label>
+
+          <select
+            id="formular-angebot"
+            name="angebotssemester"
+            [(ngModel)]="formular.angebotssemester"
+            required>
+
+            <option value="">Bitte auswählen</option>
+            <option value="SOMMERSEMESTER">Sommersemester</option>
+            <option value="WINTERSEMESTER">Wintersemester</option>
+            <option value="BEIDE">Sommer- und Wintersemester</option>
+
+          </select>
+
+        </div>
+
+        <!-- Modultyp -->
+
+        <div class="formular-gruppe">
+
+          <label for="formular-typ">
+            Modultyp *
+          </label>
+
+          <input
+            id="formular-typ"
+            name="modulTyp"
+            type="text"
+            placeholder="z. B. P"
+            [(ngModel)]="formular.modulTyp"
+            maxlength="10"
+            required
+          />
+
+        </div>
+
+        <p class="pflichtfeld-hinweis">
+          * Pflichtfelder
+        </p>
+
+        <!-- Formularaktionen -->
+
+        <div class="formular-aktionen">
+
+          <button
+            type="button"
+            class="formular-abbrechen"
+            (click)="formularSchliessen()">
+            Abbrechen
+          </button>
+
+          <button
+            type="button"
+            class="formular-speichern"
+            disabled>
+            Speichern
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+}
+
+
 </section>
