@@ -411,5 +411,217 @@
   .modul-erstellen {
     width: 100%;
   }
+}
+
+/* ==================== Modulformular ==================== */
+
+/* Hintergrund des Dialogs */
+
+.formular-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+
+/* Dialog */
+
+.formular-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background-color: var(--card-background);
+  color: var(--text-color);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+
+/* Dialogüberschrift */
+
+.formular-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.formular-header h2 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--text-color);
+}
+
+.formular-schliessen {
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.formular-hinweis {
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: var(--secondary-text-color);
+}
+
+
+/* Formularaufbau */
+
+.modul-formular {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.formular-gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.formular-gruppe label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+
+/* Eingabefelder */
+
+.formular-gruppe input,
+.formular-gruppe select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--card-background);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.formular-gruppe input::placeholder {
+  color: var(--secondary-text-color);
+}
+
+.formular-gruppe input:focus,
+.formular-gruppe select:focus {
+  outline: 2px solid #6dbb00;
+  outline-offset: 1px;
+}
+
+
+/* LP und Fachsemester nebeneinander */
+
+.formular-zeile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+
+/* Pflichtfeldhinweis */
+
+.pflichtfeld-hinweis {
+  margin: 0;
+  font-size: 12px;
+  color: var(--secondary-text-color);
+}
+
+
+/* Formularaktionen */
+
+.formular-aktionen {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.formular-abbrechen,
+.formular-speichern {
+  padding: 10px 22px;
+  border-radius: 24px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.formular-abbrechen {
+  border: 1px solid var(--border-color);
+  background-color: var(--card-background);
+  color: var(--text-color);
+}
+
+.formular-abbrechen:hover {
+  border-color: #6dbb00;
+}
+
+.formular-speichern {
+  border: 1px solid #6dbb00;
+  background-color: #6dbb00;
+  color: #172400;
+}
+
+.formular-speichern:hover:not(:disabled) {
+  background-color: #5da000;
+}
+
+.formular-speichern:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.formular-abbrechen:focus-visible,
+.formular-speichern:focus-visible,
+.formular-schliessen:focus-visible {
+  outline: 2px solid #6dbb00;
+  outline-offset: 3px;
+}
+
+
+/* ==================== Mobiles Modulformular ==================== */
+
+@media (max-width: 520px) {
+
+  .formular-overlay {
+    padding: 12px;
+  }
+
+  .formular-dialog {
+    padding: 20px;
+  }
+
+  .formular-zeile {
+    grid-template-columns: 1fr;
+  }
+
+  .formular-aktionen {
+    flex-direction: column;
+  }
+
+  .formular-abbrechen,
+  .formular-speichern {
+    width: 100%;
+  }
 
 }
+
+
+
