@@ -331,14 +331,15 @@
             </label>
 
             <input
-              id="formular-ects"
-              name="ects"
-              type="number"
-              min="1"
-              step="1"
-              [(ngModel)]="formular.ects"
-              required
-            />
+  id="formular-ects"
+  name="ects"
+  type="number"
+  min="1"
+  step="1"
+  [(ngModel)]="formular.ects"
+  [class.ungueltig]="speichernVersucht() && lpUngueltig()"
+  required
+/>
 
           </div>
 
@@ -351,14 +352,15 @@
             </label>
 
             <input
-              id="formular-semester"
-              name="semester"
-              type="number"
-              min="0"
-              step="1"
-              [(ngModel)]="formular.semester"
-              required
-            />
+  id="formular-semester"
+  name="semester"
+  type="number"
+  min="0"
+  step="1"
+  [(ngModel)]="formular.semester"
+  [class.ungueltig]="speichernVersucht() && fachsemesterUngueltig()"
+  required
+/>
 
           </div>
 
