@@ -15,6 +15,12 @@
     </button>
   </header>
 
+  @if (erfolgsmeldung()) {
+  <p class="erfolgsmeldung" role="status">
+    {{ erfolgsmeldung() }}
+  </p>
+}
+
   <div class="modul-card">
 
     <!-- Ladezustand -->
@@ -241,7 +247,10 @@
         Bitte gib die erforderlichen Moduldaten ein.
       </p>
 
-      <form class="modul-formular">
+      <form
+  class="modul-formular"
+  (ngSubmit)="modulSpeichern()"
+  [class.validierung-aktiv]="speichernVersucht()">
 
         <!-- Studienordnung -->
 
@@ -280,14 +289,15 @@
           </label>
 
           <input
-            id="formular-nummer"
-            name="nummer"
-            type="text"
-            placeholder="z. B. B11"
-            [(ngModel)]="formular.nummer"
-            maxlength="20"
-            required
-          />
+  id="formular-nummer"
+  name="nummer"
+  type="text"
+  placeholder="z. B. B11"
+  [(ngModel)]="formular.nummer"
+  [class.ungueltig]="speichernVersucht() && modulnummerDoppelt()"
+  maxlength="20"
+  required
+/>
 
         </div>
 
@@ -354,28 +364,32 @@
 
         </div>
 
-        <!-- Angebotssemester -->
+        <!-- Angebotssemester: Backend-Unterstützung steht noch aus -->
 
-        <div class="formular-gruppe">
+<div class="formular-gruppe">
 
-          <label for="formular-angebot">
-            Angebotssemester *
-          </label>
+  <label for="formular-angebot">
+    Angebotssemester
+  </label>
 
-          <select
-            id="formular-angebot"
-            name="angebotssemester"
-            [(ngModel)]="formular.angebotssemester"
-            required>
+  <select
+    id="formular-angebot"
+    name="angebotssemester"
+    [(ngModel)]="formular.angebotssemester"
+    disabled>
 
-            <option value="">Bitte auswählen</option>
-            <option value="SOMMERSEMESTER">Sommersemester</option>
-            <option value="WINTERSEMESTER">Wintersemester</option>
-            <option value="BEIDE">Sommer- und Wintersemester</option>
+    <option value="">Noch nicht verfügbar</option>
+    <option value="SOMMERSEMESTER">Sommersemester</option>
+    <option value="WINTERSEMESTER">Wintersemester</option>
+    <option value="BEIDE">Sommer- und Wintersemester</option>
 
-          </select>
+  </select>
 
-        </div>
+  <small class="formular-hinweis">
+    Das Angebotssemester wird vom Backend noch nicht unterstützt.
+  </small>
+
+</div>
 
         <!-- Modultyp -->
 
@@ -401,25 +415,34 @@
           * Pflichtfelder
         </p>
 
+        @if (formularFehler()) {
+  <p class="formular-fehler" role="alert">
+    {{ formularFehler() }}
+  </p>
+}
+
         <!-- Formularaktionen -->
 
         <div class="formular-aktionen">
 
-          <button
-            type="button"
-            class="formular-abbrechen"
-            (click)="formularSchliessen()">
-            Abbrechen
-          </button>
+  <button
+    type="button"
+    class="formular-abbrechen"
+    [disabled]="speichert()"
+    (click)="formularSchliessen()">
+    Abbrechen
+  </button>
 
-          <button
-            type="button"
-            class="formular-speichern"
-            disabled>
-            Speichern
-          </button>
+  <button
+    type="submit"
+    class="formular-speichern"
+    [disabled]="speichert()">
 
-        </div>
+    {{ speichert() ? 'Wird gespeichert ...' : 'Speichern' }}
+
+  </button>
+
+</div>
 
       </form>
 
