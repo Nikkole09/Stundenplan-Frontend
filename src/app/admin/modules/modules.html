@@ -1,8 +1,18 @@
 <section class="moduluebersicht">
 
   <header class="page-heading">
-    <h1>Module</h1>
-    <p>Übersicht aller vorhandenen Module.</p>
+    <div>
+      <h1>Module</h1>
+      <p>Übersicht aller vorhandenen Module.</p>
+    </div>
+
+    <button
+      type="button"
+      class="modul-erstellen"
+      [disabled]="laedt() || !!fehlermeldung()"
+      (click)="modulErstellen()">
+      + Modul erstellen
+    </button>
   </header>
 
   <div class="modul-card">
@@ -151,6 +161,7 @@
               <th scope="col">LP</th>
               <th scope="col">Fachsemester</th>
               <th scope="col">StuPO</th>
+              <th scope="col">Aktionen</th>
             </tr>
           </thead>
 
@@ -164,12 +175,20 @@
                 <td>{{ modul.ects }}</td>
                 <td>{{ modul.semester }}</td>
                 <td>{{ modul.studienordnungKennung }}</td>
+                <td>
+  <button
+    type="button"
+    class="modul-bearbeiten"
+    (click)="modulBearbeiten(modul)">
+    Bearbeiten
+  </button>
+</td>
               </tr>
 
             } @empty {
 
               <tr>
-                <td colspan="5" class="keine-treffer">
+                <td colspan="6" class="keine-treffer">
                   Keine passenden Module gefunden.
                 </td>
               </tr>

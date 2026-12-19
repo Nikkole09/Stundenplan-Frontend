@@ -1,7 +1,9 @@
+
 :host {
   display: block;
   min-width: 0;
 }
+
 
 /* ==================== Seitenaufbau ==================== */
 
@@ -11,6 +13,11 @@
 }
 
 .page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-bottom: 28px;
 }
 
@@ -325,6 +332,58 @@
 }
 
 
+/* ==================== Modulaktionen ==================== */
+
+/* Button zum Erstellen eines Moduls */
+
+.modul-erstellen {
+  padding: 12px 20px;
+  border: 1px solid #6dbb00;
+  border-radius: 24px;
+  background-color: #6dbb00;
+  color: #172400;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modul-erstellen:hover:not(:disabled) {
+  background-color: #5da000;
+}
+
+.modul-erstellen:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* Button zum Bearbeiten eines Moduls */
+
+.modul-bearbeiten {
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background-color: var(--card-background);
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.modul-bearbeiten:hover {
+  border-color: #6dbb00;
+}
+
+
+/* Tastaturnavigation der Modulaktionen */
+
+.modul-erstellen:focus-visible,
+.modul-bearbeiten:focus-visible {
+  outline: 2px solid #6dbb00;
+  outline-offset: 3px;
+}
+
+
 /* ==================== Kleinere Bildschirme ==================== */
 
 @media (max-width: 768px) {
@@ -346,6 +405,10 @@
   }
 
   .filter-reset {
+    width: 100%;
+  }
+
+  .modul-erstellen {
     width: 100%;
   }
 

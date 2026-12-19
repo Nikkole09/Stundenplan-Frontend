@@ -32,6 +32,30 @@ export class Modules implements OnInit {
   // Enthält mögliche Fehlermeldungen.
   readonly fehlermeldung = signal('');
 
+  // ==================== Modulverwaltung ====================
+
+// Zeigt an, ob das Modulformular geöffnet ist.
+readonly formularGeoeffnet = signal(false);
+
+// Enthält das Modul, das bearbeitet werden soll.
+// Bei null wird ein neues Modul erstellt.
+readonly ausgewaehltesModul = signal<AdminModul | null>(null);
+
+/**
+ * Bereitet das Formular zum Erstellen eines Moduls vor.
+ */
+modulErstellen(): void {
+  this.ausgewaehltesModul.set(null);
+  this.formularGeoeffnet.set(true);
+}
+
+/**
+ * Bereitet das Formular zum Bearbeiten eines Moduls vor.
+ */
+modulBearbeiten(modul: AdminModul): void {
+  this.ausgewaehltesModul.set(modul);
+  this.formularGeoeffnet.set(true);
+}
 
   // ==================== Suche und Filter ====================
 
