@@ -132,6 +132,28 @@ formularSchliessen(): void {
 // ==================== Formularvalidierung ====================
 
 /**
+ * Prüft, ob die Leistungspunkte gültig sind.
+ */
+lpUngueltig(): boolean {
+  const ects = this.formular.ects;
+
+  return ects === null ||
+    !Number.isInteger(ects) ||
+    ects <= 0;
+}
+
+/**
+ * Prüft, ob das Fachsemester gültig ist.
+ */
+fachsemesterUngueltig(): boolean {
+  const semester = this.formular.semester;
+
+  return semester === null ||
+    !Number.isInteger(semester) ||
+    semester < 0;
+}
+
+/**
  * Überprüft, ob alle vom Backend benötigten
  * Eingabedaten gültig sind.
  */
@@ -144,12 +166,8 @@ formularGueltig(): boolean {
     daten.nummer.trim().length > 0 &&
     daten.nummer.trim().length <= 20 &&
     daten.name.trim().length > 0 &&
-    daten.ects !== null &&
-    Number.isInteger(daten.ects) &&
-    daten.ects > 0 &&
-    daten.semester !== null &&
-    Number.isInteger(daten.semester) &&
-    daten.semester >= 0 &&
+    !this.lpUngueltig() &&
+    !this.fachsemesterUngueltig() &&
     daten.modulTyp.trim().length > 0 &&
     daten.modulTyp.trim().length <= 10
   );
