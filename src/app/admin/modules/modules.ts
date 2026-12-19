@@ -1,7 +1,7 @@
 import {Component,DestroyRef,computed, inject,  OnInit, signal} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AdminModul } from '../../models/admin-modul.model';
+import { AdminModul,AdminModulRequest } from '../../models/admin-modul.model';
 import { AdminModulApiService } from '../../core/services/admin-modul-api.service';
 import { FormsModule } from '@angular/forms';
 
@@ -33,6 +33,19 @@ export class Modules implements OnInit {
   // Enthält mögliche Fehlermeldungen.
   readonly fehlermeldung = signal('');
 
+  // ==================== Speicherzustand ====================
+
+// Zeigt an, ob ein Modul gerade gespeichert wird.
+readonly speichert = signal(false);
+
+// Enthält die Erfolgsmeldung nach dem Speichern.
+readonly erfolgsmeldung = signal('');
+
+// Enthält Fehler beim Speichern eines Moduls.
+readonly formularFehler = signal('');
+
+// Zeigt an, ob das Speichern bereits versucht wurde.
+readonly speichernVersucht = signal(false);
 
 // ==================== Modulverwaltung ====================
 
@@ -57,6 +70,11 @@ formular = {
  * Öffnet ein leeres Formular zum Erstellen eines Moduls.
  */
 modulErstellen(): void {
+
+  this.formularFehler.set('');
+this.erfolgsmeldung.set('');
+this.speichernVersucht.set(false);
+
   this.ausgewaehltesModul.set(null);
 
   this.formular = {
@@ -76,6 +94,11 @@ modulErstellen(): void {
  * Öffnet das Formular mit den vorhandenen Moduldaten.
  */
 modulBearbeiten(modul: AdminModul): void {
+
+  this.formularFehler.set('');
+this.erfolgsmeldung.set('');
+this.speichernVersucht.set(false);
+
   this.ausgewaehltesModul.set(modul);
 
   this.formular = {
@@ -92,11 +115,181 @@ modulBearbeiten(modul: AdminModul): void {
 }
 
 /**
- * Schließt das Modulformular.
+ * Schließt das Formular, sofern kein Speichervorgang läuft.
  */
 formularSchliessen(): void {
+  if (this.speichert()) {
+    return;
+  }
+
   this.formularGeoeffnet.set(false);
   this.ausgewaehltesModul.set(null);
+  this.formularFehler.set('');
+  this.speichernVersucht.set(false);
+}
+
+
+// ==================== Formularvalidierung ====================
+
+/**
+ * Überprüft, ob alle vom Backend benötigten
+ * Eingabedaten gültig sind.
+ */
+formularGueltig(): boolean {
+  const daten = this.formular;
+
+  return (
+    daten.studienordnungId !== null &&
+    daten.studienordnungId > 0 &&
+    daten.nummer.trim().length > 0 &&
+    daten.nummer.trim().length <= 20 &&
+    daten.name.trim().length > 0 &&
+    daten.ects !== null &&
+    Number.isInteger(daten.ects) &&
+    daten.ects > 0 &&
+    daten.semester !== null &&
+    Number.isInteger(daten.semester) &&
+    daten.semester >= 0 &&
+    daten.modulTyp.trim().length > 0 &&
+    daten.modulTyp.trim().length <= 10
+  );
+}
+
+/**
+ * Überprüft, ob die Modulnummer innerhalb derselben
+ * Studienordnung bereits vergeben ist.
+ */
+modulnummerDoppelt(): boolean {
+  return this.module().some(modul =>
+    modul.studienordnungId === this.formular.studienordnungId &&
+    modul.nummer === this.formular.nummer.trim() &&
+    modul.id !== this.ausgewaehltesModul()?.id
+  );
+}
+
+
+// ==================== Modul speichern ====================
+
+/**
+ * Erstellt ein neues Modul oder aktualisiert
+ * ein vorhandenes Modul über die Backend-API.
+ */
+modulSpeichern(): void {
+
+  if (this.speichert()) {
+    return;
+  }
+
+  this.speichernVersucht.set(true);
+  this.formularFehler.set('');
+  this.erfolgsmeldung.set('');
+
+  // Pflichtfelder und Zahlenwerte überprüfen.
+  if (!this.formularGueltig()) {
+    this.formularFehler.set(
+      'Bitte überprüfe die markierten Eingabefelder.'
+    );
+    return;
+  }
+
+  // Doppelte Modulnummer innerhalb derselben StuPO verhindern.
+  if (this.modulnummerDoppelt()) {
+    this.formularFehler.set(
+      'Diese Modulnummer existiert bereits in der ausgewählten Studienordnung.'
+    );
+    return;
+  }
+
+  // Angebotssemester wird vom Backend noch nicht unterstützt.
+  // Verhindert, dass eingegebene Daten unbemerkt verloren gehen.
+  if (this.formular.angebotssemester !== '') {
+    this.formularFehler.set(
+      'Das Angebotssemester kann derzeit noch nicht gespeichert werden.'
+    );
+    return;
+  }
+
+  const daten: AdminModulRequest = {
+    studienordnungId: this.formular.studienordnungId!,
+    nummer: this.formular.nummer.trim(),
+    name: this.formular.name.trim(),
+    ects: this.formular.ects!,
+    semester: this.formular.semester!,
+    modulTyp: this.formular.modulTyp.trim()
+  };
+
+  const modul = this.ausgewaehltesModul();
+
+  this.speichert.set(true);
+
+  // Je nach Formularmodus POST oder PUT ausführen.
+  const anfrage = modul
+    ? this.modulService.updateModul(modul.id, daten)
+    : this.modulService.createModul(daten);
+
+  anfrage
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+
+      next: () => {
+
+        this.speichert.set(false);
+
+        this.erfolgsmeldung.set(
+          modul
+            ? 'Das Modul wurde erfolgreich bearbeitet.'
+            : 'Das Modul wurde erfolgreich erstellt.'
+        );
+
+        this.formularSchliessen();
+
+        // Aktualisierte Modulliste aus dem Backend abrufen.
+        this.moduleLaden();
+      },
+
+      error: (fehler: HttpErrorResponse) => {
+
+        this.speichert.set(false);
+
+        switch (fehler.status) {
+
+          case 400:
+            this.formularFehler.set(
+              'Die eingegebenen Moduldaten sind ungültig.'
+            );
+            break;
+
+          case 401:
+            this.formularFehler.set(
+              'Bitte melde dich erneut an.'
+            );
+            break;
+
+          case 403:
+            this.formularFehler.set(
+              'Du hast keine Berechtigung für diese Aktion.'
+            );
+            break;
+
+          case 404:
+            this.formularFehler.set(
+              'Das Modul oder die Studienordnung wurde nicht gefunden.'
+            );
+            break;
+
+          case 409:
+            this.formularFehler.set(
+              'Diese Modulnummer existiert bereits in der ausgewählten Studienordnung.'
+            );
+            break;
+
+          default:
+            this.formularFehler.set(
+              'Das Modul konnte nicht gespeichert werden.'
+            );
+        }
+      }
+    });
 }
 
   // ==================== Suche und Filter ====================
