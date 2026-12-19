@@ -1617,4 +1617,12 @@ app-modules #formular-stupo option {
 .dark-mode app-modules #formular-stupo option:checked {
   color: #a4d65e;
   background-color: #303b26;
+
+}
+
+/* ==================== Ungültige Zahlenfelder ==================== */
+
+app-modules .formular-gruppe input.ungueltig {
+  border-color: var(--formular-fehlerfarbe) !important;
+  outline: 1px solid var(--formular-fehlerfarbe) !important;
 }
