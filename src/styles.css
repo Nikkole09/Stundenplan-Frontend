@@ -1597,3 +1597,24 @@ app-modules .formular-abbrechen:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* ==================== StuPO-Auswahl im Modulformular ==================== */
+
+app-modules #formular-stupo {
+  color: var(--text-color);
+  background-color: var(--card-background);
+}
+
+app-modules #formular-stupo option {
+  color: var(--text-color);
+  background-color: var(--card-background);
+}
+
+.dark-mode app-modules #formular-stupo {
+  color-scheme: dark;
+}
+
+.dark-mode app-modules #formular-stupo option:checked {
+  color: #a4d65e;
+  background-color: #303b26;
+}
