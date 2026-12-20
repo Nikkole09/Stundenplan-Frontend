@@ -38,6 +38,16 @@
     Erneut versuchen
     </button>
   } @else {
+    @if(speicherMeldung){
+      <p class="plan-message plan-success">
+        {{speicherMeldung}}
+      </p>
+    }
+    @if(speicherFehler) {
+      <p class="plan-message plan-error" role="alert">
+        {{speicherFehler}}
+      </p>
+    }
     <section class="metrics">
     <article class="metric metric-primary">
       <div class="metric-label">
