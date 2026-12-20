@@ -3,7 +3,7 @@ import { DashboardHeader } from '../dashboard-header/dashboard-header';
 import { ModuleCard } from '../module-card/module-card';
 import { DashboardUser, DashboardModule} from '../../../models/dashboard.model';
 import { SemesterplanApiService } from '../../../core/services/semesterplan-api.service';
-import { SemesterplanSemester } from '../../../models/semesterplan.model';
+import { SemesterplanSemester, SemesterplanSaveRequest } from '../../../models/semesterplan.model';
 import { forkJoin } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -27,6 +27,10 @@ export class Semesterplan implements OnInit{
   loading = true;
   ladeFehler = '';
 
+  // Zustand der Speicherung
+  saving = false;
+  speicherMeldung = '';
+  speicherFehler = '';
 
   // Persönliche Studiendaten
   user: DashboardUser | null = null;
@@ -251,5 +255,47 @@ export class Semesterplan implements OnInit{
     );
 
     this.modulDialogSchliessen(dialog);
+  }
+
+  // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
+  planSpeichern(): void {
+
+    if (this.loading || this.ladeFehler || this.saving) {
+      return;
+    }
+
+    const plan: SemesterplanSaveRequest = {
+      semester: this.sortierteSemester.map(s => ({
+        semesterNr: s.semesterNr,
+        modulIds: s.modules.map(modul => modul.id)
+      }))
+    };
+
+    this.saving = true;
+    this.speicherMeldung = '';
+    this.speicherFehler = '';
+
+    this.semesterplanApi.saveSemesterplan(plan)
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+
+      next: () => {
+        this.saving = false;
+
+        this.speicherMeldung =
+          'Dein Semesterplan wurde gespeichert.';
+
+        this.cdr.markForCheck();
+      },
+
+      error: () => {
+        this.saving = false;
+
+        this.speicherFehler =
+          'Der Semesterplan konnte nicht gespeichert werden. Bitte versuche es erneut.';
+
+        this.cdr.markForCheck();
+      }
+    });
   }
 }
