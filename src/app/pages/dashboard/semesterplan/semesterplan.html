@@ -11,10 +11,18 @@
         </p>
       }
     </div>
+    <button
+    type = "button"
+    class = "save-plan"
+    [disabled]="loading || !!ladeFehler || saving"
+    (click)="planSpeichern()"
+    >
+    {{ saving ? 'Wird gespeichert...' : 'Plan speichern'}}
+    </button>
   </section>
   <div class="intro-divider"></div>
   @if (loading){
-    <p class="plan-message" role="status">
+    <p class="plan-message">
       Semesterplan wird geladen ...
     </p>
   } @else if (ladeFehler){
@@ -96,7 +104,7 @@
         <button
           type="button"
           class="add-semester"
-          [disabled]="!naechsterZeitraum"
+          [disabled]="!naechsterZeitraum || saving"
           (click)="semesterHinzufuegen()"
         >
         + Semester hinzufügen
@@ -138,6 +146,7 @@
           <button
             type="button"
             class="add-module"
+            [disabled]="saving"
             (click)="modulDialogOeffnen(s.semesterNr, modulDialog)"
           >
             + Modul hinzufügen
@@ -247,7 +256,7 @@
       <button
       type="button"
       class="dialog-confirm"
-      [disabled]="ausgewaehlteModule.length === 0"
+      [disabled]="ausgewaehlteModule.length === 0 || saving"
       (click)="moduleHinzufuegen(modulDialog)"
       >
       Module hinzufügen
