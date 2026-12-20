@@ -1,3 +1,10 @@
+/**
+ * Beschreibt die möglichen Angebotssemester eines Moduls.
+ */
+export type Angebotssemester =
+  | 'SOMMERSEMESTER'
+  | 'WINTERSEMESTER'
+  | 'BEIDE';
 
 /**
  * Beschreibt die Moduldaten aus der Admin-API.
@@ -11,8 +18,8 @@ export interface AdminModul {
   ects: number;
   studienordnungId: number;
   studienordnungKennung: string;
+  angebotssemester: Angebotssemester | null;
 }
-
 
 /**
  * Beschreibt die Eingabedaten zum Erstellen
@@ -25,4 +32,5 @@ export interface AdminModulRequest {
   semester: number;
   modulTyp: string;
   ects: number;
+  angebotssemester: Angebotssemester;
 }
