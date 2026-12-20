@@ -18,6 +18,6 @@ export interface SemesterplanResponse {
 export interface SemesterplanSaveRequest {
   semester: {
     semesterNr: number;
-    modules: number[];
+    modulIds: number[];
   }[];
 }
