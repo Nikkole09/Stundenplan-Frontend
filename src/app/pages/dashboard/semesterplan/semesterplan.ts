@@ -122,11 +122,17 @@ export class Semesterplan implements OnInit{
 
   // Erstellt ein neues Semester ohne eingeplante Module.
   semesterHinzufuegen(): void {
+    if(this.loading || this.ladeFehler || this.saving){
+      return;
+    }
     const zeitraum = this.naechsterZeitraum;
 
     if (!zeitraum) {
       return;
     }
+
+    this.speicherMeldung = '';
+    this.speicherFehler = '';
 
     this.semester = [...this.semester, {
       semesterNr: this.naechsteSemesterNr,
@@ -237,6 +243,10 @@ export class Semesterplan implements OnInit{
 
   // Ordnet die ausgewählten Module dem gewünschten Semester zu.
   moduleHinzufuegen(dialog: HTMLDialogElement): void {
+    if(this.loading || this.ladeFehler || this.saving){
+      return;
+    }
+
     const ziel = this.semester.find(
       s => s.semesterNr === this.ausgewaehltesSemester
     );
@@ -246,6 +256,9 @@ export class Semesterplan implements OnInit{
     if (!ziel || module.length === 0) {
       return;
     }
+
+    this.speicherMeldung ='';
+    this.speicherFehler ='';
 
     // Nur die Planung ändern, nicht den tatsächlichen Status oder die Note.
     this.semester = this.semester.map(s =>
