@@ -307,3 +307,61 @@
     font-size: 23px;
   }
 }
+
+/* Speicherung des persönlichen Semesterplans */
+.save-plan {
+  padding: 13px 20px;
+  background: #253e04;
+  border: 1px solid #253e04;
+  border-radius: 3px;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.save-plan:hover:not(:disabled) {
+  background: #3c5a14;
+}
+
+.save-plan:disabled,
+.add-module:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.save-plan:focus-visible {
+  outline: 2px solid #526c38;
+  outline-offset: 2px;
+}
+
+/* Rückmeldungen der API */
+.plan-message {
+  padding: 14px 18px;
+  margin: 20px 0;
+  border: 1px solid #d3dcd0;
+  background: #ffffff;
+  color: #202b19;
+  font-size: 14px;
+}
+
+.plan-success {
+  border-color: #b6cba8;
+  background: #eef5e9;
+  color: #253e04;
+}
+
+.plan-error {
+  border-color: #e0b5b5;
+  background: #fff1f1;
+  color: #8b2727;
+}
+
+/* Darstellung auf kleinen Bildschirmen */
+@media (max-width: 600px) {
+  .dashboard-intro {
+    flex-wrap: wrap;
+  }
+}
