@@ -20,6 +20,14 @@ export class AccountList {
 
   // Liest die Benutzerkonten aus dem gemeinsamen Service
   readonly konten = this.accountListData.konten;
+    // Übernimmt den Ladezustand und mögliche Fehler aus dem Datenservice
+  readonly laedt = this.accountListData.laedt;
+  readonly fehler = this.accountListData.fehler;
+
+  // Startet einen neuen Ladeversuch
+  kontenErneutLaden(): void {
+    this.accountListData.kontenLaden();
+  }
 
 
   // 2. Suchfunktion und Filterung
@@ -90,17 +98,9 @@ export class AccountList {
   private readonly loeschDialog =
     viewChild.required<ElementRef<HTMLDialogElement>>('loeschDialog');
 
-  // Ermöglicht den Zugriff auf die HTML-Elemente der Komponente
-  private readonly hostElement: ElementRef<HTMLElement> = inject(ElementRef);
-
-  // Öffnet das Bestätigungs-Pop-up
-  loeschenAnfragen(konto: Benutzerkonto) {
-    this.erfolgsmeldung.set('');
-    this.passwortAusblenden();
-    this.kontoZumLoeschen.set(konto);
-
-    // Öffnet das Dialogfenster und sperrt den Hintergrund
-    this.loeschDialog().nativeElement.showModal();
+    // Wird in US10.3 wieder aktiviert
+  loeschenAnfragen(_konto: Benutzerkonto) {
+    return;
   }
 
   // Schließt das Pop-up und entfernt die Kontoauswahl
@@ -109,32 +109,10 @@ export class AccountList {
     this.kontoZumLoeschen.set(null);
   }
 
-  // Entfernt das ausgewählte Konto aus den Beispieldaten
+    // Wird in US10.3 mit dem Backend verbunden
   loeschenBestaetigen() {
-    const konto = this.kontoZumLoeschen();
-
-    // Prüft, ob tatsächlich ein Konto ausgewählt wurde
-    if (!konto) {
-      return;
-    }
-
-    // Entfernt das Konto aus dem gemeinsamen Datenservice
-    this.accountListData.kontoLoeschen(konto.id);
-
-    // Zeigt eine Erfolgsmeldung nach dem Löschen an
-    this.erfolgsmeldung.set(
-      `Das Konto von ${konto.name} wurde gelöscht (Simulation).`
-    );
-
-    // Schließt das Bestätigungs-Pop-up
     this.loeschenAbbrechen();
-
-    // Sucht das Suchfeld und setzt den Tastaturfokus darauf
-    this.hostElement.nativeElement
-      .querySelector<HTMLInputElement>('#account-search')
-      ?.focus();
   }
-
 
   // 6. Passwort zurücksetzen
 
@@ -144,18 +122,9 @@ export class AccountList {
   // Speichert das vorübergehend angezeigte Einmal-Passwort
   neuesPasswort = signal('');
 
-  // Simuliert das Zurücksetzen eines Passworts
-  passwortZuruecksetzen(konto: Benutzerkonto) {
-    this.erfolgsmeldung.set('');
-    this.kontoMitNeuemPasswort.set(konto);
-
-    // Festes Beispielpasswort, solange kein Backend angebunden ist
-    this.neuesPasswort.set('DemoReset123!');
-
-    // Zeigt eine Erfolgsmeldung nach dem Zurücksetzen an
-    this.erfolgsmeldung.set(
-      `Das Passwort von ${konto.name} wurde zurückgesetzt (Simulation).`
-    );
+    // Wird in US10.3 mit dem Backend verbunden
+  passwortZuruecksetzen(_konto: Benutzerkonto) {
+    return;
   }
 
   // Entfernt das Passwort aus der Anzeige

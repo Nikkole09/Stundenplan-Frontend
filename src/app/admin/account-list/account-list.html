@@ -17,7 +17,13 @@
     <div class="list-header">
       <div>
         <h2>Kontenübersicht</h2>
-        <p>{{ gesamtanzahl() }} Benutzerkonten insgesamt</p>
+        @if (laedt()) {
+          <p>Benutzerkonten werden geladen...</p>
+        } @else if (fehler()) {
+          <p>Benutzerkonten momentan nicht verfügbar</p>
+        } @else {
+          <p>{{ gesamtanzahl() }} Benutzerkonten insgesamt</p>
+        }
       </div>
     </div>
 
@@ -36,6 +42,7 @@
           type="search"
           placeholder="Nach Name oder E-Mail suchen..."
           [value]="suchbegriff()"
+          [disabled]="laedt() || !!fehler()"
           (input)="sucheAktualisieren($any($event.target).value)"
         />
 
@@ -52,18 +59,45 @@
 
       </div>
 
-      <!-- Anzahl der gefundenen Konten -->
-      <p class="search-results" aria-live="polite">
-        {{ trefferanzahl() }} von {{ gesamtanzahl() }}
-        Konten werden angezeigt
-      </p>
+      <!-- Zeigt die Trefferanzahl nach erfolgreichem Laden an -->
+      @if (!laedt() && !fehler()) {
+        <p class="search-results" aria-live="polite">
+          {{ trefferanzahl() }} von {{ gesamtanzahl() }}
+          Konten werden angezeigt
+        </p>
+      }
 
     </div>
 
     
     <!-- 3. Kontenliste  -->
 
-    @if (gefilterteKonten().length > 0) {
+      @if (laedt()) {
+
+      <!-- Anzeige während die Benutzerkonten geladen werden -->
+      <div class="empty-state" role="status">
+        <h3>Benutzerkonten werden geladen...</h3>
+        <p>Bitte warte einen Moment.</p>
+      </div>
+
+    } @else if (fehler()) {
+
+      <!-- Fehlermeldung mit Möglichkeit zum erneuten Laden -->
+      <div class="empty-state" role="alert">
+        <h3>Benutzerkonten konnten nicht geladen werden</h3>
+
+        <p>{{ fehler() }}</p>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="kontenErneutLaden()"
+        >
+          Erneut versuchen
+        </button>
+      </div>
+
+    } @else if (gefilterteKonten().length > 0) {
 
       <div class="table-container">
 
@@ -95,26 +129,27 @@
                 <td>
                   <div class="account-actions">
 
-                    <!-- Neues Passwort anfordern -->
+                                        <!-- Wird in US10.3 aktiviert -->
                     <button
                       type="button"
                       class="password-button"
                       [attr.aria-label]="'Passwort neu für ' + konto.name"
-                      (click)="passwortZuruecksetzen(konto)"
+                      title="Diese Funktion ist noch nicht verfügbar"
+                      disabled
                     >
                       Passwort neu
                     </button>
 
-                    <!-- Löschen des Kontos anfragen -->
+                     <!-- Wird in US10.3 aktiviert -->
                     <button
                       type="button"
                       class="delete-button"
                       [attr.aria-label]="'Konto löschen: ' + konto.name"
-                      (click)="loeschenAnfragen(konto)"
+                      title="Diese Funktion ist noch nicht verfügbar"
+                      disabled
                     >
                       Löschen
                     </button>
-
                   </div>
                 </td>
 
