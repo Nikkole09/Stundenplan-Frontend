@@ -22,8 +22,8 @@ export class ProfilApiService {
     return this.http.get<Profil>('http://localhost:8080/api/profil');
   }
 
-    // ladet das eigene Profilbild
-    ladeProfilbild() {
+  // ladet das eigene Profilbild
+  ladeProfilbild() {
     return this.http.get('http://localhost:8080/api/profil/bild', {
       responseType: 'blob'
     });
@@ -35,18 +35,33 @@ export class ProfilApiService {
     formData.append('bild', bild);
 
     return this.http.put<void>(
-      'http://localhost:8080/api/profil/bild', 
+      'http://localhost:8080/api/profil/bild',
       formData
-      ).pipe(
-        tap(() => this.bildGeaendert.next())
-      );
+    ).pipe(
+      tap(() => this.bildGeaendert.next())
+    );
   }
 
   // löscht das Profilbild
   entferneProfilbild() {
     return this.http.delete<void>('http://localhost:8080/api/profil/bild'
     ).pipe(
-        tap(() => this.bildGeaendert.next())
+      tap(() => this.bildGeaendert.next())
+    );
+  }
+  // Passwörter werden an das Backend geschickt
+  passwortAendern(
+    aktuellesPasswort: string,
+    neuesPasswort: string,
+    passwortBestaetigung: string
+  ) {
+    return this.http.put<void>(
+      'http://localhost:8080/api/profil/passwort',
+      {
+        aktuellesPasswort,
+        neuesPasswort,
+        passwortBestaetigung
+      }
     );
   }
 }
