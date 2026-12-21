@@ -31,6 +31,7 @@ export class Semesterplan implements OnInit{
   saving = false;
   speicherMeldung = '';
   speicherFehler = '';
+  ungespeicherteAenderungen = false;
 
   // Persönliche Studiendaten
   user: DashboardUser | null = null;
@@ -68,6 +69,7 @@ export class Semesterplan implements OnInit{
 
         this.semester = plan.semester;
         this.angeboteneModule = module;
+        this.ungespeicherteAenderungen = false;
 
         this.loading = false;
         this.cdr.markForCheck();
@@ -139,6 +141,8 @@ export class Semesterplan implements OnInit{
       zeitraum,
       modules: []
     }];
+
+    this.ungespeicherteAenderungen = true;
   }
 
   // Filtert die vom Backend gelieferten Module zusätzlich lokal.
@@ -267,6 +271,7 @@ export class Semesterplan implements OnInit{
       : s
     );
 
+    this.ungespeicherteAenderungen = true;
     this.modulDialogSchliessen(dialog);
   }
 
@@ -294,6 +299,7 @@ export class Semesterplan implements OnInit{
 
       next: () => {
         this.saving = false;
+        this.ungespeicherteAenderungen = false;
 
         this.speicherMeldung =
           'Dein Semesterplan wurde gespeichert.';

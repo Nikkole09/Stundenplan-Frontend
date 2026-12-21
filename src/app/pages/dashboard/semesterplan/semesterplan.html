@@ -11,6 +11,7 @@
         </p>
       }
     </div>
+    <div class="save-plan-container">
     <button
     type = "button"
     class = "save-plan"
@@ -19,6 +20,19 @@
     >
     {{ saving ? 'Wird gespeichert...' : 'Plan speichern'}}
     </button>
+    @if (!loading && !ladeFehler && !saving) {
+      <p
+        class="save-status"
+        [class.unsaved]="ungespeicherteAenderungen"
+        aria-live="polite"
+      >
+        {{ ungespeicherteAenderungen
+          ? 'Ungespeicherte Änderungen vorhanden'
+          : 'Keine ungespeicherten Änderungen'
+        }}
+      </p>
+    }
+</div>
   </section>
   <div class="intro-divider"></div>
   @if (loading){
