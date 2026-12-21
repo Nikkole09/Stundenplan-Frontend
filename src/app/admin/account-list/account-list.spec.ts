@@ -1,38 +1,87 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { vi } from 'vitest';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 import { AccountList } from './account-list';
 import { AccountListData } from './account-list-data';
 
 describe('AccountList', () => {
 
-  let component: AccountList;
+    let component: AccountList;
   let fixture: ComponentFixture<AccountList>;
   let service: AccountListData;
-  let dialog: HTMLDialogElement;
+  let httpTesting: HttpTestingController;
 
-  // Vor jedem Test eine neue Testumgebung erstellen
+  const apiUrl = 'http://localhost:8080/api/admin/accounts';
+
+  // Simulierte Backend-Antwort für die Kontenlisten
+  const testKonten = [
+    {
+      id: 1,
+      name: 'Dr. Anna Weber',
+      email: 'anna.weber@htw-berlin.de',
+      rolle: 'ROLE_PROF'
+    },
+    {
+      id: 2,
+      name: 'Prof. Julia Müller',
+      email: 'julia.mueller@htw-berlin.de',
+      rolle: 'ROLE_PROF'
+    },
+    {
+      id: 3,
+      name: 'Maria Schmidt',
+      email: 'maria.schmidt@htw-berlin.de',
+      rolle: 'ROLE_PROF'
+    },
+    {
+      id: 4,
+      name: 'Lisa Wagner',
+      email: 'lisa.wagner@student.htw-berlin.de',
+      rolle: 'ROLE_STUDENT'
+    },
+    {
+      id: 5,
+      name: 'Laura Becker',
+      email: 'laura.becker@student.htw-berlin.de',
+      rolle: 'ROLE_STUDENT'
+    },
+    {
+      id: 6,
+      name: 'Sophie Hoffmann',
+      email: 'sophie.hoffmann@student.htw-berlin.de',
+      rolle: 'ROLE_STUDENT'
+    }
+  ];
+
+  // Erstellt vor jedem Test eine neue Testumgebung
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AccountList],
+      providers: [
+        AccountListData,
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AccountList);
     component = fixture.componentInstance;
     service = TestBed.inject(AccountListData);
+    httpTesting = TestBed.inject(HttpTestingController);
+
+    // Simuliert das erfolgreiche Laden der Benutzerkonten
+    service.kontenLaden();
+    httpTesting.expectOne(apiUrl).flush(testKonten);
 
     await fixture.whenStable();
+  });
 
-    // Natives Dialogfenster aus dem HTML auswählen
-    dialog = fixture.nativeElement.querySelector('dialog');
-
-    // Browserfunktionen des Dialogfensters simulieren
-    dialog.showModal = vi.fn(() => {
-      dialog.setAttribute('open', '');
-    });
-
-    dialog.close = vi.fn(() => {
-      dialog.removeAttribute('open');
-    });
+  // Prüft, ob alle HTTP-Anfragen beantwortet wurden
+  afterEach(() => {
+    httpTesting.verify();
   });
 
   // ==============================
@@ -134,126 +183,51 @@ describe('AccountList', () => {
       .toBe('Lisa Wagner');
   });
 
-  // ==============================
-  // 3. Benutzerkonto löschen
-  // ==============================
+    // 3. Benutzerkonto löschen
 
-  it('sollte das Bestätigungs-Pop-up öffnen', () => {
+  it('sollte alle Löschbuttons deaktivieren', () => {
+    const buttons: NodeListOf<HTMLButtonElement> =
+      fixture.nativeElement.querySelectorAll('.delete-button');
+
+    expect(buttons.length).toBe(3);
+
+    buttons.forEach(button => {
+      expect(button.disabled).toBe(true);
+    });
+  });
+
+  it('sollte keine Benutzerkonten löschen', () => {
     const konto = component.kontenNachTyp()[0];
 
     component.loeschenAnfragen(konto);
-
-    expect(component.kontoZumLoeschen()).toEqual(konto);
-    expect(dialog.showModal).toHaveBeenCalledTimes(1);
-    expect(dialog.open).toBe(true);
-  });
-
-  it('sollte das Löschen abbrechen können', () => {
-    const konto = component.kontenNachTyp()[0];
-
-    component.loeschenAnfragen(konto);
-    component.loeschenAbbrechen();
-
-    expect(component.kontoZumLoeschen()).toBeNull();
-    expect(component.gesamtanzahl()).toBe(3);
-    expect(dialog.close).toHaveBeenCalledTimes(1);
-    expect(dialog.open).toBe(false);
-  });
-
-  it('sollte ein Konto nach der Bestätigung löschen', () => {
-    const konto = component.kontenNachTyp()[0];
-
-    component.loeschenAnfragen(konto);
-    component.loeschenBestaetigen();
-
-    expect(component.gesamtanzahl()).toBe(2);
-
-    expect(
-      service.konten().some(
-        vorhandenesKonto => vorhandenesKonto.id === konto.id
-      )
-    ).toBe(false);
-
-    expect(component.kontoZumLoeschen()).toBeNull();
-    expect(dialog.open).toBe(false);
-  });
-
-  it('sollte nach dem Löschen eine Erfolgsmeldung anzeigen', () => {
-    const konto = component.kontenNachTyp()[0];
-
-    component.loeschenAnfragen(konto);
-    component.loeschenBestaetigen();
-
-    expect(component.erfolgsmeldung())
-      .toContain(konto.name);
-
-    expect(component.erfolgsmeldung())
-      .toContain('gelöscht');
-  });
-
-  it('sollte ohne ausgewähltes Konto nichts löschen', () => {
-    component.loeschenBestaetigen();
 
     expect(service.konten().length).toBe(6);
-    expect(component.gesamtanzahl()).toBe(3);
+    expect(component.kontoZumLoeschen()).toBeNull();
+    expect(component.erfolgsmeldung()).toBe('');
   });
 
-  it('sollte nach dem Löschen das Suchfeld fokussieren', () => {
-    const suchfeld: HTMLInputElement =
-      fixture.nativeElement.querySelector('#account-search');
 
-    const fokusSpy = vi.spyOn(suchfeld, 'focus');
-
-    const konto = component.kontenNachTyp()[0];
-
-    component.loeschenAnfragen(konto);
-    component.loeschenBestaetigen();
-
-    expect(fokusSpy).toHaveBeenCalled();
-  });
-
-  // ==============================
   // 4. Passwort zurücksetzen
-  // ==============================
 
-  it('sollte ein Beispielpasswort für Professoren anzeigen', () => {
-    const konto = component.kontenNachTyp()[0];
+  it('sollte alle Passwortbuttons deaktivieren', () => {
+    const buttons: NodeListOf<HTMLButtonElement> =
+      fixture.nativeElement.querySelectorAll('.password-button');
 
-    component.passwortZuruecksetzen(konto);
+    expect(buttons.length).toBe(3);
 
-    expect(component.neuesPasswort()).toBe('DemoReset123!');
-    expect(component.kontoMitNeuemPasswort()).toEqual(konto);
+    buttons.forEach(button => {
+      expect(button.disabled).toBe(true);
+    });
   });
 
-  it('sollte ein Beispielpasswort für Studierende anzeigen', () => {
-    fixture.componentRef.setInput('kontotyp', 'studierende');
-
+  it('sollte kein Beispielpasswort mehr erzeugen', () => {
     const konto = component.kontenNachTyp()[0];
 
     component.passwortZuruecksetzen(konto);
-
-    expect(component.neuesPasswort()).toBe('DemoReset123!');
-    expect(component.kontoMitNeuemPasswort()).toEqual(konto);
-  });
-
-  it('sollte das Beispielpasswort ausblenden', () => {
-    const konto = component.kontenNachTyp()[0];
-
-    component.passwortZuruecksetzen(konto);
-    component.passwortAusblenden();
 
     expect(component.neuesPasswort()).toBe('');
     expect(component.kontoMitNeuemPasswort()).toBeNull();
-  });
-
-  it('sollte das Passwort beim Öffnen des Löschdialogs ausblenden', () => {
-    const konto = component.kontenNachTyp()[0];
-
-    component.passwortZuruecksetzen(konto);
-    component.loeschenAnfragen(konto);
-
-    expect(component.neuesPasswort()).toBe('');
-    expect(component.kontoMitNeuemPasswort()).toBeNull();
+    expect(component.erfolgsmeldung()).toBe('');
   });
 
   // ==============================
@@ -282,9 +256,8 @@ describe('AccountList', () => {
   });
 
   it('sollte bei einer leeren Kontenliste einen Hinweis anzeigen', async () => {
-    service.kontoLoeschen(1);
-    service.kontoLoeschen(2);
-    service.kontoLoeschen(3);
+      service.kontenLaden();
+      httpTesting.expectOne(apiUrl).flush([]);
 
     await fixture.whenStable();
 
@@ -294,6 +267,79 @@ describe('AccountList', () => {
 
     expect(hinweis.textContent)
       .toContain('Keine Benutzerkonten vorhanden');
+  });
+
+    // 6. Ladezustand und Fehlerbehandlung
+
+  it('sollte während des Ladens einen Hinweis anzeigen', async () => {
+    service.kontenLaden();
+
+    await fixture.whenStable();
+
+    const hinweis = fixture.nativeElement.querySelector('.empty-state');
+
+    expect(hinweis.textContent)
+      .toContain('Benutzerkonten werden geladen');
+
+    httpTesting.expectOne(apiUrl).flush(testKonten);
+  });
+
+  it('sollte bei einem Ladefehler eine Fehlermeldung anzeigen', async () => {
+    service.kontenLaden();
+
+    httpTesting.expectOne(apiUrl).flush('Serverfehler', {
+      status: 500,
+      statusText: 'Internal Server Error'
+    });
+
+    await fixture.whenStable();
+
+    const hinweis = fixture.nativeElement.querySelector('[role="alert"]');
+
+    expect(hinweis.textContent)
+      .toContain('Die Benutzerkonten konnten nicht geladen werden');
+  });
+
+  it('sollte während des Ladens das Suchfeld deaktivieren', async () => {
+    service.kontenLaden();
+
+    await fixture.whenStable();
+
+    const suchfeld: HTMLInputElement =
+      fixture.nativeElement.querySelector('#account-search');
+
+    expect(suchfeld.disabled).toBe(true);
+
+    httpTesting.expectOne(apiUrl).flush(testKonten);
+
+    await fixture.whenStable();
+
+    expect(suchfeld.disabled).toBe(false);
+  });
+
+  it('sollte nach einem Fehler erneut laden können', async () => {
+    service.kontenLaden();
+
+    httpTesting.expectOne(apiUrl).flush('Serverfehler', {
+      status: 500,
+      statusText: 'Internal Server Error'
+    });
+
+    await fixture.whenStable();
+
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector('[role="alert"] button');
+
+    button.click();
+
+    httpTesting.expectOne(apiUrl).flush(testKonten);
+
+    await fixture.whenStable();
+
+    expect(component.gesamtanzahl()).toBe(3);
+    expect(component.fehler()).toBe('');
+    expect(fixture.nativeElement.querySelector('[role="alert"]'))
+      .toBeNull();
   });
 
 });
