@@ -37,10 +37,22 @@
 
   </div>
 
-  <a class="semester-link" routerLink="/semesterplan">
-    Semesterplan <span>→</span>
-  </a>
+    <button
+      type="button"
+      class="notenspiegel-button"
+      title="Notenspiegel hochladen"
+      aria-label="Notenspiegel hochladen"
+      (click)="notenspiegelImportOeffnen()">
 
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 16V4"/>
+        <path d="m6 10 6-6 6 6"/>
+        <path d="M4 20h16"/>
+      </svg>
+
+      <span>Notenspiegel hochladen</span>
+
+    </button>
 </section>
 
 <div class="intro-divider"></div>
@@ -159,4 +171,11 @@
     </p>
   }
 
+}
+
+@if (notenspiegelDialogGeoeffnet) {
+  <app-notenspiegel-import-dialog
+    (geschlossen)="notenspiegelImportSchliessen()"
+    (importiert)="notenspiegelImportiert()">
+  </app-notenspiegel-import-dialog>
 }

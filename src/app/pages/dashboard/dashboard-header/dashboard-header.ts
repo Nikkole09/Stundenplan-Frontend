@@ -3,7 +3,6 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { DashboardUser } from '../../../models/dashboard.model';
 import { ThemeService } from '../../../core/theme.service';
-import { NotenspiegelImportDialog } from '../../../notenspiegel-import-dialog/notenspiegel-import-dialog';
 
 /**
  * Darstellung und Interaktion der Seite.
@@ -13,7 +12,7 @@ import { NotenspiegelImportDialog } from '../../../notenspiegel-import-dialog/no
 @Component({
     selector: 'app-dashboard-header',
     standalone: true,
-    imports: [RouterLink, RouterLinkActive, NotenspiegelImportDialog],
+    imports: [RouterLink, RouterLinkActive],
     templateUrl: './dashboard-header.html',
     styleUrl: './dashboard-header.css'
 })
@@ -32,8 +31,7 @@ export class DashboardHeader {
     user: DashboardUser | null = null;
     profileMenuOpen = false;
 
-  notenspiegelDialogGeoeffnet = false;
-  notenspiegelImportErfolgreich = false;
+
 
     constructor(private authService: AuthService, private router: Router) { }
     toggleProfileMenu(): void {
@@ -58,25 +56,6 @@ export class DashboardHeader {
         this.router.navigate(['/']);
     }
 
-  notenspiegelImportOeffnen(): void {
-    this.notenspiegelImportErfolgreich = false;
-    this.notenspiegelDialogGeoeffnet = true;
-  }
-
-  // Schließt den Dialog, ohne etwas zu speichern
-  notenspiegelImportSchliessen(): void {
-    this.notenspiegelDialogGeoeffnet = false;
-
-    // Nach erfolgreichem Import Seite neu laden, damit neue Noten sichtbar sind
-    if (this.notenspiegelImportErfolgreich) {
-      window.location.reload();
-    }
-  }
-
-  // Wird aufgerufen, wenn der Import erfolgreich war
-  notenspiegelImportiert(): void {
-    this.notenspiegelImportErfolgreich = true;
-  }
 
 
     @HostListener('document:click', ['$event'])
