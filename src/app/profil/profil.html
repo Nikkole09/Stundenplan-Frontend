@@ -26,11 +26,8 @@
             </dd>
         </dl>
         <!-- hier wird das Profilbild ausgewählt -->
-        <input 
-        type="file" 
-        accept="image/png,image/jpeg" 
-        [disabled]="bildWirdGespeichert()"
-        (change)="bildAuswaehlen($event)">
+        <input type="file" accept="image/png,image/jpeg" [disabled]="bildWirdGespeichert()"
+            (change)="bildAuswaehlen($event)">
 
         <!-- hier wird das Profilbild gespeichert -->
         <button type="button" class="speichern" [disabled]="bildWirdGespeichert()"
@@ -45,19 +42,69 @@
 
         <!-- hier wird das Profilbild entfernt -->
         @if (bildUrl()) {
-        <button 
-            type="button" 
-            [disabled]="bildWirdGespeichert()"
-            (click)="bildEntfernen()"
-        >
+        <button type="button" [disabled]="bildWirdGespeichert()" (click)="bildEntfernen()">
             Profilbild entfernen
-            
+
         </button>
         }
 
         <!-- zeigt eine Fehlermeldung an, wenn etwas nciht geklappt hat -->
         @if (fehlermeldung()) {
         <p class="fehlermeldung" role="alert">{{ fehlermeldung() }}</p>
+        }
+        @if (daten.rolle === 'ROLE_PROF') {
+        <form class="passwort-formular" (ngSubmit)="passwortAendern()" [attr.aria-busy]="passwortWirdGespeichert()">
+            <h2>Passwort ändern</h2>
+
+            <fieldset [disabled]="passwortWirdGespeichert()">
+                <legend>Passworteingaben</legend>
+
+                <div class="passwort-zeile">
+                    <div>
+                        <label for="aktuelles-passwort">Aktuelles Passwort</label>
+                        <input id="aktuelles-passwort" name="aktuellesPasswort" type="password"
+                            autocomplete="current-password" [(ngModel)]="aktuellesPasswort">
+                    </div>
+                    <div>
+
+                        <label for="neues-passwort">Neues Passwort</label>
+                        <input id="neues-passwort" name="neuesPasswort" type="password" autocomplete="new-password"
+                            aria-describedby="passwort-hinweis" [(ngModel)]="neuesPasswort">
+
+                        <p id="passwort-hinweis">
+                            Mindestens 8 Zeichen.
+                        </p>
+                    </div>
+                </div>
+
+                <label for="passwort-bestaetigung">
+                    Neues Passwort bestätigen
+                </label>
+                <input id="passwort-bestaetigung" name="passwortBestaetigung" type="password"
+                    autocomplete="new-password" [(ngModel)]="passwortBestaetigung">
+
+                <button type="submit" class="speichern">
+                    @if (passwortWirdGespeichert()) {
+                    <span class="ladekreis" aria-hidden="true"></span>
+                    Wird geändert …
+                    } @else {
+                    Passwort ändern
+                    }
+                </button>
+            </fieldset>
+
+            @if (passwortFehler()) {
+            <p class="fehlermeldung" role="alert">
+                {{ passwortFehler() }}
+            </p>
+            }
+
+            @if (passwortErfolg()) {
+            <p class="erfolgsmeldung" role="status">
+                {{ passwortErfolg() }}
+            </p>
+            }
+        </form>
         }
 
     </div>

@@ -126,21 +126,87 @@ input[type="file"]::file-selector-button {
     border-top-color: white;
     border-radius: 50%;
     animation: drehen 0.8s linear infinite;
-  }
-  
-  @keyframes drehen {
+}
+
+@keyframes drehen {
     to {
-      transform: rotate(360deg);
+        transform: rotate(360deg);
     }
-  }
-  
-  button:disabled {
+}
+
+button:disabled {
     opacity: 0.7;
     cursor: wait;
-  }
-  
-  @media (prefers-reduced-motion: reduce) {
+}
+
+@media (prefers-reduced-motion: reduce) {
     .ladekreis {
-      animation: none;
+        animation: none;
     }
-  }
+}
+
+.passwort-formular {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid #dcded7;
+}
+
+.passwort-formular fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.passwort-formular legend {
+    margin-bottom: 16px;
+    color: #62685d;
+    font-size: 13px;
+}
+
+.passwort-formular label {
+    display: block;
+    margin-bottom: 6px;
+    color: #62685d;
+    font-size: 13px;
+}
+
+.passwort-formular input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 20px;
+    padding: 12px;
+    border: 1px solid #dcded7;
+    font: inherit;
+}
+
+.passwort-formular input:focus-visible {
+    outline: 2px solid #638523;
+    outline-offset: 2px;
+}
+
+#passwort-hinweis {
+    margin: -10px 0 20px;
+    color: #62685d;
+    font-size: 12px;
+}
+
+.erfolgsmeldung {
+    margin-top: 16px;
+    color: #2b4600;
+    font-size: 14px;
+}
+
+.passwort-zeile {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+@media (max-width: 600px) {
+    .passwort-zeile {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
