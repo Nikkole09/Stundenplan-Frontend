@@ -4,11 +4,12 @@ import { FormsModule } from "@angular/forms";
 import { DashboardResponse, DashboardSemester, ModuleStatus } from './../../models/dashboard.model';
 import { WelcomeBox } from './welcome-box/welcome-box';
 import { DashboardHeader } from './dashboard-header/dashboard-header';
-import { Router, RouterLink } from '@angular/router';
+import { Router} from '@angular/router';
 import { DashboardMetrics } from './dashboard-metrics/dashboard-metrics';
 import {SemesterCard} from './semester-card/semester-card';
 import { DashboardModule } from '../../models/dashboard.model';
 import { StatusModal, StatusChange } from './status-modal/status-modal';
+import { NotenspiegelImportDialog } from '../../notenspiegel-import-dialog/notenspiegel-import-dialog';
 
 /**
  * Hauptseite nach dem Login.
@@ -16,7 +17,7 @@ import { StatusModal, StatusChange } from './status-modal/status-modal';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [WelcomeBox, DashboardHeader, RouterLink, DashboardMetrics, SemesterCard, StatusModal, FormsModule],
+  imports: [WelcomeBox, DashboardHeader, DashboardMetrics, SemesterCard, StatusModal, FormsModule,NotenspiegelImportDialog ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
@@ -40,6 +41,9 @@ export class Dashboard implements OnInit {
   searchTerm = '';
   selectedSemester = 0;
   selectedStatus: ModuleStatus | '' = '';
+
+  notenspiegelDialogGeoeffnet = false;
+  notenspiegelImportErfolgreich = false;
 
   // Die Originaldaten bleiben unverändert.
   getFilteredModules(semester: DashboardSemester): DashboardModule[] {
@@ -65,8 +69,8 @@ export class Dashboard implements OnInit {
 
   // Nur die Darstellung des Balkens berechnen; LP kommen vom Backend.
   lpProzent(erreicht: number, erforderlich: number): number {
-    return erforderlich > 0 
-      ? Math.min(100, Math.max(0, erreicht / erforderlich * 100)) 
+    return erforderlich > 0
+      ? Math.min(100, Math.max(0, erreicht / erforderlich * 100))
       : 0;
   }
 
@@ -197,5 +201,23 @@ export class Dashboard implements OnInit {
         this.cdr.markForCheck(); // Aktualisiert die Fehleranzeige.
       }
   });
+  }
+
+  notenspiegelImportOeffnen(): void {
+    this.notenspiegelImportErfolgreich = false;
+    this.notenspiegelDialogGeoeffnet = true;
+  }
+
+
+  notenspiegelImportSchliessen(): void {
+    this.notenspiegelDialogGeoeffnet = false;
+    if (this.notenspiegelImportErfolgreich) {
+      this.loadDashboard(false);
+    }
+  }
+
+
+  notenspiegelImportiert(): void {
+    this.notenspiegelImportErfolgreich = true;
   }
 }

@@ -23,7 +23,7 @@
   padding: 62px 30px 70px;
 }
 
-/* Überschrift links, Semesterplan rechts */
+/* Überschrift links, Notenspiegel-Button rechts */
 .dashboard-intro {
   display: flex;
   justify-content: space-between;
@@ -77,11 +77,12 @@
   margin: 0 12px;
 }
 
-/* Button rechts neben der Überschrift */
-.semester-link {
+/* Hochladen-Button rechts neben der Überschrift */
+.notenspiegel-button {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 10px;
 
   padding: 13px 20px;
 
@@ -90,14 +91,30 @@
   border-radius: 3px;
 
   color: #202b19;
+  font-family: Arial, Helvetica, sans-serif;
   font-size: 14px;
-  font-weight: 400;
-  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.semester-link:hover {
+.notenspiegel-button:hover {
   background: #f0f5eb;
+}
+
+.notenspiegel-button:focus-visible {
+  outline: 2px solid #526c38;
+  outline-offset: 2px;
+}
+
+.notenspiegel-button svg {
+  width: 20px;
+  height: 20px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Helle Trennlinie unter dem Kopfbereich */
