@@ -264,3 +264,29 @@ dd.profil-feld {
   color: #62685d;
   font-size: 12px;
 }
+
+/* Unten: Zurück links, Speichern rechts */
+.formular-aktionen {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.formular-aktionen .speichern {
+  margin: 0;
+}
+
+.zurueck-button {
+  padding: 12px 20px;
+  border: 1px solid #2b4600;
+  background: white;
+  color: #2b4600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.zurueck-button:hover {
+  background: #e8eddc;
+}
