@@ -1043,4 +1043,318 @@ const testModule: AdminModul[] = [
 
     expect(component.speichert()).toBe(false);
   });
+
+    // ==================== Hilfsfunktion ====================
+
+  function gueltigesFormularAusfuellen(): void {
+
+    component.modulErstellen();
+
+    component.formular = {
+      studienordnungId: 1,
+      nummer: 'TEST67',
+      name: 'Testmodul',
+      ects: 6,
+      semester: 2,
+      angebotssemester: 'WINTERSEMESTER',
+      modulTyp: 'P'
+    };
+  }
+
+
+  // ==================== Pflichtfelder ====================
+
+  it('sollte fehlende Pflichtfelder erkennen', () => {
+
+    moduleLaden();
+
+    component.modulErstellen();
+    component.modulSpeichern();
+
+    expect(component.formularGueltig()).toBe(false);
+    expect(component.speichernVersucht()).toBe(true);
+    expect(component.formularGeoeffnet()).toBe(true);
+
+    expect(component.formularFehler()).toBe(
+      'Bitte überprüfe die markierten Eingabefelder.'
+    );
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Leistungspunkte ====================
+
+  it.each([-5, 0, 2.5, null])(
+    'sollte ungültige Leistungspunkte (%s) verhindern',
+    (ects) => {
+
+      moduleLaden();
+      gueltigesFormularAusfuellen();
+
+      component.formular.ects = ects;
+      component.modulSpeichern();
+
+      expect(component.lpUngueltig()).toBe(true);
+      expect(component.formularGueltig()).toBe(false);
+      expect(component.formularFehler()).not.toBe('');
+
+      httpMock.expectNone(apiUrl);
+    }
+  );
+
+
+  // ==================== Fachsemester ====================
+
+  it.each([-1, 1.5, null])(
+    'sollte ungültige Fachsemester (%s) verhindern',
+    (semester) => {
+
+      moduleLaden();
+      gueltigesFormularAusfuellen();
+
+      component.formular.semester = semester;
+      component.modulSpeichern();
+
+      expect(component.fachsemesterUngueltig()).toBe(true);
+      expect(component.formularGueltig()).toBe(false);
+
+      httpMock.expectNone(apiUrl);
+    }
+  );
+
+
+  it('sollte das Fachsemester 0 erlauben', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.semester = 0;
+
+    expect(component.fachsemesterUngueltig()).toBe(false);
+    expect(component.formularGueltig()).toBe(true);
+  });
+
+
+  // ==================== Angebotssemester ====================
+
+  it('sollte ein fehlendes Angebotssemester erkennen', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.angebotssemester = '';
+    component.modulSpeichern();
+
+    expect(component.angebotssemesterUngueltig()).toBe(true);
+    expect(component.formularGueltig()).toBe(false);
+    expect(component.formularFehler()).not.toBe('');
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  it.each([
+    'SOMMERSEMESTER',
+    'WINTERSEMESTER',
+    'BEIDE'
+  ] as const)(
+    'sollte das Angebotssemester %s erlauben',
+    (angebotssemester) => {
+
+      moduleLaden();
+      gueltigesFormularAusfuellen();
+
+      component.formular.angebotssemester = angebotssemester;
+
+      expect(component.angebotssemesterUngueltig()).toBe(false);
+      expect(component.formularGueltig()).toBe(true);
+    }
+  );
+
+
+  // ==================== Doppelte Modulnummern ====================
+
+  it('sollte doppelte Modulnummern innerhalb derselben StuPO verhindern', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.nummer = 'B11';
+    component.modulSpeichern();
+
+    expect(component.modulnummerDoppelt()).toBe(true);
+
+    expect(component.formularFehler()).toBe(
+      'Diese Modulnummer existiert bereits in der ausgewählten Studienordnung.'
+    );
+
+    expect(component.formularGeoeffnet()).toBe(true);
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  it('sollte gleiche Modulnummern in unterschiedlichen StuPO erlauben', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.studienordnungId = 2;
+    component.formular.nummer = 'B15';
+
+    expect(component.modulnummerDoppelt()).toBe(false);
+    expect(component.formularGueltig()).toBe(true);
+  });
+
+
+  it('sollte beim Bearbeiten die eigene Modulnummer erlauben', () => {
+
+    moduleLaden();
+
+    component.modulBearbeiten(testModule[0]);
+
+    expect(component.modulnummerDoppelt()).toBe(false);
+    expect(component.formularGueltig()).toBe(true);
+  });
+
+
+  it('sollte beim Bearbeiten doppelte Modulnummern verhindern', () => {
+
+    moduleLaden();
+
+    component.modulBearbeiten(testModule[0]);
+    component.formular.nummer = 'B15';
+
+    component.modulSpeichern();
+
+    expect(component.modulnummerDoppelt()).toBe(true);
+    expect(component.formularFehler()).not.toBe('');
+
+    httpMock.expectNone(`${apiUrl}/1`);
+  });
+
+
+  // ==================== API-Fehlermeldungen ====================
+
+  const apiFehler = [
+    {
+      status: 400,
+      statusText: 'Bad Request',
+      meldung: 'Die eingegebenen Moduldaten sind ungültig.'
+    },
+    {
+      status: 401,
+      statusText: 'Unauthorized',
+      meldung: 'Bitte melde dich erneut an.'
+    },
+    {
+      status: 403,
+      statusText: 'Forbidden',
+      meldung: 'Du hast keine Berechtigung für diese Aktion.'
+    },
+    {
+      status: 404,
+      statusText: 'Not Found',
+      meldung: 'Das Modul oder die Studienordnung wurde nicht gefunden.'
+    },
+    {
+      status: 409,
+      statusText: 'Conflict',
+      meldung: 'Diese Modulnummer existiert bereits in der ausgewählten Studienordnung.'
+    },
+    {
+      status: 500,
+      statusText: 'Internal Server Error',
+      meldung: 'Das Modul konnte nicht gespeichert werden.'
+    }
+  ];
+
+
+  it.each(apiFehler)(
+    'sollte den API-Fehler $status beim Erstellen behandeln',
+    ({ status, statusText, meldung }) => {
+
+      moduleLaden();
+      gueltigesFormularAusfuellen();
+
+      component.modulSpeichern();
+
+      const request = httpMock.expectOne(apiUrl);
+
+      expect(request.request.method).toBe('POST');
+
+      request.flush(null, {
+        status,
+        statusText
+      });
+
+      fixture.detectChanges();
+
+      expect(component.formularFehler()).toBe(meldung);
+      expect(component.speichert()).toBe(false);
+      expect(component.formularGeoeffnet()).toBe(true);
+      expect(component.erfolgsmeldung()).toBe('');
+
+      httpMock.expectNone(apiUrl);
+    }
+  );
+
+
+  // ==================== Bearbeitungsberechtigung ====================
+
+  it('sollte fehlende Bearbeitungsberechtigungen behandeln', () => {
+
+    moduleLaden();
+
+    component.modulBearbeiten(testModule[0]);
+    component.formular.name = 'Bearbeitetes Modul';
+
+    component.modulSpeichern();
+
+    const request = httpMock.expectOne(`${apiUrl}/1`);
+
+    expect(request.request.method).toBe('PUT');
+
+    request.flush(null, {
+      status: 403,
+      statusText: 'Forbidden'
+    });
+
+    expect(component.formularFehler()).toBe(
+      'Du hast keine Berechtigung für diese Aktion.'
+    );
+
+    expect(component.speichert()).toBe(false);
+    expect(component.formularGeoeffnet()).toBe(true);
+    expect(component.erfolgsmeldung()).toBe('');
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Mehrfaches Speichern ====================
+
+  it('sollte mehrfaches Speichern verhindern', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.modulSpeichern();
+
+    const request = httpMock.expectOne(apiUrl);
+
+    expect(component.speichert()).toBe(true);
+
+    component.modulSpeichern();
+
+    httpMock.expectNone(apiUrl);
+
+    request.flush(null, {
+      status: 500,
+      statusText: 'Internal Server Error'
+    });
+
+    expect(component.speichert()).toBe(false);
+  });
 });
