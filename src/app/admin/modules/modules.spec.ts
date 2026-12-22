@@ -316,4 +316,100 @@ const testModule: AdminModul[] = [
     );
   });
 
+    // ==================== Test 12: Erstellungsformular ====================
+
+  it('sollte das Formular zum Erstellen eines Moduls öffnen', () => {
+
+    moduleLaden();
+
+    const button = fixture.nativeElement.querySelector(
+      '.modul-erstellen'
+    ) as HTMLButtonElement;
+
+    button.click();
+    fixture.detectChanges();
+
+    expect(component.formularGeoeffnet()).toBe(true);
+    expect(component.ausgewaehltesModul()).toBeFalsy();
+
+    const dialog = fixture.nativeElement.querySelector(
+      '.formular-dialog'
+    );
+
+    expect(dialog).toBeTruthy();
+
+    expect(dialog.querySelector('h2').textContent.trim())
+      .toBe('Modul erstellen');
+  });
+
+
+  // ==================== Test 13: Bearbeitungsformular ====================
+
+  it('sollte das Formular zum Bearbeiten eines Moduls öffnen', () => {
+
+    moduleLaden();
+
+    const button = fixture.nativeElement.querySelector(
+      '.modul-bearbeiten'
+    ) as HTMLButtonElement;
+
+    button.click();
+    fixture.detectChanges();
+
+    expect(component.formularGeoeffnet()).toBe(true);
+
+    const dialog = fixture.nativeElement.querySelector(
+      '.formular-dialog'
+    );
+
+    expect(dialog).toBeTruthy();
+
+    expect(dialog.querySelector('h2').textContent.trim())
+      .toBe('Modul bearbeiten');
+  });
+
+
+  // ==================== Test 14: Moduldaten vorausfüllen ====================
+
+  it('sollte vorhandene Moduldaten beim Bearbeiten vorausfüllen', () => {
+
+    moduleLaden();
+
+    component.modulBearbeiten(testModule[0]);
+    fixture.detectChanges();
+
+    expect(component.formular.studienordnungId).toBe(1);
+    expect(component.formular.nummer).toBe('B11');
+    expect(component.formular.name).toBe('Programmieren 1');
+    expect(component.formular.ects).toBe(6);
+    expect(component.formular.semester).toBe(1);
+    expect(component.formular.modulTyp).toBe('P');
+
+    expect(component.formular.angebotssemester)
+      .toBe('WINTERSEMESTER');
+  });
+
+
+  // ==================== Test 15: Formular abbrechen ====================
+
+  it('sollte das Modulformular beim Abbrechen schließen', () => {
+
+    moduleLaden();
+
+    component.modulErstellen();
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector(
+      '.formular-abbrechen'
+    ) as HTMLButtonElement;
+
+    button.click();
+    fixture.detectChanges();
+
+    expect(component.formularGeoeffnet()).toBe(false);
+
+    expect(
+      fixture.nativeElement.querySelector('.formular-dialog')
+    ).toBeNull();
+  });
 });
