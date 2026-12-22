@@ -74,6 +74,10 @@
             </dd>
           </dl>
 
+        <!-- Zurück links, Speichern rechts -->
+        <div class="formular-aktionen">
+          <a routerLink="/uebersicht" class="zurueck-button">← Zur Übersicht</a>
+
           <button type="submit" class="speichern" [disabled]="nameWirdGespeichert()">
             @if (nameWirdGespeichert()) {
               <span class="ladekreis" aria-hidden="true"></span>
@@ -82,6 +86,7 @@
               Speichern
             }
           </button>
+        </div>
 
           @if (nameFehler()) {
             <p class="fehlermeldung" role="alert">{{ nameFehler() }}</p>
