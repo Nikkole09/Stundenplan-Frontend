@@ -210,3 +210,57 @@ button:disabled {
         gap: 0;
     }
 }
+
+:host:has(.studenten-seite) {
+  display: block;
+  min-height: 100vh;
+  background: #f3f5ef;
+}
+
+/* Profilbild-Buttons direkt unter dem Bild */
+.bild-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bild-aktionen button {
+  margin: 0;
+}
+
+/* Felder sehen aus wie vorher die Kästen */
+dd.profil-feld {
+  padding: 0;
+  border: none;
+}
+
+.profil-feld input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dcded7;
+  background: white;
+  font: inherit;
+  font-size: 14px;
+}
+
+.profil-feld input:focus-visible {
+  outline: 2px solid #638523;
+  outline-offset: 2px;
+}
+
+/* Blockierte Felder sind grau und zeigen ein Verbotszeichen an der Maus */
+.profil-feld input:disabled {
+  background: #f3f5ef;
+  color: #62685d;
+  cursor: not-allowed;
+}
+
+#name-hinweis {
+  margin: -14px 0 22px;
+  color: #62685d;
+  font-size: 12px;
+}
