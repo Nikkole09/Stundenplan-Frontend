@@ -1531,3 +1531,98 @@ html.dark-mode app-statistik {
   background-color: #303b26 !important;
   color: var(--primary-color) !important;
 }
+
+
+/* ==================== Admin-Modulverwaltung: Validierung ==================== */
+
+app-modules {
+  --formular-fehlerfarbe: #dc2626;
+  --formular-fehler-hintergrund: #fef2f2;
+  --formular-fehler-text: #b91c1c;
+  --formular-erfolg-hintergrund: #eaf3dc;
+  --formular-erfolg-text: #477d00;
+}
+
+/* Dark Mode */
+
+.dark-mode app-modules,
+app-modules.dark-mode {
+  --formular-fehlerfarbe: #f87171;
+  --formular-fehler-hintergrund: #3b2020;
+  --formular-fehler-text: #fca5a5;
+  --formular-erfolg-hintergrund: #303b26;
+  --formular-erfolg-text: #a4d65e;
+}
+
+/* Ungültige Eingabefelder */
+
+app-modules .validierung-aktiv input.ng-invalid,
+app-modules .validierung-aktiv select.ng-invalid,
+app-modules .formular-gruppe input.ungueltig {
+  border-color: var(--formular-fehlerfarbe);
+  outline: 1px solid var(--formular-fehlerfarbe);
+}
+
+/* Statusmeldungen */
+
+app-modules .formular-fehler,
+app-modules .erfolgsmeldung {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Fehlermeldung */
+
+app-modules .formular-fehler {
+  margin: 0;
+  border: 1px solid var(--formular-fehlerfarbe);
+  background: var(--formular-fehler-hintergrund);
+  color: var(--formular-fehler-text);
+}
+
+/* Erfolgsmeldung */
+
+app-modules .erfolgsmeldung {
+  margin: 0 0 20px;
+  border: 1px solid #6dbb00;
+  background: var(--formular-erfolg-hintergrund);
+  color: var(--formular-erfolg-text);
+}
+
+/* Deaktivierte Formularelemente */
+
+app-modules .formular-gruppe select:disabled,
+app-modules .formular-abbrechen:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==================== StuPO-Auswahl im Modulformular ==================== */
+
+app-modules #formular-stupo {
+  color: var(--text-color);
+  background-color: var(--card-background);
+}
+
+app-modules #formular-stupo option {
+  color: var(--text-color);
+  background-color: var(--card-background);
+}
+
+.dark-mode app-modules #formular-stupo {
+  color-scheme: dark;
+}
+
+.dark-mode app-modules #formular-stupo option:checked {
+  color: #a4d65e;
+  background-color: #303b26;
+
+}
+
+/* ==================== Ungültige Zahlenfelder ==================== */
+
+app-modules .formular-gruppe input.ungueltig {
+  border-color: var(--formular-fehlerfarbe) !important;
+  outline: 1px solid var(--formular-fehlerfarbe) !important;
+}
