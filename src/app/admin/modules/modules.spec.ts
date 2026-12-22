@@ -540,4 +540,184 @@ const testModule: AdminModul[] = [
       'Das Modul wurde erfolgreich bearbeitet.'
     );
   });
+
+    // ==================== Hilfsfunktion: Gültiges Formular ====================
+
+  function gueltigesFormularAusfuellen(): void {
+
+    component.modulErstellen();
+
+    component.formular = {
+      studienordnungId: 1,
+      nummer: 'TEST67',
+      name: 'Testmodul',
+      ects: 6,
+      semester: 2,
+      angebotssemester: 'WINTERSEMESTER',
+      modulTyp: 'P'
+    };
+  }
+
+
+  // ==================== Test 18: Pflichtfelder ====================
+
+  it('sollte das Speichern bei fehlenden Pflichtfeldern verhindern', () => {
+
+    moduleLaden();
+
+    component.modulErstellen();
+    component.modulSpeichern();
+
+    expect(component.formularGueltig()).toBe(false);
+    expect(component.speichernVersucht()).toBe(true);
+    expect(component.formularGeoeffnet()).toBe(true);
+
+    expect(component.formularFehler()).toBe(
+      'Bitte überprüfe die markierten Eingabefelder.'
+    );
+
+    // Es darf keine Anfrage zum Speichern gesendet werden.
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Test 19: Negative LP ====================
+
+  it('sollte negative Leistungspunkte verhindern', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.ects = -5;
+    component.modulSpeichern();
+
+    expect(component.lpUngueltig()).toBe(true);
+    expect(component.formularGueltig()).toBe(false);
+    expect(component.formularFehler()).not.toBe('');
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Test 20: Null LP ====================
+
+  it('sollte null Leistungspunkte verhindern', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.ects = 0;
+    component.modulSpeichern();
+
+    expect(component.lpUngueltig()).toBe(true);
+    expect(component.formularGueltig()).toBe(false);
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Test 21: Dezimale LP ====================
+
+  it('sollte nicht ganzzahlige Leistungspunkte verhindern', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.ects = 2.5;
+    component.modulSpeichern();
+
+    expect(component.lpUngueltig()).toBe(true);
+    expect(component.formularGueltig()).toBe(false);
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Test 22: Negatives Fachsemester ====================
+
+  it('sollte negative Fachsemester verhindern', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.semester = -1;
+    component.modulSpeichern();
+
+    expect(component.fachsemesterUngueltig()).toBe(true);
+    expect(component.formularGueltig()).toBe(false);
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Test 23: Dezimales Fachsemester ====================
+
+  it('sollte nicht ganzzahlige Fachsemester verhindern', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.semester = 1.5;
+    component.modulSpeichern();
+
+    expect(component.fachsemesterUngueltig()).toBe(true);
+    expect(component.formularGueltig()).toBe(false);
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Test 24: Fachsemester 0 ====================
+
+  it('sollte das Fachsemester 0 erlauben', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.semester = 0;
+
+    expect(component.fachsemesterUngueltig()).toBe(false);
+    expect(component.formularGueltig()).toBe(true);
+  });
+
+
+  // ==================== Test 25: Fehlendes Angebotssemester ====================
+
+  it('sollte das Speichern ohne Angebotssemester verhindern', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    component.formular.angebotssemester = '';
+    component.modulSpeichern();
+
+    expect(component.angebotssemesterUngueltig()).toBe(true);
+    expect(component.formularGueltig()).toBe(false);
+    expect(component.formularFehler()).not.toBe('');
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== Test 26: Gültige Angebotssemester ====================
+
+  it('sollte alle drei gültigen Angebotssemester erlauben', () => {
+
+    moduleLaden();
+    gueltigesFormularAusfuellen();
+
+    const angebotssemester = [
+      'SOMMERSEMESTER',
+      'WINTERSEMESTER',
+      'BEIDE'
+    ] as const;
+
+    for (const wert of angebotssemester) {
+
+      component.formular.angebotssemester = wert;
+
+      expect(component.angebotssemesterUngueltig()).toBe(false);
+      expect(component.formularGueltig()).toBe(true);
+    }
+  });
 });
