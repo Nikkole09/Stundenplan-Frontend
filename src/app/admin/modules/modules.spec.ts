@@ -412,4 +412,132 @@ const testModule: AdminModul[] = [
       fixture.nativeElement.querySelector('.formular-dialog')
     ).toBeNull();
   });
+
+    // ==================== Test 16: Modul erstellen ====================
+
+  it('sollte ein neues Modul über POST erstellen', () => {
+
+    moduleLaden();
+
+    component.modulErstellen();
+
+    const daten = {
+      studienordnungId: 1,
+      nummer: 'TEST67',
+      name: 'Testmodul',
+      ects: 6,
+      semester: 2,
+      angebotssemester: 'WINTERSEMESTER' as const,
+      modulTyp: 'P'
+    };
+
+    component.formular = { ...daten };
+
+    component.modulSpeichern();
+
+    const request = httpMock.expectOne(apiUrl);
+
+    // HTTP-Methode und übertragene Daten überprüfen.
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(daten);
+    expect(component.speichert()).toBe(true);
+
+    const neuesModul: AdminModul = {
+      id: 4,
+      ...daten,
+      studienordnungKennung: '08/24'
+    };
+
+    // Erfolgreiche Erstellung im Backend simulieren.
+    request.flush(neuesModul, {
+      status: 201,
+      statusText: 'Created'
+    });
+
+    // Automatische Aktualisierung der Modulliste überprüfen.
+    const ladeRequest = httpMock.expectOne(apiUrl);
+
+    expect(ladeRequest.request.method).toBe('GET');
+
+    ladeRequest.flush([...testModule, neuesModul]);
+
+    fixture.detectChanges();
+
+    expect(component.module().length).toBe(4);
+    expect(component.module()).toContainEqual(neuesModul);
+    expect(component.formularGeoeffnet()).toBe(false);
+    expect(component.speichert()).toBe(false);
+
+    expect(component.erfolgsmeldung()).toBe(
+      'Das Modul wurde erfolgreich erstellt.'
+    );
+  });
+
+
+  // ==================== Test 17: Modul bearbeiten ====================
+
+  it('sollte ein vorhandenes Modul über PUT bearbeiten', () => {
+
+    moduleLaden();
+
+    component.modulBearbeiten(testModule[0]);
+
+    // Vorhandene Moduldaten verändern.
+    component.formular.name = 'Programmieren 1 bearbeitet';
+    component.formular.ects = 5;
+    component.formular.semester = 3;
+    component.formular.angebotssemester = 'SOMMERSEMESTER';
+
+    component.modulSpeichern();
+
+    const request = httpMock.expectOne(`${apiUrl}/1`);
+
+    // HTTP-Methode und aktualisierte Daten überprüfen.
+    expect(request.request.method).toBe('PUT');
+
+    expect(request.request.body).toEqual({
+      studienordnungId: 1,
+      nummer: 'B11',
+      name: 'Programmieren 1 bearbeitet',
+      ects: 5,
+      semester: 3,
+      angebotssemester: 'SOMMERSEMESTER',
+      modulTyp: 'P'
+    });
+
+    expect(component.speichert()).toBe(true);
+
+    const bearbeitetesModul: AdminModul = {
+      ...testModule[0],
+      name: 'Programmieren 1 bearbeitet',
+      ects: 5,
+      semester: 3,
+      angebotssemester: 'SOMMERSEMESTER'
+    };
+
+    // Erfolgreiche Bearbeitung im Backend simulieren.
+    request.flush(bearbeitetesModul);
+
+    // Aktualisierte Modulliste abrufen.
+    const ladeRequest = httpMock.expectOne(apiUrl);
+
+    expect(ladeRequest.request.method).toBe('GET');
+
+    ladeRequest.flush([
+      bearbeitetesModul,
+      testModule[1],
+      testModule[2]
+    ]);
+
+    fixture.detectChanges();
+
+    expect(component.module().length).toBe(3);
+    expect(component.module()[0]).toEqual(bearbeitetesModul);
+    expect(component.formularGeoeffnet()).toBe(false);
+    expect(component.speichert()).toBe(false);
+
+    expect(component.erfolgsmeldung()).toBe(
+      'Das Modul wurde erfolgreich bearbeitet.'
+    );
+  });
 });
