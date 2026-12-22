@@ -8,6 +8,8 @@ export interface Profil {
   email: string;
   rolle: string;
   profilbildUrl: string | null;
+  stupo: string | null;
+  studienjahrgang: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -62,6 +64,13 @@ export class ProfilApiService {
         neuesPasswort,
         passwortBestaetigung
       }
+    );
+  }
+
+  nameAendern(name: string) {
+    return this.http.put<void>(
+      'http://localhost:8080/api/profil/name',
+      { name }
     );
   }
 }
