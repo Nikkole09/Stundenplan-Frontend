@@ -1,7 +1,11 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { DashboardHeader } from '../dashboard-header/dashboard-header';
 import { ModuleCard } from '../module-card/module-card';
 import { DashboardUser, DashboardModule} from '../../../models/dashboard.model';
+import { SemesterplanApiService } from '../../../core/services/semesterplan-api.service';
+import { SemesterplanSemester, SemesterplanSaveRequest } from '../../../models/semesterplan.model';
+import { forkJoin } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-semesterplan',
@@ -11,7 +15,23 @@ import { DashboardUser, DashboardModule} from '../../../models/dashboard.model';
   styleUrls: ['../dashboard.css', '../dashboard-metrics/dashboard-metrics.css', './semesterplan.css']
 })
 
-export class Semesterplan {
+export class Semesterplan implements OnInit{
+  ngOnInit(): void {
+    this.loadSemesterplan();
+  }
+
+  private readonly semesterplanApi = inject(SemesterplanApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+
+  loading = true;
+  ladeFehler = '';
+
+  // Zustand der Speicherung
+  saving = false;
+  speicherMeldung = '';
+  speicherFehler = '';
+  ungespeicherteAenderungen = false;
 
   // Persönliche Studiendaten
   user: DashboardUser | null = null;
@@ -20,19 +40,48 @@ export class Semesterplan {
   totalEcts = 0;
 
   // Individuell geplante Semester
-  semester: {
-    semesterNr: number;
-    zeitraum: string;
-    modules: DashboardModule[];
-  }[] = [];
+  semester: SemesterplanSemester[] = [];
 
-  // Wird in T3 mit der Modulliste der eigenen StuPO aus der API gefüllt.
+  // Verfügbare Module der eigenen StuPO aus der API
   angeboteneModule: DashboardModule[] = [];
 
   // Zustand des Modulsuchfensters.
   ausgewaehltesSemester: number | null = null;
   suchbegriff = '';
   ausgewaehlteModulIds = new Set<number>();
+
+  // Lädt den persönlichen Plan und die verfügbaren Module
+  loadSemesterplan(): void {
+    this.loading = true;
+    this.ladeFehler = '';
+
+    forkJoin({
+      plan: this.semesterplanApi.getSemesterplan(),
+      module: this.semesterplanApi.getVerfuegbareModule()
+    }).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: ({plan, module}) => {
+        this.user = plan.user;
+        this.studienordnung = plan.studienordnung;
+        this.studienbeginn = plan.studienbeginn;
+        this.totalEcts = plan.totalEcts ?? 0;
+
+        this.semester = plan.semester;
+        this.angeboteneModule = module;
+        this.ungespeicherteAenderungen = false;
+
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.ladeFehler = 'Der Semesterplan konnte nicht geladen werden.';
+
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
 
   // Semester nach ihrer Semesternummer sortieren.
   get sortierteSemester() {
@@ -75,17 +124,25 @@ export class Semesterplan {
 
   // Erstellt ein neues Semester ohne eingeplante Module.
   semesterHinzufuegen(): void {
+    if(this.loading || this.ladeFehler || this.saving){
+      return;
+    }
     const zeitraum = this.naechsterZeitraum;
 
     if (!zeitraum) {
       return;
     }
 
+    this.speicherMeldung = '';
+    this.speicherFehler = '';
+
     this.semester = [...this.semester, {
       semesterNr: this.naechsteSemesterNr,
       zeitraum,
       modules: []
     }];
+
+    this.ungespeicherteAenderungen = true;
   }
 
   // Filtert die vom Backend gelieferten Module zusätzlich lokal.
@@ -190,6 +247,10 @@ export class Semesterplan {
 
   // Ordnet die ausgewählten Module dem gewünschten Semester zu.
   moduleHinzufuegen(dialog: HTMLDialogElement): void {
+    if(this.loading || this.ladeFehler || this.saving){
+      return;
+    }
+
     const ziel = this.semester.find(
       s => s.semesterNr === this.ausgewaehltesSemester
     );
@@ -200,6 +261,9 @@ export class Semesterplan {
       return;
     }
 
+    this.speicherMeldung ='';
+    this.speicherFehler ='';
+
     // Nur die Planung ändern, nicht den tatsächlichen Status oder die Note.
     this.semester = this.semester.map(s =>
       s.semesterNr === ziel.semesterNr
@@ -207,6 +271,50 @@ export class Semesterplan {
       : s
     );
 
+    this.ungespeicherteAenderungen = true;
     this.modulDialogSchliessen(dialog);
+  }
+
+  // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
+  planSpeichern(): void {
+
+    if (this.loading || this.ladeFehler || this.saving) {
+      return;
+    }
+
+    const plan: SemesterplanSaveRequest = {
+      semester: this.sortierteSemester.map(s => ({
+        semesterNr: s.semesterNr,
+        modulIds: s.modules.map(modul => modul.id)
+      }))
+    };
+
+    this.saving = true;
+    this.speicherMeldung = '';
+    this.speicherFehler = '';
+
+    this.semesterplanApi.saveSemesterplan(plan)
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+
+      next: () => {
+        this.saving = false;
+        this.ungespeicherteAenderungen = false;
+
+        this.speicherMeldung =
+          'Dein Semesterplan wurde gespeichert.';
+
+        this.cdr.markForCheck();
+      },
+
+      error: () => {
+        this.saving = false;
+
+        this.speicherFehler =
+          'Der Semesterplan konnte nicht gespeichert werden. Bitte versuche es erneut.';
+
+        this.cdr.markForCheck();
+      }
+    });
   }
 }

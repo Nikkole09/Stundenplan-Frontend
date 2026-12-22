@@ -11,9 +11,58 @@
         </p>
       }
     </div>
+    <div class="save-plan-container">
+    <button
+    type = "button"
+    class = "save-plan"
+    [disabled]="loading || !!ladeFehler || saving"
+    (click)="planSpeichern()"
+    >
+    {{ saving ? 'Wird gespeichert...' : 'Plan speichern'}}
+    </button>
+    @if (!loading && !ladeFehler && !saving) {
+      <p
+        class="save-status"
+        [class.unsaved]="ungespeicherteAenderungen"
+        aria-live="polite"
+      >
+        {{ ungespeicherteAenderungen
+          ? 'Ungespeicherte Änderungen vorhanden'
+          : 'Keine ungespeicherten Änderungen'
+        }}
+      </p>
+    }
+</div>
   </section>
   <div class="intro-divider"></div>
-  <section class="metrics">
+  @if (loading){
+    <p class="plan-message">
+      Semesterplan wird geladen ...
+    </p>
+  } @else if (ladeFehler){
+    <p class="plan-message plan-error" role="alert">
+      {{ ladeFehler }}
+    </p>
+
+    <button
+    type="button"
+    class="add-semester"
+    (click)="loadSemesterplan()"
+    >
+    Erneut versuchen
+    </button>
+  } @else {
+    @if(speicherMeldung){
+      <p class="plan-message plan-success">
+        {{speicherMeldung}}
+      </p>
+    }
+    @if(speicherFehler) {
+      <p class="plan-message plan-error" role="alert">
+        {{speicherFehler}}
+      </p>
+    }
+    <section class="metrics">
     <article class="metric metric-primary">
       <div class="metric-label">
         LEISTUNGSPUNKTE
@@ -45,7 +94,7 @@
       </div>
 
       <p class="metric-description">
-       In deinem Semesterplan
+      In deinem Semesterplan
       </p>
     </article>
 
@@ -65,44 +114,44 @@
 
     </article>
 
-  </section>
+    </section>
 
-  <section>
-    <div class="plan-section-heading">
-      <div>
-        <p class="eyebrow">DEINE PLANUNG</p>
-        <h2 class="modules-title">Deine Semester</h2>
-        <p class="modules-description">
-          Plane deine Module passend zu deinem individuellen Studienverlauf.
-        </p>
+    <section>
+      <div class="plan-section-heading">
+        <div>
+          <p class="eyebrow">DEINE PLANUNG</p>
+          <h2 class="modules-title">Deine Semester</h2>
+          <p class="modules-description">
+            Plane deine Module passend zu deinem individuellen Studienverlauf.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="add-semester"
+          [disabled]="!naechsterZeitraum || saving"
+          (click)="semesterHinzufuegen()"
+        >
+        + Semester hinzufügen
+        </button>
       </div>
-      <button
-        type="button"
-        class="add-semester"
-        [disabled]="!naechsterZeitraum"
-        (click)="semesterHinzufuegen()"
-      >
-      + Semester hinzufügen
-      </button>
-    </div>
 
-    <div class="semester-grid">
-      @for (s of sortierteSemester; track s.semesterNr) {
-        <article class="plan-card">
-          <div class="plan-heading">
-            <div>
-             <h3>{{ s.semesterNr }}. Semester</h3>
-              <p class="term">{{ s.zeitraum }}</p>
-            </div>
+      <div class="semester-grid">
+        @for (s of sortierteSemester; track s.semesterNr) {
+          <article class="plan-card">
+            <div class="plan-heading">
+              <div>
+              <h3>{{ s.semesterNr }}. Semester</h3>
+                <p class="term">{{ s.zeitraum }}</p>
+              </div>
 
-            <span
-            class="semester-lp"
-            aria-label="Erreichte und eingeplante LP"
-            >
-             {{ erreichteLp(s.modules) }} /
-              {{ lp(s.modules) }} LP
-           </span>
-         </div>
+              <span
+              class="semester-lp"
+              aria-label="Erreichte und eingeplante LP"
+              >
+              {{ erreichteLp(s.modules) }} /
+                {{ lp(s.modules) }} LP
+            </span>
+          </div>
 
           <div class="plan-modules">
             @for (modul of s.modules; track modul.id) {
@@ -121,6 +170,7 @@
           <button
             type="button"
             class="add-module"
+            [disabled]="saving"
             (click)="modulDialogOeffnen(s.semesterNr, modulDialog)"
           >
             + Modul hinzufügen
@@ -128,14 +178,15 @@
 
         </article>
       }
-    </div>
-    <!-- Hinweis, wenn noch keine Semester vorhanden sind -->
-    @if (semester.length === 0) {
-      <p class="empty-plan">
-        Du hast noch keine Semester geplant.
-      </p>
-    }
-  </section>
+      </div>
+      <!-- Hinweis, wenn noch keine Semester vorhanden sind -->
+      @if (semester.length === 0) {
+        <p class="empty-plan">
+          Du hast noch keine Semester geplant.
+        </p>
+      }
+    </section>
+  }
 </main>
 
 <dialog
@@ -229,7 +280,7 @@
       <button
       type="button"
       class="dialog-confirm"
-      [disabled]="ausgewaehlteModule.length === 0"
+      [disabled]="ausgewaehlteModule.length === 0 || saving"
       (click)="moduleHinzufuegen(modulDialog)"
       >
       Module hinzufügen

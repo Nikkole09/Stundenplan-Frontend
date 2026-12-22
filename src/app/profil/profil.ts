@@ -3,11 +3,13 @@ import { ProfilApiService, type Profil } from '../core/services/profil-api.servi
 import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
+import { FormsModule } from '@angular/forms';
 
 @Component({
     selector: 'app-profil',
     templateUrl: './profil.html',
     styleUrl: './profil.css',
+    imports: [FormsModule],
 })
 export class ProfilSeite {
     private readonly profilApi = inject(ProfilApiService);
@@ -17,6 +19,14 @@ export class ProfilSeite {
     readonly profil = signal<Profil | null>(null);
     readonly fehlermeldung = signal('');
     readonly bildWirdGespeichert = signal(false);
+
+    aktuellesPasswort = '';
+    neuesPasswort = '';
+    passwortBestaetigung = '';
+
+    readonly passwortFehler = signal('');
+    readonly passwortErfolg = signal('');
+    readonly passwortWirdGespeichert = signal(false);
 
     //hier wird  URL vom Profilbild gespeichert
     readonly bildUrl = signal<string | null>(null);
@@ -124,6 +134,73 @@ export class ProfilSeite {
             }
         });
 
+    }
+    // Ändert das eigene Passwort.
+    passwortAendern(): void {
+        if (this.passwortWirdGespeichert()) {
+            return;
+        }
+
+        this.passwortFehler.set('');
+        this.passwortErfolg.set('');
+
+        if (!this.aktuellesPasswort ||
+            !this.neuesPasswort ||
+            !this.passwortBestaetigung) {
+            this.passwortFehler.set('Bitte alle Passwortfelder ausfüllen.');
+            return;
+        }
+
+        if (this.neuesPasswort.length < 8 ||
+            new TextEncoder().encode(this.neuesPasswort).length > 72) {
+            this.passwortFehler.set(
+                'Das neue Passwort muss mindestens 8 Zeichen haben '
+                + 'und darf höchstens 72 UTF-8-Bytes lang sein.'
+            );
+            return;
+        }
+
+        if (this.neuesPasswort !== this.passwortBestaetigung) {
+            this.passwortFehler.set(
+                'Die neuen Passwörter stimmen nicht überein.'
+            );
+            return;
+        }
+
+        this.passwortWirdGespeichert.set(true);
+
+        this.profilApi.passwortAendern(
+            this.aktuellesPasswort,
+            this.neuesPasswort,
+            this.passwortBestaetigung
+        ).pipe(
+            takeUntilDestroyed(this.destroyRef),
+            finalize(() => this.passwortWirdGespeichert.set(false))
+        ).subscribe({
+            next: () => {
+                this.aktuellesPasswort = '';
+                this.neuesPasswort = '';
+                this.passwortBestaetigung = '';
+                this.passwortErfolg.set('Dein Passwort wurde geändert.');
+            },
+            error: (fehler) => {
+                if (fehler.status === 401) {
+                    this.passwortFehler.set('Bitte melde dich erneut an.');
+                } else if (fehler.status === 403) {
+                    this.passwortFehler.set(
+                        'Diese Funktion ist nur für Professor:innen verfügbar.'
+                    );
+                } else {
+                    const meldung = fehler.error?.message;
+
+                    this.passwortFehler.set(
+                        typeof meldung === 'string'
+                            ? meldung
+                            : 'Das Passwort konnte nicht geändert werden.'
+                    );
+                }
+            }
+        });
     }
 
 }

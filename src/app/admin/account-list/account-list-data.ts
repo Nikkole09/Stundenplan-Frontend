@@ -1,4 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpClient } from '@angular/common/http';
 
 // Legt die möglichen Kontotypen fest
 export type Kontotyp = 'professor' | 'studierende';
@@ -11,62 +13,52 @@ export interface Benutzerkonto {
   email: string;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+// Legt fest, welche Kontodaten das Backend zurückgibt
+interface BenutzerkontoResponse {
+  id: number;
+  name: string;
+  email: string;
+  rolle: 'ROLE_PROF' | 'ROLE_STUDENT';
+}
+
+@Injectable()
+
 export class AccountListData {
 
-  // ==============================
-  // 1. Gemeinsame Beispieldaten
-  // ==============================
+  // 1. Verbindung zum Backend
 
-  // Speichert alle Benutzerkonten zentral im Service.
-  // Dadurch bleiben Änderungen beim Navigieren erhalten.
-  private readonly kontenDaten = signal<Benutzerkonto[]>([
-    {
-      id: 1,
-      typ: 'professor',
-      name: 'Dr. Anna Weber',
-      email: 'anna.weber@htw-berlin.de'
-    },
-    {
-      id: 2,
-      typ: 'professor',
-      name: 'Prof. Julia Müller',
-      email: 'julia.mueller@htw-berlin.de'
-    },
-    {
-      id: 3,
-      typ: 'professor',
-      name: 'Dr. Maria Schmidt',
-      email: 'maria.schmidt@htw-berlin.de'
-    },
-    {
-      id: 4,
-      typ: 'studierende',
-      name: 'Lisa Wagner',
-      email: 'lisa.wagner@student.htw-berlin.de'
-    },
-    {
-      id: 5,
-      typ: 'studierende',
-      name: 'Laura Becker',
-      email: 'laura.becker@student.htw-berlin.de'
-    },
-    {
-      id: 6,
-      typ: 'studierende',
-      name: 'Sophie Hoffmann',
-      email: 'sophie.hoffmann@student.htw-berlin.de'
-    }
-  ]);
+  // Ermöglicht HTTP-Anfragen an das Backend
+  private readonly http = inject(HttpClient);
+
+  // Beendet laufende Anfragen beim Verlassen des Admin-Bereichs
+  private readonly destroyRef = inject(DestroyRef);
+
+  // API zum Abrufen aller Professoren- und Studierendenkonten
+  private readonly apiUrl = 'http://localhost:8080/api/admin/accounts';
+
+
+  // 2. Gemeinsame Benutzerkonten
+  // Speichert die vom Backend geladenen Benutzerkonten
+  private readonly kontenDaten = signal<Benutzerkonto[]>([]);
 
   // Stellt die Konten anderen Komponenten zum Lesen bereit
   readonly konten = this.kontenDaten.asReadonly();
 
-  // ==============================
-  // 2. Anzahl der Benutzerkonten
-  // ==============================
+
+  // 3. Ladezustand und Fehlermeldungen
+
+  // Zeigt an, ob die Benutzerkonten gerade geladen werden
+  private readonly ladezustand = signal(false);
+
+  // Speichert eine mögliche Fehlermeldung
+  private readonly ladefehler = signal('');
+
+  // Stellt den Ladezustand und die Fehlermeldung zum Lesen bereit
+  readonly laedt = this.ladezustand.asReadonly();
+  readonly fehler = this.ladefehler.asReadonly();
+
+
+  // 4. Anzahl der Benutzerkonten
 
   // Berechnet automatisch die Anzahl der Professorenkonten
   anzahlProfessoren = computed(() =>
@@ -82,15 +74,45 @@ export class AccountListData {
     ).length
   );
 
-  // ==============================
-  // 3. Benutzerkonto löschen
-  // ==============================
+  // 5. Benutzerkonten aus dem Backend laden
 
-  // Entfernt ein Konto anhand seiner eindeutigen ID.
-  // Aktuell werden ausschließlich Beispieldaten verändert.
-  kontoLoeschen(id: number) {
-    this.kontenDaten.update(konten =>
-      konten.filter(konto => konto.id !== id)
-    );
+  kontenLaden(): void {
+    // Verhindert mehrere gleichzeitige Anfragen
+    if (this.ladezustand()) {
+      return;
+    }
+
+    // Bereitet den Ladevorgang vor
+    this.ladezustand.set(true);
+    this.ladefehler.set('');
+    this.kontenDaten.set([]);
+
+    // Ruft alle Benutzerkonten aus dem Backend ab
+    this.http.get<BenutzerkontoResponse[]>(this.apiUrl)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (antwort) => {
+        // Wandelt die Backend-Rollen in unsere Kontotypen um
+        const konten: Benutzerkonto[] = antwort.map(konto => ({
+          id: konto.id,
+          name: konto.name,
+          email: konto.email,
+          typ: konto.rolle === 'ROLE_PROF'
+            ? 'professor'
+            : 'studierende'
+        }));
+
+        // Speichert die geladenen Konten
+        this.kontenDaten.set(konten);
+        this.ladezustand.set(false);
+      },
+      error: () => {
+        // Zeigt eine verständliche Meldung an, wenn das Laden fehlschlägt
+        this.ladefehler.set(
+          'Die Benutzerkonten konnten nicht geladen werden. Bitte versuche es erneut.'
+        );
+        this.ladezustand.set(false);
+      }
+    });
   }
 }

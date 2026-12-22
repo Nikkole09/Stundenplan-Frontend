@@ -463,3 +463,10 @@ button:focus-visible {
     transition: none;
   }
 }
+
+/* Deaktivierte Kontoaktionen */
+.password-button:disabled,
+.delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
