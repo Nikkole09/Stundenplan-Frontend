@@ -16,39 +16,42 @@ describe('Modules', () => {
 
   const apiUrl = 'http://localhost:8080/api/admin/modules';
 
-  // Beispieldaten für die automatisierten Tests.
-  const testModule: AdminModul[] = [
-    {
-      id: 1,
-      nummer: 'B11',
-      name: 'Programmieren 1',
-      semester: 1,
-      modulTyp: 'P',
-      ects: 6,
-      studienordnungId: 1,
-      studienordnungKennung: '08/24'
-    },
-    {
-      id: 2,
-      nummer: 'B15',
-      name: 'Mathematik 1',
-      semester: 1,
-      modulTyp: 'P',
-      ects: 5,
-      studienordnungId: 1,
-      studienordnungKennung: '08/24'
-    },
-    {
-      id: 3,
-      nummer: 'B11',
-      name: 'Programmieren Grundlagen',
-      semester: 1,
-      modulTyp: 'P',
-      ects: 6,
-      studienordnungId: 2,
-      studienordnungKennung: '17/14'
-    }
-  ];
+ // Beispieldaten für die automatisierten Tests.
+const testModule: AdminModul[] = [
+  {
+    id: 1,
+    nummer: 'B11',
+    name: 'Programmieren 1',
+    semester: 1,
+    modulTyp: 'P',
+    ects: 6,
+    studienordnungId: 1,
+    studienordnungKennung: '08/24',
+    angebotssemester: 'WINTERSEMESTER'
+  },
+  {
+    id: 2,
+    nummer: 'B15',
+    name: 'Mathematik 1',
+    semester: 1,
+    modulTyp: 'P',
+    ects: 5,
+    studienordnungId: 1,
+    studienordnungKennung: '08/24',
+    angebotssemester: 'BEIDE'
+  },
+  {
+    id: 3,
+    nummer: 'B11',
+    name: 'Programmieren Grundlagen',
+    semester: 1,
+    modulTyp: 'P',
+    ects: 6,
+    studienordnungId: 2,
+    studienordnungKennung: '17/14',
+    angebotssemester: 'SOMMERSEMESTER'
+  }
+];
 
 
   // ==================== Testvorbereitung ====================
