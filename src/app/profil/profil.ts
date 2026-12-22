@@ -4,12 +4,13 @@ import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-profil',
     templateUrl: './profil.html',
     styleUrl: './profil.css',
-    imports: [FormsModule],
+    imports: [FormsModule, RouterLink ],
 })
 export class ProfilSeite {
     private readonly profilApi = inject(ProfilApiService);
