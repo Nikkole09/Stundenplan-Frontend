@@ -11,7 +11,7 @@
       class="modul-erstellen"
       [disabled]="laedt() || !!fehlermeldung()"
       (click)="modulErstellen()">
-      + Modul erfassen
+     + Modul erstellen
     </button>
   </header>
 
@@ -232,7 +232,7 @@
         <div class="formular-header">
 
           <h2 id="formular-titel">
-            {{ ausgewaehltesModul() ? 'Modul bearbeiten' : 'Modul erfassen' }}
+            {{ ausgewaehltesModul() ? 'Modul bearbeiten' : 'Modul erstellen' }}
           </h2>
 
           <button
