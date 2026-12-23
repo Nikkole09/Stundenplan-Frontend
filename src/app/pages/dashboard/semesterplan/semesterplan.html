@@ -138,7 +138,9 @@
       <div class="semester-grid">
         @for (s of sortierteSemester; track s.semesterNr) {
         <article class="plan-card"
+          [class.drop-active]="ablageSemesterNr === s.semesterNr"
           (dragover)="dragOver($event, s.semesterNr)"
+          (dragleave)="dragLeave($event, s.semesterNr)"
           (drop)="drop($event, s.semesterNr)"
         >
             <div class="plan-heading">
@@ -160,6 +162,9 @@
             @for (modul of s.modules; track modul.id) {
             <div
                 class="planned-module-row"
+                [class.dragging]="gezogeneModulId === modul.id"
+                [class.drop-before]="ablageModulId === modul.id && !ablageDanach"
+                [class.drop-after]="ablageModulId === modul.id && ablageDanach"
                 [attr.data-modul-id]="modul.id"
                 [draggable]="!saving"
                 (dragstart)="dragStart($event, modul.id)"

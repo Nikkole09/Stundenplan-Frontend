@@ -383,3 +383,35 @@
 .save-status.unsaved {
   color: #986200;
 }
+
+/* Verschiebbare Modulzeile ohne zusätzliches Griff-Symbol */
+.planned-module-row {
+  cursor: grab;
+}
+
+.planned-module-row.dragging {
+  opacity: 0.42;
+  cursor: grabbing;
+}
+
+/* Hervorhebung der Zielsemesterkarte */
+.plan-card.drop-active {
+  border-color: #83ae48;
+  background: #f5faef;
+}
+
+/* Ablageposition vor einem Modul */
+.planned-module-row.drop-before {
+  box-shadow: inset 0 3px #83ae48;
+}
+
+/* Ablageposition nach einem Modul */
+.planned-module-row.drop-after {
+  box-shadow: inset 0 -3px #83ae48;
+}
+
+/* Hervorhebung im Dark-Modus */
+:host-context(.dark-mode) .plan-card.drop-active {
+  background: #303b26;
+  border-color: #83ae48;
+}

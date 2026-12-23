@@ -51,6 +51,10 @@ export class Semesterplan implements OnInit{
   ausgewaehlteModulIds = new Set<number>();
   // ID des aktuell verschobenen Moduls.
   gezogeneModulId: number | null = null;
+  // Aktuelle Ablageposition beim Verschieben.
+  ablageSemesterNr: number | null = null;
+  ablageModulId: number | null = null;
+  ablageDanach = false;
 
   // Lädt den persönlichen Plan und die verfügbaren Module
   loadSemesterplan(): void {
@@ -310,6 +314,20 @@ dragOver(event: DragEvent, semesterNr: number): void {
   if (event.dataTransfer) {
     event.dataTransfer.dropEffect = 'move';
   }
+
+  const position = this.ermittleAblageposition(
+    event,
+    semesterNr
+  );
+  
+  this.ablageSemesterNr = semesterNr;
+  
+  this.ablageModulId =
+    position?.modulId === this.gezogeneModulId
+      ? null
+      : position?.modulId ?? null;
+  
+  this.ablageDanach = position?.danach ?? false;
 }
 
 // Ermittelt die gewünschte Ablageposition.
@@ -385,9 +403,31 @@ drop(event: DragEvent, semesterNr: number): void {
   this.dragEnd();
 }
 
+// Entfernt die Hervorhebung beim Verlassen einer Semesterkarte.
+dragLeave(event: DragEvent, semesterNr: number): void {
+  const karte = event.currentTarget;
+
+  if (
+    karte instanceof HTMLElement &&
+    event.relatedTarget instanceof Node &&
+    karte.contains(event.relatedTarget)
+  ) {
+    return;
+  }
+
+  if (this.ablageSemesterNr === semesterNr) {
+    this.ablageSemesterNr = null;
+    this.ablageModulId = null;
+    this.ablageDanach = false;
+  }
+}
+
 // Beendet den Verschiebevorgang.
 dragEnd(): void {
   this.gezogeneModulId = null;
+  this.ablageSemesterNr = null;
+  this.ablageModulId = null;
+  this.ablageDanach = false;
 }
 
 // Verschiebt ein Modul innerhalb oder zwischen Semestern.
