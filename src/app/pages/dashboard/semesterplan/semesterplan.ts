@@ -49,6 +49,14 @@ export class Semesterplan implements OnInit{
   ausgewaehltesSemester: number | null = null;
   suchbegriff = '';
   ausgewaehlteModulIds = new Set<number>();
+
+  // Zustand des Bestätigungsfensters beim Entfernen.
+  loeschZiel: {
+  semesterNr: number;
+  modulId: number | null;
+  frage: string;
+  } | null = null;
+
   // ID des aktuell verschobenen Moduls.
   gezogeneModulId: number | null = null;
   // Aktuelle Ablageposition beim Verschieben.
@@ -524,6 +532,83 @@ private planGeaendert(): void {
   this.ungespeicherteAenderungen = true;
   this.speicherMeldung = '';
   this.speicherFehler = '';
+}
+
+// Öffnet das Bestätigungsfenster zum Entfernen eines Moduls.
+modulLoeschDialogOeffnen(
+  semesterNr: number,
+  modul: DashboardModule,
+  dialog: HTMLDialogElement
+): void {
+  if (this.loading || this.ladeFehler || this.saving) {
+    return;
+  }
+
+  this.loeschZiel = {
+    semesterNr,
+    modulId: modul.id,
+    frage: `Möchtest du „${modul.name}“ wirklich aus deinem Semesterplan löschen?`
+  };
+
+  dialog.showModal();
+}
+
+// Schließt das Fenster ohne Änderungen.
+loeschDialogSchliessen(dialog: HTMLDialogElement): void {
+  this.loeschZiel = null;
+  dialog.close();
+}
+
+// Entfernt das bestätigte Modul aus dem persönlichen Plan.
+loeschenBestaetigen(dialog: HTMLDialogElement): void {
+  if (
+    !this.loeschZiel ||
+    this.loading ||
+    this.ladeFehler ||
+    this.saving
+  ) {
+    return;
+  }
+
+  const ziel = this.loeschZiel;
+
+  const semester = this.semester.find(
+    s => s.semesterNr === ziel.semesterNr
+  );
+
+  if (!semester) {
+    return;
+  }
+
+  const modul = semester.modules.find(
+    m => m.id === ziel.modulId
+  );
+
+  if (!modul) {
+    return;
+  }
+
+  // Nicht bestandene Module wieder zur Auswahl bereitstellen.
+  if (
+    modul.status !== 'BESTANDEN' &&
+    !this.angeboteneModule.some(m => m.id === modul.id)
+  ) {
+    this.angeboteneModule = [...this.angeboteneModule, modul];
+  }
+
+  // Entfernt nur die Zuordnung zum Semester.
+  this.semester = this.semester.map(s =>
+    s.semesterNr === ziel.semesterNr
+      ? {
+          ...s,
+          modules: s.modules.filter(m => m.id !== modul.id)
+        }
+      : s
+  );
+
+  this.planGeaendert();
+
+  this.loeschDialogSchliessen(dialog);
 }
 
   // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
