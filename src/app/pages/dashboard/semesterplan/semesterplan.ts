@@ -49,6 +49,8 @@ export class Semesterplan implements OnInit{
   ausgewaehltesSemester: number | null = null;
   suchbegriff = '';
   ausgewaehlteModulIds = new Set<number>();
+  // ID des aktuell verschobenen Moduls.
+  gezogeneModulId: number | null = null;
 
   // Lädt den persönlichen Plan und die verfügbaren Module
   loadSemesterplan(): void {
@@ -274,6 +276,205 @@ export class Semesterplan implements OnInit{
     this.ungespeicherteAenderungen = true;
     this.modulDialogSchliessen(dialog);
   }
+
+  // Startet das Verschieben eines Moduls.
+dragStart(event: DragEvent, modulId: number): void {
+  if (
+    this.loading ||
+    this.ladeFehler ||
+    this.saving ||
+    !event.dataTransfer
+  ) {
+    event.preventDefault();
+    return;
+  }
+
+  this.gezogeneModulId = modulId;
+
+  event.dataTransfer.setData('text/plain', String(modulId));
+  event.dataTransfer.effectAllowed = 'move';
+}
+
+// Erlaubt das Ablegen innerhalb einer Semesterkarte.
+dragOver(event: DragEvent, semesterNr: number): void {
+  if (this.gezogeneModulId === null || this.saving) {
+    return;
+  }
+
+  if (!this.semester.some(s => s.semesterNr === semesterNr)) {
+    return;
+  }
+
+  event.preventDefault();
+
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'move';
+  }
+}
+
+// Ermittelt die gewünschte Ablageposition.
+private ermittleAblageposition(
+  event: DragEvent,
+  semesterNr: number
+): {
+  index: number;
+  modulId: number | null;
+  danach: boolean;
+} | null {
+  const semester = this.semester.find(
+    s => s.semesterNr === semesterNr
+  );
+
+  if (!semester) {
+    return null;
+  }
+
+  const zeile = event.target instanceof Element
+    ? event.target.closest<HTMLElement>('.planned-module-row')
+    : null;
+
+  const modulId = Number(zeile?.dataset['modulId']);
+
+  const index = semester.modules.findIndex(
+    m => m.id === modulId
+  );
+
+  if (!zeile || index === -1) {
+    return {
+      index: semester.modules.length,
+      modulId: null,
+      danach: false
+    };
+  }
+
+  const position = zeile.getBoundingClientRect();
+
+  const danach =
+    event.clientY > position.top + position.height / 2;
+
+  return {
+    index: index + (danach ? 1 : 0),
+    modulId,
+    danach
+  };
+}
+
+// Legt das Modul an der gewünschten Position ab.
+drop(event: DragEvent, semesterNr: number): void {
+  if (this.gezogeneModulId === null || this.saving) {
+    return;
+  }
+
+  event.preventDefault();
+
+  const modulId = this.gezogeneModulId;
+
+  const position = this.ermittleAblageposition(
+    event,
+    semesterNr
+  );
+
+  if (position && position.modulId !== modulId) {
+    this.modulVerschieben(
+      modulId,
+      semesterNr,
+      position.index
+    );
+  }
+
+  this.dragEnd();
+}
+
+// Beendet den Verschiebevorgang.
+dragEnd(): void {
+  this.gezogeneModulId = null;
+}
+
+// Verschiebt ein Modul innerhalb oder zwischen Semestern.
+private modulVerschieben(
+  modulId: number,
+  zielSemesterNr: number,
+  zielIndex: number
+): void {
+  if (this.loading || this.ladeFehler || this.saving) {
+    return;
+  }
+
+  const quelle = this.semester.find(
+    s => s.modules.some(m => m.id === modulId)
+  );
+
+  const ziel = this.semester.find(
+    s => s.semesterNr === zielSemesterNr
+  );
+
+  if (!quelle || !ziel) {
+    return;
+  }
+
+  // Verhindert doppelte Modulzuordnungen.
+  const anzahl = this.semester
+    .flatMap(s => s.modules)
+    .filter(m => m.id === modulId).length;
+
+  if (anzahl !== 1) {
+    return;
+  }
+
+  const alterIndex = quelle.modules.findIndex(
+    m => m.id === modulId
+  );
+
+  const modul = quelle.modules[alterIndex];
+
+  const gleicheSemester =
+    quelle.semesterNr === ziel.semesterNr;
+
+  const quellModule = quelle.modules.filter(
+    m => m.id !== modulId
+  );
+
+  const zielModule = gleicheSemester
+    ? quellModule
+    : [...ziel.modules];
+
+  // Berücksichtigt die entfernte Position im selben Semester.
+  if (gleicheSemester && zielIndex > alterIndex) {
+    zielIndex--;
+  }
+
+  zielIndex = Math.max(
+    0,
+    Math.min(zielIndex, zielModule.length)
+  );
+
+  if (gleicheSemester && zielIndex === alterIndex) {
+    return;
+  }
+
+  zielModule.splice(zielIndex, 0, modul);
+
+  this.semester = this.semester.map(s => {
+    if (s.semesterNr === ziel.semesterNr) {
+      return { ...s, modules: zielModule };
+    }
+
+    if (s.semesterNr === quelle.semesterNr) {
+      return { ...s, modules: quellModule };
+    }
+
+    return s;
+  });
+
+  this.planGeaendert();
+}
+
+// Kennzeichnet Änderungen am persönlichen Semesterplan.
+private planGeaendert(): void {
+  this.ungespeicherteAenderungen = true;
+  this.speicherMeldung = '';
+  this.speicherFehler = '';
+}
 
   // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
   planSpeichern(): void {

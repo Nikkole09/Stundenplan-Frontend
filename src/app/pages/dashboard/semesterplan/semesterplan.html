@@ -137,7 +137,10 @@
 
       <div class="semester-grid">
         @for (s of sortierteSemester; track s.semesterNr) {
-          <article class="plan-card">
+        <article class="plan-card"
+          (dragover)="dragOver($event, s.semesterNr)"
+          (drop)="drop($event, s.semesterNr)"
+        >
             <div class="plan-heading">
               <div>
               <h3>{{ s.semesterNr }}. Semester</h3>
@@ -155,12 +158,20 @@
 
           <div class="plan-modules">
             @for (modul of s.modules; track modul.id) {
+            <div
+                class="planned-module-row"
+                [attr.data-modul-id]="modul.id"
+                [draggable]="!saving"
+                (dragstart)="dragStart($event, modul.id)"
+                (dragend)="dragEnd()"
+            >
               <app-module-card
                 class="semesterplan-module"
                 [modul]="modul"
                 [readOnly]="true"
               />
-            } @empty {
+            </div>
+          } @empty {
               <p class="empty">
                 Noch nichts geplant
               </p>
