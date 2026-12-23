@@ -149,6 +149,7 @@
                 <p class="term">{{ s.zeitraum }}</p>
               </div>
 
+            <div class="plan-heading-actions">
               <span
               class="semester-lp"
               aria-label="Erreichte und eingeplante LP"
@@ -173,6 +174,7 @@
               </svg>
             </button>
           </div>
+        </div>
 
           <div class="plan-modules">
             @for (modul of s.modules; track modul.id) {

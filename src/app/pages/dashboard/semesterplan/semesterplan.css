@@ -513,12 +513,6 @@
   background: var(--card-background);
   color: var(--text-color);
   border-color: var(--border-color);
-}/* Bestätigungsfenster im Dark-Modus */
-:host-context(.dark-mode) .delete-dialog,
-:host-context(.dark-mode) .delete-dialog .dialog-cancel {
-  background: var(--card-background);
-  color: var(--text-color);
-  border-color: var(--border-color);
 }
 
 /* Abbrechen-Button beim Überfahren */
@@ -530,6 +524,14 @@
 /* Abbrechen-Button beim Überfahren im Dark-Modus */
 :host-context(.dark-mode) .delete-dialog .dialog-cancel:hover:not(:disabled) {
   background: #454b42;
+}
+
+/* Leistungspunkte und Löschsymbol in der Semesterüberschrift */
+.plan-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 
