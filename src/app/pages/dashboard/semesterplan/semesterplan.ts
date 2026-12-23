@@ -553,13 +553,43 @@ modulLoeschDialogOeffnen(
   dialog.showModal();
 }
 
+// Öffnet das Bestätigungsfenster zum Entfernen eines Semesters.
+semesterLoeschDialogOeffnen(
+  semesterNr: number,
+  dialog: HTMLDialogElement
+): void {
+  if (this.loading || this.ladeFehler || this.saving) {
+    return;
+  }
+
+  const semester = this.semester.find(
+    s => s.semesterNr === semesterNr
+  );
+
+  if (!semester) {
+    return;
+  }
+
+  const hinweis = semester.modules.length > 0
+    ? ' mit allen eingeplanten Modulen'
+    : '';
+
+  this.loeschZiel = {
+    semesterNr,
+    modulId: null,
+    frage: `Möchtest du das ${semesterNr}. Semester${hinweis} wirklich löschen?`
+  };
+
+  dialog.showModal();
+}
+
 // Schließt das Fenster ohne Änderungen.
 loeschDialogSchliessen(dialog: HTMLDialogElement): void {
   this.loeschZiel = null;
   dialog.close();
 }
 
-// Entfernt das bestätigte Modul aus dem persönlichen Plan.
+// Entfernt bestätigte Module oder Semester aus dem persönlichen Plan.
 loeschenBestaetigen(dialog: HTMLDialogElement): void {
   if (
     !this.loeschZiel ||
@@ -579,6 +609,18 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
   if (!semester) {
     return;
   }
+
+  // Entfernt ein vollständiges Semester aus dem persönlichen Plan.
+  if (ziel.modulId === null) {
+  this.semester = this.semester.filter(
+    s => s.semesterNr !== ziel.semesterNr
+  );
+
+  this.planGeaendert();
+  this.loeschDialogSchliessen(dialog);
+
+  return;
+}
 
   const modul = semester.modules.find(
     m => m.id === ziel.modulId

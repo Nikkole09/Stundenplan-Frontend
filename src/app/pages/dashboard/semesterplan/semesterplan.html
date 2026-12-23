@@ -156,6 +156,22 @@
               {{ erreichteLp(s.modules) }} /
                 {{ lp(s.modules) }} LP
             </span>
+
+            <button
+              type="button"
+              class="plan-remove"
+              [disabled]="saving"
+              [attr.aria-label]="s.semesterNr + '. Semester entfernen'"
+              title="Semester entfernen"
+              (click)="semesterLoeschDialogOeffnen(
+                s.semesterNr,
+                loeschDialog
+              )"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/>
+              </svg>
+            </button>
           </div>
 
           <div class="plan-modules">
