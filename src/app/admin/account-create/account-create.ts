@@ -3,11 +3,10 @@ import { FormsModule } from '@angular/forms';
 
 /**
  * Funktion:
- * Formular zur manuellen Erstellung von Professoren-
- * und Studierendenkonten durch eine Administratorin.
+ * Formular zur manuellen Erstellung von Professorenkonten
+ * durch eine Administratorin.
  *
- * Die Kontoerstellung wird zunächst ohne Backend simuliert.
- * Die eigentliche API-Anbindung erfolgt in einem späteren Task.
+ * Die Kontoerstellung wird vorerst ohne Backend simuliert.
  *
  * @author Nicole Eisner
  */
@@ -21,7 +20,6 @@ import { FormsModule } from '@angular/forms';
 export class AccountCreate {
 
   // Eingabedaten des Formulars
-  kontotyp: 'professor' | 'studierende' = 'professor';
   name = '';
   email = '';
 
@@ -36,19 +34,12 @@ export class AccountCreate {
   // Später übernimmt das Backend diese Überprüfung
   private verwendeteEmails = new Set<string>();
 
-  /**
-   * Gibt die erlaubte E-Mail-Endung abhängig
-   * vom ausgewählten Kontotyp zurück.
-   */
-  get erlaubteDomain(): string {
-    return this.kontotyp === 'professor'
-      ? '@htw-berlin.de'
-      : '@student.htw-berlin.de';
-  }
+  // Erlaubte Hochschul-Domain für Professorenkonten
+  readonly erlaubteDomain = '@htw-berlin.de';
 
   /**
    * Überprüft die Formulareingaben und simuliert
-   * die Erstellung eines neuen Benutzerkontos.
+   * die Erstellung eines neuen Professorenkontos.
    */
   kontoErstellen(): void {
 
@@ -77,7 +68,7 @@ export class AccountCreate {
       return;
     }
 
-    // Prüfen, ob die E-Mail-Endung zum Kontotyp passt
+    // Prüfen, ob die E-Mail-Adresse zur erlaubten Hochschul-Domain gehört
     if (!email.endsWith(this.erlaubteDomain)) {
       this.fehlermeldung.set(
         `Die E-Mail-Adresse muss auf ${this.erlaubteDomain} enden.`
@@ -93,21 +84,14 @@ export class AccountCreate {
       return;
     }
 
-    // Kontoerstellung vorerst ohne Backend simulieren
-    if (this.kontotyp === 'professor') {
-      this.erfolgsmeldung.set(
-        'Professorenkonto wurde erfolgreich erstellt (Simulation).'
-      );
+        // Professorenkontoerstellung vorerst ohne Backend simulieren
+    this.erfolgsmeldung.set(
+      'Professorenkonto wurde erfolgreich erstellt (Simulation).'
+    );
 
-      // Beispielpasswort ausschließlich zum Testen der Oberfläche
-      // Später wird das tatsächliche Passwort vom Backend geliefert
-      this.initialpasswort.set('DemoPasswort123!');
-
-    } else {
-      this.erfolgsmeldung.set(
-        'Studierendenkonto wurde erfolgreich erstellt (Simulation).'
-      );
-    }
+    // Beispielpasswort ausschließlich zum Testen der Oberfläche
+    // Später wird das tatsächliche Passwort vom Backend geliefert
+    this.initialpasswort.set('DemoPasswort123!');
 
     // E-Mail-Adresse für die simulierte Duplikatprüfung merken
     this.verwendeteEmails.add(email);
@@ -126,26 +110,14 @@ export class AccountCreate {
     this.initialpasswort.set('');
   }
 
-  /**
-   * Wechselt den Kontotyp und entfernt sämtliche
-   * vorherigen Eingaben und Meldungen.
-   */
-  kontotypWechseln(
-    neuerKontotyp: 'professor' | 'studierende'
-  ): void {
-    this.kontotyp = neuerKontotyp;
-    this.name = '';
-    this.email = '';
-
-    this.meldungenZuruecksetzen();
-  }
-
-  /**
+    /**
    * Setzt das Formular auf den Anfangszustand zurück.
    * Bereits verwendete E-Mail-Adressen bleiben erhalten.
    */
   formularZuruecksetzen(): void {
-    this.kontotypWechseln('professor');
+    this.name = '';
+    this.email = '';
+    this.meldungenZuruecksetzen();
   }
 
   /**

@@ -1,11 +1,11 @@
-<!-- Bereich zur manuellen Erstellung neuer Benutzerkonten -->
+<!-- Bereich zur manuellen Erstellung neuer Professorenkonten -->
 <section class="account-create">
 
   <!-- Überschrift und Beschreibung -->
-  <h1>Neues Konto erstellen</h1>
+  <h1>Neues Professorenkonto erstellen</h1>
 
   <p class="subtitle">
-    Erstelle ein neues Professoren- oder Studierendenkonto.
+    Erstelle ein neues Professorenkonto.
   </p>
 
   <!-- Formular zur Kontoerstellung -->
@@ -14,64 +14,13 @@
     <h2>Kontodaten</h2>
 
     <p class="form-description">
-      Bitte wähle einen Kontotyp aus und fülle die
-      erforderlichen Felder aus.
+      Bitte gib den vollständigen Namen und die
+      Hochschul-E-Mail-Adresse ein.
     </p>
 
     <!-- Beim Absenden wird die Funktion kontoErstellen aufgerufen.
          novalidate ermöglicht unsere eigene Formularvalidierung. -->
     <form (ngSubmit)="kontoErstellen()" novalidate>
-
-      <!-- Auswahl des Kontotyps -->
-      <fieldset class="account-type">
-
-        <legend>Kontotyp <span class="required">*</span></legend>
-
-        <div class="account-type-options">
-
-          <!-- Auswahl Professorenkonto -->
-          <label class="account-option"
-                 [class.selected]="kontotyp === 'professor'">
-
-            <input
-              type="radio"
-              name="kontotyp"
-              value="professor"
-              [ngModel]="kontotyp"
-              (ngModelChange)="kontotypWechseln($event)"
-              required
-            />
-
-            <span class="option-content">
-              <strong>Professor:in</strong>
-              <span>Neues Professorenkonto erstellen</span>
-            </span>
-
-          </label>
-
-          <!-- Auswahl Studierendenkonto -->
-          <label class="account-option"
-                 [class.selected]="kontotyp === 'studierende'">
-
-            <input
-              type="radio"
-              name="kontotyp"
-              value="studierende"
-              [ngModel]="kontotyp"
-              (ngModelChange)="kontotypWechseln($event)"
-              required
-            />
-
-            <span class="option-content">
-              <strong>Studierende:r</strong>
-              <span>Neues Studierendenkonto erstellen</span>
-            </span>
-
-          </label>
-
-        </div>
-
-      </fieldset>
 
       <!-- Eingabefeld für den vollständigen Namen -->
       <div class="form-group">
