@@ -66,6 +66,8 @@
     }
   </div>
 
+<div class="module-actions">
+
   <!-- Statusbutton -->
    @if (!readOnly) {
   <button
@@ -89,7 +91,11 @@
   [class.offen]="modul.status === 'OFFEN'"
   [class.durchgefallen]="modul.status === 'DURCHGEFALLEN'">
   {{ modul.status }}</span>
-}
+    }
+
+    <ng-content select="[plan-aktionen]"></ng-content>
+
+  </div>
 
 </div>
 
