@@ -383,3 +383,155 @@
 .save-status.unsaved {
   color: #986200;
 }
+
+/* Verschiebbare Modulzeile ohne zusätzliches Griff-Symbol */
+.planned-module-row {
+  cursor: grab;
+}
+
+.planned-module-row.dragging {
+  opacity: 0.42;
+  cursor: grabbing;
+}
+
+/* Hervorhebung der Zielsemesterkarte */
+.plan-card.drop-active {
+  border-color: #83ae48;
+  background: #f5faef;
+}
+
+/* Ablageposition vor einem Modul */
+.planned-module-row.drop-before {
+  box-shadow: inset 0 3px #83ae48;
+}
+
+/* Ablageposition nach einem Modul */
+.planned-module-row.drop-after {
+  box-shadow: inset 0 -3px #83ae48;
+}
+
+/* Hervorhebung im Dark-Modus */
+:host-context(.dark-mode) .plan-card.drop-active {
+  background: #303b26;
+  border-color: #83ae48;
+}
+
+/* Kleines Löschsymbol */
+.plan-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  padding: 5px;
+  border: 0;
+  border-radius: 3px;
+  color: #929b8c;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.plan-remove svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Rote Hervorhebung beim Überfahren */
+.plan-remove:hover:not(:disabled) {
+  color: #9e3b32;
+  background: #fbefed;
+}
+
+.plan-remove:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.plan-remove:focus-visible,
+.delete-dialog :focus-visible {
+  outline: 2px solid #526c38;
+  outline-offset: 2px;
+}
+
+/* Schlichtes Bestätigungsfenster */
+.delete-dialog {
+  box-sizing: border-box;
+  width: min(370px, calc(100vw - 32px));
+  margin: auto;
+  padding: 22px;
+  border: 1px solid #d3dcd0;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1c2419;
+  box-shadow: 0 12px 40px rgba(23, 36, 14, 0.18);
+}
+
+/* Hintergrund hinter dem Bestätigungsfenster */
+.delete-dialog::backdrop {
+  background: rgba(30, 39, 26, 0.42);
+}
+
+.delete-question {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Positionierung der Dialogbuttons */
+.delete-dialog .dialog-actions {
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.delete-dialog .dialog-cancel,
+.delete-dialog .dialog-confirm {
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+/* Löschen-Button */
+.delete-dialog .dialog-confirm {
+  background: #9a4037;
+  border-color: #9a4037;
+}
+
+.delete-dialog .dialog-confirm:hover:not(:disabled) {
+  background: #80342c;
+  border-color: #80342c;
+}
+
+/* Bestätigungsfenster im Dark-Modus */
+:host-context(.dark-mode) .delete-dialog,
+:host-context(.dark-mode) .delete-dialog .dialog-cancel {
+  background: var(--card-background);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+/* Abbrechen-Button beim Überfahren */
+.delete-dialog .dialog-cancel:hover:not(:disabled) {
+  background: #e2e5e0;
+  border-color: #bfc6bc;
+}
+
+/* Abbrechen-Button beim Überfahren im Dark-Modus */
+:host-context(.dark-mode) .delete-dialog .dialog-cancel:hover:not(:disabled) {
+  background: #454b42;
+}
+
+/* Leistungspunkte und Löschsymbol in der Semesterüberschrift */
+.plan-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+

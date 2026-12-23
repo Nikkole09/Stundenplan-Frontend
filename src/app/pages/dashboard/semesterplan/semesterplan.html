@@ -137,13 +137,19 @@
 
       <div class="semester-grid">
         @for (s of sortierteSemester; track s.semesterNr) {
-          <article class="plan-card">
+        <article class="plan-card"
+          [class.drop-active]="ablageSemesterNr === s.semesterNr"
+          (dragover)="dragOver($event, s.semesterNr)"
+          (dragleave)="dragLeave($event, s.semesterNr)"
+          (drop)="drop($event, s.semesterNr)"
+        >
             <div class="plan-heading">
               <div>
               <h3>{{ s.semesterNr }}. Semester</h3>
                 <p class="term">{{ s.zeitraum }}</p>
               </div>
 
+            <div class="plan-heading-actions">
               <span
               class="semester-lp"
               aria-label="Erreichte und eingeplante LP"
@@ -151,16 +157,71 @@
               {{ erreichteLp(s.modules) }} /
                 {{ lp(s.modules) }} LP
             </span>
+
+            <button
+              type="button"
+              class="plan-remove"
+              [disabled]="saving"
+              [attr.aria-label]="s.semesterNr + '. Semester entfernen'"
+              title="Semester entfernen"
+              (click)="semesterLoeschDialogOeffnen(
+                s.semesterNr,
+                loeschDialog
+              )"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/>
+              </svg>
+            </button>
           </div>
+        </div>
 
           <div class="plan-modules">
             @for (modul of s.modules; track modul.id) {
+            <div
+                class="planned-module-row"
+                [class.dragging]="gezogeneModulId === modul.id"
+                [class.drop-before]="ablageModulId === modul.id && !ablageDanach"
+                [class.drop-after]="ablageModulId === modul.id && ablageDanach"
+                [attr.data-modul-id]="modul.id"
+                [draggable]="!saving"
+                (dragstart)="dragStart($event, modul.id)"
+                (dragend)="dragEnd()"
+            >
               <app-module-card
                 class="semesterplan-module"
                 [modul]="modul"
                 [readOnly]="true"
-              />
-            } @empty {
+              >
+              <button
+                plan-aktionen
+                type="button"
+                class="plan-remove"
+                [disabled]="saving"
+                [attr.aria-label]="modul.name + ' aus dem Plan entfernen'"
+                title="Aus Semesterplan entfernen"
+                (click)="modulLoeschDialogOeffnen(
+                  s.semesterNr,
+                  modul,
+                  loeschDialog
+                )"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/>
+                </svg>
+              </button>
+            </app-module-card>
+              
+            </div>
+          } @empty {
               <p class="empty">
                 Noch nichts geplant
               </p>
@@ -286,5 +347,38 @@
       Module hinzufügen
       </button>
     </div>
+  </div>
+</dialog>
+
+<dialog
+  #loeschDialog
+  class="delete-dialog"
+  aria-label="Löschen bestätigen"
+  aria-describedby="delete-question"
+  (cancel)="$event.preventDefault();
+    loeschDialogSchliessen(loeschDialog)"
+>
+  <p id="delete-question" class="delete-question">
+    {{ loeschZiel?.frage }}
+  </p>
+
+  <div class="dialog-actions">
+    <button
+      type="button"
+      class="dialog-cancel"
+      autofocus
+      (click)="loeschDialogSchliessen(loeschDialog)"
+    >
+      Abbrechen
+    </button>
+
+    <button
+      type="button"
+      class="dialog-confirm"
+      [disabled]="saving"
+      (click)="loeschenBestaetigen(loeschDialog)"
+    >
+      Löschen
+    </button>
   </div>
 </dialog>

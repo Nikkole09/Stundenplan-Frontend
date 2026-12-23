@@ -50,6 +50,20 @@ export class Semesterplan implements OnInit{
   suchbegriff = '';
   ausgewaehlteModulIds = new Set<number>();
 
+  // Zustand des Bestätigungsfensters beim Entfernen.
+  loeschZiel: {
+  semesterNr: number;
+  modulId: number | null;
+  frage: string;
+  } | null = null;
+
+  // ID des aktuell verschobenen Moduls.
+  gezogeneModulId: number | null = null;
+  // Aktuelle Ablageposition beim Verschieben.
+  ablageSemesterNr: number | null = null;
+  ablageModulId: number | null = null;
+  ablageDanach = false;
+
   // Lädt den persönlichen Plan und die verfügbaren Module
   loadSemesterplan(): void {
     this.loading = true;
@@ -68,7 +82,17 @@ export class Semesterplan implements OnInit{
         this.totalEcts = plan.totalEcts ?? 0;
 
         this.semester = plan.semester;
-        this.angeboteneModule = module;
+
+        // Berücksichtigt auch die eingeplanten Module,
+        // damit sie nach dem Entfernen erneut auswählbar sind.
+        this.angeboteneModule = [
+          ...new Map<number, DashboardModule>(
+            [
+              ...module,
+              ...plan.semester.flatMap(s => s.modules)
+            ].map(m => [m.id, m])
+          ).values()
+        ];
         this.ungespeicherteAenderungen = false;
 
         this.loading = false;
@@ -274,6 +298,360 @@ export class Semesterplan implements OnInit{
     this.ungespeicherteAenderungen = true;
     this.modulDialogSchliessen(dialog);
   }
+
+  // Startet das Verschieben eines Moduls.
+dragStart(event: DragEvent, modulId: number): void {
+  if (
+    this.loading ||
+    this.ladeFehler ||
+    this.saving ||
+    !event.dataTransfer
+  ) {
+    event.preventDefault();
+    return;
+  }
+
+  this.gezogeneModulId = modulId;
+
+  event.dataTransfer.setData('text/plain', String(modulId));
+  event.dataTransfer.effectAllowed = 'move';
+}
+
+// Erlaubt das Ablegen innerhalb einer Semesterkarte.
+dragOver(event: DragEvent, semesterNr: number): void {
+  if (this.gezogeneModulId === null || this.saving) {
+    return;
+  }
+
+  if (!this.semester.some(s => s.semesterNr === semesterNr)) {
+    return;
+  }
+
+  event.preventDefault();
+
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'move';
+  }
+
+  const position = this.ermittleAblageposition(
+    event,
+    semesterNr
+  );
+  
+  this.ablageSemesterNr = semesterNr;
+  
+  this.ablageModulId =
+    position?.modulId === this.gezogeneModulId
+      ? null
+      : position?.modulId ?? null;
+  
+  this.ablageDanach = position?.danach ?? false;
+}
+
+// Ermittelt die gewünschte Ablageposition.
+private ermittleAblageposition(
+  event: DragEvent,
+  semesterNr: number
+): {
+  index: number;
+  modulId: number | null;
+  danach: boolean;
+} | null {
+  const semester = this.semester.find(
+    s => s.semesterNr === semesterNr
+  );
+
+  if (!semester) {
+    return null;
+  }
+
+  const zeile = event.target instanceof Element
+    ? event.target.closest<HTMLElement>('.planned-module-row')
+    : null;
+
+  const modulId = Number(zeile?.dataset['modulId']);
+
+  const index = semester.modules.findIndex(
+    m => m.id === modulId
+  );
+
+  if (!zeile || index === -1) {
+    return {
+      index: semester.modules.length,
+      modulId: null,
+      danach: false
+    };
+  }
+
+  const position = zeile.getBoundingClientRect();
+
+  const danach =
+    event.clientY > position.top + position.height / 2;
+
+  return {
+    index: index + (danach ? 1 : 0),
+    modulId,
+    danach
+  };
+}
+
+// Legt das Modul an der gewünschten Position ab.
+drop(event: DragEvent, semesterNr: number): void {
+  if (this.gezogeneModulId === null || this.saving) {
+    return;
+  }
+
+  event.preventDefault();
+
+  const modulId = this.gezogeneModulId;
+
+  const position = this.ermittleAblageposition(
+    event,
+    semesterNr
+  );
+
+  if (position && position.modulId !== modulId) {
+    this.modulVerschieben(
+      modulId,
+      semesterNr,
+      position.index
+    );
+  }
+
+  this.dragEnd();
+}
+
+// Entfernt die Hervorhebung beim Verlassen einer Semesterkarte.
+dragLeave(event: DragEvent, semesterNr: number): void {
+  const karte = event.currentTarget;
+
+  if (
+    karte instanceof HTMLElement &&
+    event.relatedTarget instanceof Node &&
+    karte.contains(event.relatedTarget)
+  ) {
+    return;
+  }
+
+  if (this.ablageSemesterNr === semesterNr) {
+    this.ablageSemesterNr = null;
+    this.ablageModulId = null;
+    this.ablageDanach = false;
+  }
+}
+
+// Beendet den Verschiebevorgang.
+dragEnd(): void {
+  this.gezogeneModulId = null;
+  this.ablageSemesterNr = null;
+  this.ablageModulId = null;
+  this.ablageDanach = false;
+}
+
+// Verschiebt ein Modul innerhalb oder zwischen Semestern.
+private modulVerschieben(
+  modulId: number,
+  zielSemesterNr: number,
+  zielIndex: number
+): void {
+  if (this.loading || this.ladeFehler || this.saving) {
+    return;
+  }
+
+  const quelle = this.semester.find(
+    s => s.modules.some(m => m.id === modulId)
+  );
+
+  const ziel = this.semester.find(
+    s => s.semesterNr === zielSemesterNr
+  );
+
+  if (!quelle || !ziel) {
+    return;
+  }
+
+  // Verhindert doppelte Modulzuordnungen.
+  const anzahl = this.semester
+    .flatMap(s => s.modules)
+    .filter(m => m.id === modulId).length;
+
+  if (anzahl !== 1) {
+    return;
+  }
+
+  const alterIndex = quelle.modules.findIndex(
+    m => m.id === modulId
+  );
+
+  const modul = quelle.modules[alterIndex];
+
+  const gleicheSemester =
+    quelle.semesterNr === ziel.semesterNr;
+
+  const quellModule = quelle.modules.filter(
+    m => m.id !== modulId
+  );
+
+  const zielModule = gleicheSemester
+    ? quellModule
+    : [...ziel.modules];
+
+  // Berücksichtigt die entfernte Position im selben Semester.
+  if (gleicheSemester && zielIndex > alterIndex) {
+    zielIndex--;
+  }
+
+  zielIndex = Math.max(
+    0,
+    Math.min(zielIndex, zielModule.length)
+  );
+
+  if (gleicheSemester && zielIndex === alterIndex) {
+    return;
+  }
+
+  zielModule.splice(zielIndex, 0, modul);
+
+  this.semester = this.semester.map(s => {
+    if (s.semesterNr === ziel.semesterNr) {
+      return { ...s, modules: zielModule };
+    }
+
+    if (s.semesterNr === quelle.semesterNr) {
+      return { ...s, modules: quellModule };
+    }
+
+    return s;
+  });
+
+  this.planGeaendert();
+}
+
+// Kennzeichnet Änderungen am persönlichen Semesterplan.
+private planGeaendert(): void {
+  this.ungespeicherteAenderungen = true;
+  this.speicherMeldung = '';
+  this.speicherFehler = '';
+}
+
+// Öffnet das Bestätigungsfenster zum Entfernen eines Moduls.
+modulLoeschDialogOeffnen(
+  semesterNr: number,
+  modul: DashboardModule,
+  dialog: HTMLDialogElement
+): void {
+  if (this.loading || this.ladeFehler || this.saving) {
+    return;
+  }
+
+  this.loeschZiel = {
+    semesterNr,
+    modulId: modul.id,
+    frage: `Möchtest du „${modul.name}“ wirklich aus deinem Semesterplan löschen?`
+  };
+
+  dialog.showModal();
+}
+
+// Öffnet das Bestätigungsfenster zum Entfernen eines Semesters.
+semesterLoeschDialogOeffnen(
+  semesterNr: number,
+  dialog: HTMLDialogElement
+): void {
+  if (this.loading || this.ladeFehler || this.saving) {
+    return;
+  }
+
+  const semester = this.semester.find(
+    s => s.semesterNr === semesterNr
+  );
+
+  if (!semester) {
+    return;
+  }
+
+  const hinweis = semester.modules.length > 0
+    ? ' mit allen eingeplanten Modulen'
+    : '';
+
+  this.loeschZiel = {
+    semesterNr,
+    modulId: null,
+    frage: `Möchtest du das ${semesterNr}. Semester${hinweis} wirklich löschen?`
+  };
+
+  dialog.showModal();
+}
+
+// Schließt das Fenster ohne Änderungen.
+loeschDialogSchliessen(dialog: HTMLDialogElement): void {
+  this.loeschZiel = null;
+  dialog.close();
+}
+
+// Entfernt bestätigte Module oder Semester aus dem persönlichen Plan.
+loeschenBestaetigen(dialog: HTMLDialogElement): void {
+  if (
+    !this.loeschZiel ||
+    this.loading ||
+    this.ladeFehler ||
+    this.saving
+  ) {
+    return;
+  }
+
+  const ziel = this.loeschZiel;
+
+  const semester = this.semester.find(
+    s => s.semesterNr === ziel.semesterNr
+  );
+
+  if (!semester) {
+    return;
+  }
+
+  // Entfernt ein vollständiges Semester aus dem persönlichen Plan.
+  if (ziel.modulId === null) {
+  this.semester = this.semester.filter(
+    s => s.semesterNr !== ziel.semesterNr
+  );
+
+  this.planGeaendert();
+  this.loeschDialogSchliessen(dialog);
+
+  return;
+}
+
+  const modul = semester.modules.find(
+    m => m.id === ziel.modulId
+  );
+
+  if (!modul) {
+    return;
+  }
+
+  // Nicht bestandene Module wieder zur Auswahl bereitstellen.
+  if (
+    modul.status !== 'BESTANDEN' &&
+    !this.angeboteneModule.some(m => m.id === modul.id)
+  ) {
+    this.angeboteneModule = [...this.angeboteneModule, modul];
+  }
+
+  // Entfernt nur die Zuordnung zum Semester.
+  this.semester = this.semester.map(s =>
+    s.semesterNr === ziel.semesterNr
+      ? {
+          ...s,
+          modules: s.modules.filter(m => m.id !== modul.id)
+        }
+      : s
+  );
+
+  this.planGeaendert();
+
+  this.loeschDialogSchliessen(dialog);
+}
 
   // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
   planSpeichern(): void {
