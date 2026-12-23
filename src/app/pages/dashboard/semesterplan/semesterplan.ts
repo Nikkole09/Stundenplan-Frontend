@@ -74,7 +74,17 @@ export class Semesterplan implements OnInit{
         this.totalEcts = plan.totalEcts ?? 0;
 
         this.semester = plan.semester;
-        this.angeboteneModule = module;
+
+        // Berücksichtigt auch die eingeplanten Module,
+        // damit sie nach dem Entfernen erneut auswählbar sind.
+        this.angeboteneModule = [
+          ...new Map<number, DashboardModule>(
+            [
+              ...module,
+              ...plan.semester.flatMap(s => s.modules)
+            ].map(m => [m.id, m])
+          ).values()
+        ];
         this.ungespeicherteAenderungen = false;
 
         this.loading = false;
