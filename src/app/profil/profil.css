@@ -279,14 +279,17 @@ dd.profil-feld {
 }
 
 .zurueck-button {
+  min-width: 180px;
+  margin: 0;
   padding: 12px 20px;
   border: 1px solid #2b4600;
-  background: white;
-  color: #2b4600;
+  background: #2b4600;
+  color: white;
   font-size: 14px;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .zurueck-button:hover {
-  background: #e8eddc;
+  background: #3c5c0b;
 }
