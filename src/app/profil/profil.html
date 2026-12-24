@@ -76,7 +76,7 @@
 
         <!-- Zurück links, Speichern rechts -->
         <div class="formular-aktionen">
-          <a routerLink="/uebersicht" class="zurueck-button">← Zur Übersicht</a>
+          <button type="button" class="zurueck-button" (click)="zurueck()">Zurück</button>
 
           <button type="submit" class="speichern" [disabled]="nameWirdGespeichert()">
             @if (nameWirdGespeichert()) {
