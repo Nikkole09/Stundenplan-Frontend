@@ -293,3 +293,16 @@ dd.profil-feld {
 .zurueck-button:hover {
   background: #3c5c0b;
 }
+
+/* Profilbild speichern ist grau, solange keine Datei ausgewählt ist */
+.bild-aktionen button:disabled {
+  background: #dfe3d9;
+  border-color: #dfe3d9;
+  color: #71766d;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.bild-aktionen button:disabled:hover {
+  background: #dfe3d9;
+}
