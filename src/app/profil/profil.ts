@@ -4,17 +4,21 @@ import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-profil',
     templateUrl: './profil.html',
     styleUrl: './profil.css',
-    imports: [FormsModule, RouterLink ],
+    imports: [FormsModule ],
 })
 export class ProfilSeite {
     private readonly profilApi = inject(ProfilApiService);
     private readonly destroyRef = inject(DestroyRef);
+
+    private readonly location = inject(Location);
+    private readonly router = inject(Router);
 
 
     readonly profil = signal<Profil | null>(null);
@@ -260,6 +264,16 @@ export class ProfilSeite {
           }
         }
       });
+  }
+
+  // Geht dahin zurück, wo man vorher war, also Übersicht oder Semesterplan
+  zurueck(): void {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      // Falls man die Profilseite direkt geöffnet hat
+      this.router.navigate(['/uebersicht']);
+    }
   }
 
 }
