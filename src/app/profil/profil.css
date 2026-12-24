@@ -210,3 +210,99 @@ button:disabled {
         gap: 0;
     }
 }
+
+:host:has(.studenten-seite) {
+  display: block;
+  min-height: 100vh;
+  background: #f3f5ef;
+}
+
+/* Profilbild-Buttons direkt unter dem Bild */
+.bild-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bild-aktionen button {
+  margin: 0;
+}
+
+/* Felder sehen aus wie vorher die Kästen */
+dd.profil-feld {
+  padding: 0;
+  border: none;
+}
+
+.profil-feld input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dcded7;
+  background: white;
+  font: inherit;
+  font-size: 14px;
+}
+
+.profil-feld input:focus-visible {
+  outline: 2px solid #638523;
+  outline-offset: 2px;
+}
+
+/* Blockierte Felder sind grau und zeigen ein Verbotszeichen an der Maus */
+.profil-feld input:disabled {
+  background: #f3f5ef;
+  color: #62685d;
+  cursor: not-allowed;
+}
+
+#name-hinweis {
+  margin: -14px 0 22px;
+  color: #62685d;
+  font-size: 12px;
+}
+
+/* Unten: Zurück links, Speichern rechts */
+.formular-aktionen {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.formular-aktionen .speichern {
+  margin: 0;
+}
+
+.zurueck-button {
+  min-width: 180px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid #2b4600;
+  background: #2b4600;
+  color: white;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.zurueck-button:hover {
+  background: #3c5c0b;
+}
+
+/* Profilbild speichern ist grau, solange keine Datei ausgewählt ist */
+.bild-aktionen button:disabled {
+  background: #dfe3d9;
+  border-color: #dfe3d9;
+  color: #71766d;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.bild-aktionen button:disabled:hover {
+  background: #dfe3d9;
+}

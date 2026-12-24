@@ -1,4 +1,4 @@
-<section class="profil-seite">
+<section class="profil-seite" [class.studenten-seite]="profil()?.rolle === 'ROLE_STUDENT'">
     <h1>Mein Profil</h1>
     <p class="untertitel">Persönliche Informationen und Einstellungen</p>
 
@@ -12,6 +12,97 @@
         <p class="initialen">{{ initialen() }}</p>
         }
 
+      @if (daten.rolle === 'ROLE_STUDENT') {
+
+        <!-- Profilbild direkt hier oben ändern -->
+        <div class="bild-aktionen">
+          <input type="file" accept="image/png,image/jpeg" [disabled]="bildWirdGespeichert()"
+                 (change)="bildAuswaehlen($event)">
+
+          <button type="button" [disabled]="bildWirdGespeichert() || !ausgewaehltesBild"
+                  [attr.aria-busy]="bildWirdGespeichert()" (click)="bildSpeichern()">
+            @if (bildWirdGespeichert()) {
+              <span class="ladekreis" aria-hidden="true"></span>
+              Wird gespeichert …
+            } @else {
+              Profilbild speichern
+            }
+          </button>
+
+          @if (bildUrl()) {
+            <button type="button" [disabled]="bildWirdGespeichert()" (click)="bildEntfernen()">
+              Profilbild entfernen
+            </button>
+          }
+        </div>
+
+        <!-- Name kann direkt hier geändert werden, der Rest ist blockiert -->
+        <form (ngSubmit)="nameAendern()" [attr.aria-busy]="nameWirdGespeichert()">
+          <dl>
+            <dt><label for="name">Name</label></dt>
+            <dd class="profil-feld">
+              <input id="name" name="neuerName" type="text" autocomplete="name"
+                     aria-describedby="name-hinweis"
+                     [disabled]="nameWirdGespeichert()"
+                     [(ngModel)]="neuerName">
+            </dd>
+            <p id="name-hinweis">Bitte Vorname und Nachname eingeben.</p>
+
+            <dt>E-Mail-Adresse</dt>
+            <dd class="profil-feld">
+              <input type="text" [value]="daten.email" disabled>
+            </dd>
+
+            <dt>Rolle</dt>
+            <dd class="profil-feld">
+              <input type="text" value="Student:in" disabled>
+            </dd>
+
+            <dt>Studiengang</dt>
+            <dd class="profil-feld">
+              <input type="text" value="Informatik und Wirtschaft" disabled>
+            </dd>
+
+            <dt>StuPO</dt>
+            <dd class="profil-feld">
+              <input type="text" [value]="daten.stupo" disabled>
+            </dd>
+
+            <dt>Studienjahrgang</dt>
+            <dd class="profil-feld">
+              <input type="text" [value]="daten.studienjahrgang" disabled>
+            </dd>
+          </dl>
+
+        <!-- Zurück links, Speichern rechts -->
+        <div class="formular-aktionen">
+          <button type="button" class="zurueck-button" (click)="zurueck()">Zurück</button>
+
+          <button type="submit" class="speichern" [disabled]="nameWirdGespeichert()">
+            @if (nameWirdGespeichert()) {
+              <span class="ladekreis" aria-hidden="true"></span>
+              Wird gespeichert …
+            } @else {
+              Speichern
+            }
+          </button>
+        </div>
+
+          @if (nameFehler()) {
+            <p class="fehlermeldung" role="alert">{{ nameFehler() }}</p>
+          }
+
+          @if (nameErfolg()) {
+            <p class="erfolgsmeldung" role="status">{{ nameErfolg() }}</p>
+          }
+        </form>
+
+        @if (fehlermeldung()) {
+          <p class="fehlermeldung" role="alert">{{ fehlermeldung() }}</p>
+        }
+
+      } @else {
+
 
         <dl>
             <dt>Name</dt>
@@ -24,6 +115,7 @@
             <dd>{{ daten.rolle === 'ROLE_PROF' ? 'Professor:in' : daten.rolle }}
 
             </dd>
+
         </dl>
         <!-- hier wird das Profilbild ausgewählt -->
         <input type="file" accept="image/png,image/jpeg" [disabled]="bildWirdGespeichert()"
@@ -52,6 +144,8 @@
         @if (fehlermeldung()) {
         <p class="fehlermeldung" role="alert">{{ fehlermeldung() }}</p>
         }
+
+
         @if (daten.rolle === 'ROLE_PROF') {
         <form class="passwort-formular" (ngSubmit)="passwortAendern()" [attr.aria-busy]="passwortWirdGespeichert()">
             <h2>Passwort ändern</h2>
@@ -106,6 +200,7 @@
             }
         </form>
         }
+      }
 
     </div>
     } @else if (fehlermeldung()) {
