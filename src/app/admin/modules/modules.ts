@@ -11,7 +11,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AdminModul,
   AdminModulRequest,
-  Angebotssemester
+  Angebotssemester,
+  AdminModulVoraussetzung,
+  AdminModulVoraussetzungRequest,
+  VoraussetzungTyp
 } from '../../models/admin-modul.model';
 import { AdminModulApiService } from '../../core/services/admin-modul-api.service';
 import { FormsModule } from '@angular/forms';
@@ -101,6 +104,14 @@ export class Modules implements OnInit {
     };
 
     this.formularGeoeffnet.set(true);
+    this.voraussetzungen.set([]);
+this.voraussetzungZuruecksetzen();
+this.voraussetzungErfolg.set('');
+this.voraussetzungenLaden();
+this.voraussetzungen.set([]);
+this.voraussetzungenLaedt.set(false);
+this.voraussetzungZuruecksetzen();
+this.voraussetzungErfolg.set('');
   }
 
   /**
@@ -132,15 +143,337 @@ export class Modules implements OnInit {
    */
   formularSchliessen(): void {
 
-    if (this.speichert()) {
-      return;
-    }
-
-    this.formularGeoeffnet.set(false);
-    this.ausgewaehltesModul.set(null);
-    this.formularFehler.set('');
-    this.speichernVersucht.set(false);
+  if (this.speichert() || this.voraussetzungSpeichert()) {
+    return;
   }
+
+  this.formularGeoeffnet.set(false);
+  this.ausgewaehltesModul.set(null);
+  this.formularFehler.set('');
+  this.speichernVersucht.set(false);
+
+  this.voraussetzungen.set([]);
+  this.voraussetzungenLaedt.set(false);
+  this.voraussetzungZuruecksetzen();
+  this.voraussetzungErfolg.set('');
+}
+
+// ==================== Modulvoraussetzungen ====================
+
+// Enthält alle Voraussetzungen des ausgewählten Moduls.
+readonly voraussetzungen = signal<AdminModulVoraussetzung[]>([]);
+
+// Zustände für das Laden und Speichern.
+readonly voraussetzungenLaedt = signal(false);
+readonly voraussetzungSpeichert = signal(false);
+
+// Rückmeldungen zur Verwaltung der Voraussetzungen.
+readonly voraussetzungFehler = signal('');
+readonly voraussetzungErfolg = signal('');
+
+// Enthält die Voraussetzung, die bearbeitet wird.
+readonly bearbeiteteVoraussetzung =
+  signal<AdminModulVoraussetzung | null>(null);
+
+// Eingabedaten für NV-, EV- und LP-Voraussetzungen.
+voraussetzungFormular: AdminModulVoraussetzungRequest = {
+  voraussetzungTyp: 'NV',
+  vorausgesetztesModulId: null,
+  mindestLp: null,
+  bisSemester: null
+};
+
+/**
+ * Zeigt nur Module derselben Studienordnung an.
+ * Das ausgewählte Modul selbst wird ausgeschlossen.
+ */
+readonly verfuegbareVoraussetzungsmodule = computed(() => {
+  const modul = this.ausgewaehltesModul();
+
+  if (!modul) {
+    return [];
+  }
+
+  return this.module().filter(eintrag =>
+    eintrag.studienordnungId === modul.studienordnungId &&
+    eintrag.id !== modul.id
+  );
+});
+
+/**
+ * Ruft alle Voraussetzungen des ausgewählten Moduls ab.
+ */
+voraussetzungenLaden(): void {
+  const modul = this.ausgewaehltesModul();
+
+  if (!modul) {
+    return;
+  }
+
+  this.voraussetzungenLaedt.set(true);
+  this.voraussetzungFehler.set('');
+
+  this.modulService.getVoraussetzungen(modul.id)
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+      next: daten => {
+        if (this.ausgewaehltesModul() !== modul) {
+          return;
+        }
+
+        this.voraussetzungen.set(daten);
+        this.voraussetzungenLaedt.set(false);
+      },
+      error: (fehler: HttpErrorResponse) => {
+        if (this.ausgewaehltesModul() !== modul) {
+          return;
+        }
+
+        this.voraussetzungenLaedt.set(false);
+        this.voraussetzungFehler.set(
+          this.voraussetzungFehlermeldung(fehler)
+        );
+      }
+    });
+}
+
+/**
+ * Setzt das Eingabeformular zurück.
+ */
+voraussetzungZuruecksetzen(): void {
+  this.bearbeiteteVoraussetzung.set(null);
+  this.voraussetzungFehler.set('');
+
+  this.voraussetzungFormular = {
+    voraussetzungTyp: 'NV',
+    vorausgesetztesModulId: null,
+    mindestLp: null,
+    bisSemester: null
+  };
+}
+
+/**
+ * Passt die Eingabedaten an den ausgewählten Typ an.
+ */
+voraussetzungTypWechseln(typ: VoraussetzungTyp): void {
+  this.voraussetzungFormular.voraussetzungTyp = typ;
+  this.voraussetzungFehler.set('');
+
+  if (typ === 'LP') {
+    this.voraussetzungFormular.vorausgesetztesModulId = null;
+  } else {
+    this.voraussetzungFormular.mindestLp = null;
+    this.voraussetzungFormular.bisSemester = null;
+  }
+}
+
+/**
+ * Übernimmt eine vorhandene Voraussetzung in das Formular.
+ */
+voraussetzungBearbeiten(
+  voraussetzung: AdminModulVoraussetzung
+): void {
+  if (this.voraussetzungSpeichert() ||
+      this.voraussetzungenLaedt()) {
+    return;
+  }
+
+  this.bearbeiteteVoraussetzung.set(voraussetzung);
+  this.voraussetzungFehler.set('');
+  this.voraussetzungErfolg.set('');
+
+  this.voraussetzungFormular = {
+    voraussetzungTyp: voraussetzung.voraussetzungTyp,
+    vorausgesetztesModulId: voraussetzung.vorausgesetztesModulId,
+    mindestLp: voraussetzung.mindestLp,
+    bisSemester: voraussetzung.bisSemester
+  };
+}
+
+/**
+ * Prüft die Eingaben abhängig vom Voraussetzungstyp.
+ */
+voraussetzungGueltig(): boolean {
+  const daten = this.voraussetzungFormular;
+
+  if (daten.voraussetzungTyp === 'LP') {
+    return daten.mindestLp !== null &&
+      Number.isInteger(daten.mindestLp) &&
+      daten.mindestLp > 0 &&
+      (
+        daten.bisSemester === null ||
+        (
+          Number.isInteger(daten.bisSemester) &&
+          daten.bisSemester > 0
+        )
+      );
+  }
+
+  return this.verfuegbareVoraussetzungsmodule().some(
+    modul => modul.id === daten.vorausgesetztesModulId
+  );
+}
+
+/**
+ * Erstellt oder aktualisiert eine Modulvoraussetzung.
+ */
+voraussetzungSpeichern(): void {
+  const modul = this.ausgewaehltesModul();
+
+  if (!modul ||
+      this.speichert() ||
+      this.voraussetzungSpeichert() ||
+      this.voraussetzungenLaedt()) {
+    return;
+  }
+
+  this.voraussetzungFehler.set('');
+  this.voraussetzungErfolg.set('');
+
+  if (!this.voraussetzungGueltig()) {
+    this.voraussetzungFehler.set(
+      this.voraussetzungFormular.voraussetzungTyp === 'LP'
+        ? 'Bitte gib gültige positive Leistungspunkte und gegebenenfalls ein gültiges Fachsemester ein.'
+        : 'Bitte wähle ein gültiges vorausgesetztes Modul aus.'
+    );
+
+    return;
+  }
+
+  const daten: AdminModulVoraussetzungRequest = {
+    ...this.voraussetzungFormular
+  };
+
+  const bisher = this.bearbeiteteVoraussetzung();
+
+  this.voraussetzungSpeichert.set(true);
+
+  // Der bisherige Typ bestimmt den Endpunkt beim Bearbeiten.
+  const anfrage = !bisher
+    ? this.modulService.createVoraussetzung(modul.id, daten)
+    : bisher.voraussetzungTyp === 'LP'
+      ? this.modulService.updateLpVoraussetzung(
+          modul.id,
+          bisher.lpVoraussetzungId!,
+          daten
+        )
+      : this.modulService.updateModulVoraussetzung(
+          modul.id,
+          bisher.vorausgesetztesModulId!,
+          daten
+        );
+
+  anfrage
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+      next: () => {
+        this.voraussetzungSpeichert.set(false);
+        this.voraussetzungZuruecksetzen();
+
+        this.voraussetzungErfolg.set(
+          bisher
+            ? 'Die Voraussetzung wurde erfolgreich bearbeitet.'
+            : 'Die Voraussetzung wurde erfolgreich hinzugefügt.'
+        );
+
+        this.voraussetzungenLaden();
+      },
+      error: (fehler: HttpErrorResponse) => {
+        this.voraussetzungSpeichert.set(false);
+        this.voraussetzungFehler.set(
+          this.voraussetzungFehlermeldung(fehler)
+        );
+      }
+    });
+}
+
+/**
+ * Entfernt eine vorhandene Modulvoraussetzung.
+ */
+voraussetzungEntfernen(
+  voraussetzung: AdminModulVoraussetzung
+): void {
+  const modul = this.ausgewaehltesModul();
+
+  if (!modul ||
+      this.speichert() ||
+      this.voraussetzungSpeichert() ||
+      this.voraussetzungenLaedt()) {
+    return;
+  }
+
+  if (!window.confirm(
+    'Möchtest du diese Voraussetzung wirklich entfernen?'
+  )) {
+    return;
+  }
+
+  this.voraussetzungFehler.set('');
+  this.voraussetzungErfolg.set('');
+  this.voraussetzungSpeichert.set(true);
+
+  const anfrage = voraussetzung.voraussetzungTyp === 'LP'
+    ? this.modulService.deleteLpVoraussetzung(
+        modul.id,
+        voraussetzung.lpVoraussetzungId!
+      )
+    : this.modulService.deleteModulVoraussetzung(
+        modul.id,
+        voraussetzung.vorausgesetztesModulId!
+      );
+
+  anfrage
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+      next: () => {
+        this.voraussetzungSpeichert.set(false);
+        this.voraussetzungZuruecksetzen();
+
+        this.voraussetzungErfolg.set(
+          'Die Voraussetzung wurde erfolgreich entfernt.'
+        );
+
+        this.voraussetzungenLaden();
+      },
+      error: (fehler: HttpErrorResponse) => {
+        this.voraussetzungSpeichert.set(false);
+        this.voraussetzungFehler.set(
+          this.voraussetzungFehlermeldung(fehler)
+        );
+      }
+    });
+}
+
+/**
+ * Gibt verständliche Fehlermeldungen der Backend-API zurück.
+ */
+private voraussetzungFehlermeldung(
+  fehler: HttpErrorResponse
+): string {
+  if (typeof fehler.error?.message === 'string') {
+    return fehler.error.message;
+  }
+
+  switch (fehler.status) {
+    case 400:
+      return 'Die eingegebenen Voraussetzungen sind ungültig.';
+
+    case 401:
+      return 'Bitte melde dich erneut an.';
+
+    case 403:
+      return 'Du hast keine Berechtigung für diese Aktion.';
+
+    case 404:
+      return 'Das Modul oder die Voraussetzung wurde nicht gefunden.';
+
+    case 409:
+      return 'Diese Voraussetzung existiert bereits.';
+
+    default:
+      return 'Die Aktion konnte nicht durchgeführt werden.';
+  }
+}
 
 
   // ==================== Formularvalidierung ====================
@@ -225,9 +558,9 @@ export class Modules implements OnInit {
    */
   modulSpeichern(): void {
 
-    if (this.speichert()) {
-      return;
-    }
+   if (this.speichert() || this.voraussetzungSpeichert()) {
+  return;
+}
 
     this.speichernVersucht.set(true);
     this.formularFehler.set('');
