@@ -63,6 +63,10 @@ export class Semesterplan implements OnInit{
   ablageSemesterNr: number | null = null;
   ablageModulId: number | null = null;
   ablageDanach = false;
+  // Zustand des Verschiebedialogs für die Tastaturbedienung.
+  verschiebeModul: DashboardModule | null = null;
+  verschiebeQuelleSemesterNr: number | null = null;
+  verschiebeZielSemesterNr: number | null = null;
 
   // Lädt den persönlichen Plan und die verfügbaren Module
   loadSemesterplan(): void {
@@ -525,6 +529,140 @@ private modulVerschieben(
   });
 
   this.planGeaendert();
+}
+
+// Öffnet den Verschiebedialog per Mausklick oder Tastatur.
+verschiebeDialogOeffnen(
+  event: KeyboardEvent | MouseEvent,
+  semesterNr: number,
+  modul: DashboardModule,
+  dialog: HTMLDialogElement
+): void {
+  if (
+    this.loading ||
+    this.ladeFehler ||
+    this.saving
+  ) {
+    return;
+  }
+
+  if (
+    event instanceof KeyboardEvent &&
+    (
+      event.target !== event.currentTarget ||
+      (event.key !== 'Enter' && event.key !== ' ')
+    )
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  this.verschiebeModul = modul;
+  this.verschiebeQuelleSemesterNr = semesterNr;
+  this.verschiebeZielSemesterNr = semesterNr;
+
+  dialog.showModal();
+}
+
+// Schließt den Verschiebedialog.
+verschiebeDialogSchliessen(dialog: HTMLDialogElement): void {
+  dialog.close();
+
+  this.verschiebeModul = null;
+  this.verschiebeQuelleSemesterNr = null;
+  this.verschiebeZielSemesterNr = null;
+}
+
+// Verschiebt das Modul in das ausgewählte Semester.
+verschiebenBestaetigen(dialog: HTMLDialogElement): void {
+  const modul = this.verschiebeModul;
+
+  const ziel = this.semester.find(
+    s => s.semesterNr === this.verschiebeZielSemesterNr
+  );
+
+  if (
+    !modul ||
+    !ziel ||
+    this.saving ||
+    ziel.semesterNr === this.verschiebeQuelleSemesterNr
+  ) {
+    return;
+  }
+
+  this.modulVerschieben(
+    modul.id,
+    ziel.semesterNr,
+    ziel.modules.length
+  );
+
+  this.verschiebeDialogSchliessen(dialog);
+}
+
+// Prüft, ob ein Modul nach oben oder unten verschoben werden kann.
+kannModulUmsortiertWerden(richtung: -1 | 1): boolean {
+  const semester = this.semester.find(
+    s => s.semesterNr === this.verschiebeQuelleSemesterNr
+  );
+
+  const modul = this.verschiebeModul;
+
+  if (
+    !semester ||
+    !modul ||
+    this.saving ||
+    this.verschiebeZielSemesterNr !==
+      this.verschiebeQuelleSemesterNr
+  ) {
+    return false;
+  }
+
+  const index = semester.modules.findIndex(
+    m => m.id === modul.id
+  );
+
+  const neuerIndex = index + richtung;
+
+  return index !== -1 &&
+    neuerIndex >= 0 &&
+    neuerIndex < semester.modules.length;
+}
+
+// Verschiebt das Modul um eine Position nach oben oder unten.
+modulUmsortieren(
+  richtung: -1 | 1,
+  dialog: HTMLDialogElement
+): void {
+  if (!this.kannModulUmsortiertWerden(richtung)) {
+    return;
+  }
+
+  const semester = this.semester.find(
+    s => s.semesterNr === this.verschiebeQuelleSemesterNr
+  );
+
+  const modul = this.verschiebeModul;
+
+  if (!semester || !modul) {
+    return;
+  }
+
+  const index = semester.modules.findIndex(
+    m => m.id === modul.id
+  );
+
+  const zielIndex = richtung === 1
+    ? index + 2
+    : index - 1;
+
+  this.modulVerschieben(
+    modul.id,
+    semester.semesterNr,
+    zielIndex
+  );
+
+  this.verschiebeDialogSchliessen(dialog);
 }
 
 // Kennzeichnet Änderungen am persönlichen Semesterplan.
