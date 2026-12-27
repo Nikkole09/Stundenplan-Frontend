@@ -568,4 +568,66 @@
   flex-shrink: 0;
 }
 
+/* Sichtbarer Fokus bei Tastaturbedienung */
+.planned-module-row:focus-visible {
+  outline: 2px solid #648c36;
+  outline-offset: 2px;
+}
+
+/* Verschiebedialog für Tastaturbedienung */
+.move-dialog {
+  box-sizing: border-box;
+  width: min(390px, 94vw);
+  padding: 20px;
+  border: 1px solid #d3dcd0;
+  background: #ffffff;
+  color: #1c2419;
+  box-shadow: 0 20px 60px #17240e33;
+}
+
+.move-dialog::backdrop {
+  background: #17240e66;
+}
+
+.move-dialog h2 {
+  font: 500 24px Georgia, serif;
+  margin: 0 0 8px;
+}
+
+.move-dialog p,
+.move-dialog label {
+  font-size: 13px;
+}
+
+.move-order,
+.move-dialog .dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.move-dialog .dialog-actions {
+  justify-content: flex-end;
+}
+
+.move-order button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Verschiebedialog im Dark-Modus */
+:host-context(.dark-mode) .move-dialog,
+:host-context(.dark-mode) .move-dialog .dialog-cancel,
+:host-context(.dark-mode) .move-dialog select {
+  background: var(--card-background);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+/* Hover-Effekt für aktive Buttons im Verschiebedialog */
+.move-dialog .dialog-cancel:hover:not(:disabled) {
+  background: #3c5a14;
+  border-color: #3c5a14;
+  color: #ffffff;
+}
 
