@@ -4,16 +4,21 @@ import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-profil',
     templateUrl: './profil.html',
     styleUrl: './profil.css',
-    imports: [FormsModule],
+    imports: [FormsModule ],
 })
 export class ProfilSeite {
     private readonly profilApi = inject(ProfilApiService);
     private readonly destroyRef = inject(DestroyRef);
+
+    private readonly location = inject(Location);
+    private readonly router = inject(Router);
 
 
     readonly profil = signal<Profil | null>(null);
@@ -27,6 +32,13 @@ export class ProfilSeite {
     readonly passwortFehler = signal('');
     readonly passwortErfolg = signal('');
     readonly passwortWirdGespeichert = signal(false);
+
+  // Für das Formular zum Namen ändern, nur für Studenten
+  neuerName = '';
+
+  readonly nameFehler = signal('');
+  readonly nameErfolg = signal('');
+  readonly nameWirdGespeichert = signal(false);
 
     //hier wird  URL vom Profilbild gespeichert
     readonly bildUrl = signal<string | null>(null);
@@ -49,6 +61,8 @@ export class ProfilSeite {
         this.profilApi.ladeProfil().subscribe({
             next: (profil) => {
                 this.profil.set(profil);
+
+              this.neuerName = profil.name;
 
                 // Schaut, ob ein Profilbild da ist.
                 if (profil.profilbildUrl) {
@@ -202,5 +216,64 @@ export class ProfilSeite {
             }
         });
     }
+
+  // Ändert den eigenen Namen. Nur Studenten dürfen das.
+  nameAendern(): void {
+    if (this.nameWirdGespeichert()) {
+      return;
+    }
+
+    this.nameFehler.set('');
+    this.nameErfolg.set('');
+
+    const name = this.neuerName.trim();
+
+    // Gleiche Prüfung wie im Backend: Vorname und Nachname
+    if (!/^[A-Za-zÄÖÜäöü-]+\s+[A-Za-zÄÖÜäöü-]+$/.test(name)) {
+      this.nameFehler.set('Bitte Vorname und Nachname eingeben.');
+      return;
+    }
+
+    this.nameWirdGespeichert.set(true);
+
+    this.profilApi.nameAendern(name)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.nameWirdGespeichert.set(false))
+      )
+      .subscribe({
+        next: () => {
+          // Neuen Namen auch oben auf der Seite anzeigen
+          const profil = this.profil();
+          if (profil) {
+            this.profil.set({ ...profil, name });
+          }
+          this.nameErfolg.set('Dein Name wurde geändert.');
+        },
+        error: (fehler) => {
+          if (fehler.status === 401) {
+            this.nameFehler.set('Bitte melde dich erneut an.');
+          } else if (fehler.status === 403) {
+            this.nameFehler.set(
+              'Diese Funktion ist nur für Student:innen verfügbar.'
+            );
+          } else {
+            this.nameFehler.set(
+              'Der Name konnte nicht geändert werden.'
+            );
+          }
+        }
+      });
+  }
+
+  // Geht dahin zurück, wo man vorher war, also Übersicht oder Semesterplan
+  zurueck(): void {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      // Falls man die Profilseite direkt geöffnet hat
+      this.router.navigate(['/uebersicht']);
+    }
+  }
 
 }
