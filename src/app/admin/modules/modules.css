@@ -820,3 +820,22 @@
   }
 
 }
+
+/* ==================== Dropdown Dark und Light Mode ==================== */
+
+/* Lesbarkeit der Dropdown-Einträge sicherstellen. */
+.voraussetzungen-bereich select {
+  color: var(--text-color);
+  background-color: var(--card-background);
+}
+
+.voraussetzungen-bereich select option {
+  color: var(--text-color);
+  background-color: var(--card-background);
+}
+
+/* Ausgewählte Option auch im Dark Mode lesbar darstellen. */
+.voraussetzungen-bereich select option:checked {
+  color: #172400;
+  background-color: #6dbb00;
+}
