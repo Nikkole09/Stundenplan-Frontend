@@ -1626,3 +1626,205 @@ app-modules .formular-gruppe input.ungueltig {
   border-color: var(--formular-fehlerfarbe) !important;
   outline: 1px solid var(--formular-fehlerfarbe) !important;
 }
+
+
+/* ==================== Admin: Modulvoraussetzungen ==================== */
+
+app-modules .voraussetzungen-bereich,
+app-modules .voraussetzungen-liste,
+app-modules .voraussetzung-eintrag,
+app-modules .voraussetzung-information,
+app-modules .voraussetzung-formular {
+  display: flex;
+  flex-direction: column;
+}
+
+app-modules .voraussetzungen-bereich {
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background-color: var(--card-background);
+  color: var(--text-color);
+}
+
+app-modules .voraussetzungen-bereich h3,
+app-modules .voraussetzungen-bereich h4 {
+  margin: 0;
+  font-weight: 600;
+}
+
+app-modules .voraussetzungen-bereich h3 {
+  font-size: 19px;
+}
+
+app-modules .voraussetzungen-bereich h4 {
+  font-size: 15px;
+}
+
+app-modules .voraussetzungen-hinweis,
+app-modules .voraussetzungen-leer {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--secondary-text-color);
+}
+
+
+/* ==================== Bestehende Voraussetzungen ==================== */
+
+app-modules .voraussetzungen-liste,
+app-modules .voraussetzung-eintrag {
+  gap: 12px;
+}
+
+app-modules .voraussetzung-eintrag {
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+app-modules .voraussetzung-information {
+  align-items: flex-start;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+app-modules .voraussetzung-information strong {
+  font-size: 14px;
+  color: var(--text-color);
+}
+
+app-modules .voraussetzung-information span {
+  font-size: 13px;
+  color: var(--secondary-text-color);
+}
+
+app-modules .voraussetzung-information .voraussetzung-typ {
+  padding: 4px 10px;
+  border-radius: 16px;
+  background-color: #6dbb00;
+  color: #172400;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* ==================== Aktionsbuttons ==================== */
+
+app-modules .voraussetzung-aktionen,
+app-modules .voraussetzung-formular-aktionen {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+app-modules .voraussetzung-bearbeiten,
+app-modules .voraussetzung-entfernen {
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background-color: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+app-modules .voraussetzung-bearbeiten:hover:not(:disabled) {
+  border-color: #6dbb00;
+}
+
+app-modules .voraussetzung-entfernen {
+  border-color: #dc2626;
+}
+
+app-modules .voraussetzung-entfernen:hover:not(:disabled) {
+  background-color: #b91c1c;
+  color: #ffffff;
+}
+
+app-modules .voraussetzungen-bereich button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+app-modules .voraussetzung-bearbeiten:focus-visible,
+app-modules .voraussetzung-entfernen:focus-visible {
+  outline: 2px solid #6dbb00;
+  outline-offset: 3px;
+}
+
+
+/* ==================== Voraussetzungformular ==================== */
+
+app-modules .voraussetzung-formular {
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-color);
+}
+
+
+/* ==================== Rückmeldungen ==================== */
+
+app-modules .voraussetzung-erfolg,
+app-modules .voraussetzungen-bereich .formular-fehler {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #6dbb00;
+  border-radius: 8px;
+  background-color: rgba(109, 187, 0, 0.1);
+  color: var(--text-color);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+app-modules .voraussetzungen-bereich .formular-fehler {
+  border-color: #dc2626;
+  background-color: rgba(220, 38, 38, 0.08);
+}
+
+
+/* ==================== Dark und Light Mode ==================== */
+
+app-modules .voraussetzungen-bereich select {
+  color-scheme: light;
+  color: var(--text-color);
+  background-color: var(--card-background);
+}
+
+.dark-mode app-modules .voraussetzungen-bereich select {
+  color-scheme: dark;
+}
+
+app-modules .voraussetzungen-bereich select option {
+  color: var(--text-color);
+  background-color: var(--card-background);
+}
+
+app-modules .voraussetzungen-bereich select option:checked {
+  color: #172400;
+  background-color: #6dbb00;
+}
+
+
+/* ==================== Mobile Darstellung ==================== */
+
+@media (max-width: 520px) {
+
+  app-modules .voraussetzungen-bereich {
+    padding: 14px;
+  }
+
+  app-modules .voraussetzung-aktionen,
+  app-modules .voraussetzung-formular-aktionen {
+    flex-direction: column;
+  }
+
+  app-modules .voraussetzung-bearbeiten,
+  app-modules .voraussetzung-entfernen {
+    width: 100%;
+  }
+}
