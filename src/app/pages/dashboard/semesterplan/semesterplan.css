@@ -816,3 +816,70 @@
   }
 }
 
+/* Ausrichtung der Module im Suchfenster */
+.module-choice {
+  align-items: flex-start;
+  border-bottom: 1px solid #edf0eb;
+  padding: 13px 0;
+}
+
+.module-choice input {
+  margin-top: 5px;
+}
+
+/* Inhalt eines Suchergebnisses */
+.choice-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Gelber Planungshinweis im Suchfenster */
+.choice-warnings {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: #fff9e9;
+  border: 1px solid #efe1bb;
+  color: #80601f;
+  padding: 9px 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  border-radius: 2px;
+}
+
+.choice-warnings .conflict-reasons {
+  margin: 0;
+}
+
+/* Allgemeine Erklärung der Planungshinweise */
+.dialog-info {
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #687664;
+  margin: 10px 0 12px;
+}
+
+.module-dialog .module-results {
+  max-height: 46vh;
+}
+
+.module-dialog {
+  max-height: 92vh;
+}
+
+/* Modulsuchfenster im Dark-Modus */
+:host-context(.dark-mode) .choice-warnings {
+  background: #3e3421;
+  border-color: #69542b;
+  color: #f2d89e;
+}
+
+:host-context(.dark-mode) .module-choice {
+  border-color: var(--border-color);
+}
+
+:host-context(.dark-mode) .dialog-info {
+  color: var(--secondary-text-color);
+}
