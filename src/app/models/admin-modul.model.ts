@@ -1,3 +1,4 @@
+
 /**
  * Beschreibt die möglichen Angebotssemester eines Moduls.
  */
@@ -33,4 +34,39 @@ export interface AdminModulRequest {
   modulTyp: string;
   ects: number;
   angebotssemester: Angebotssemester;
+}
+
+/**
+ * Beschreibt die möglichen Arten von Modulvoraussetzungen.
+ *
+ * NV: Notwendige Voraussetzung
+ * EV: Empfohlene Voraussetzung
+ * LP: Leistungspunkte
+ */
+export type VoraussetzungTyp = 'NV' | 'EV' | 'LP';
+
+/**
+ * Beschreibt eine bestehende Modulvoraussetzung
+ * aus der Admin-API.
+ */
+export interface AdminModulVoraussetzung {
+  lpVoraussetzungId: number | null;
+  modulId: number;
+  voraussetzungTyp: VoraussetzungTyp;
+  vorausgesetztesModulId: number | null;
+  vorausgesetzteModulnummer: string | null;
+  vorausgesetzterModulname: string | null;
+  mindestLp: number | null;
+  bisSemester: number | null;
+}
+
+/**
+ * Beschreibt die Eingabedaten zum Erstellen
+ * und Bearbeiten einer Modulvoraussetzung.
+ */
+export interface AdminModulVoraussetzungRequest {
+  voraussetzungTyp: VoraussetzungTyp;
+  vorausgesetztesModulId: number | null;
+  mindestLp: number | null;
+  bisSemester: number | null;
 }

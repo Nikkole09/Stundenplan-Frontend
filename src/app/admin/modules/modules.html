@@ -434,6 +434,306 @@
 
           </div>
 
+
+<!-- ==================== Modulvoraussetzungen ==================== -->
+
+@if (ausgewaehltesModul()) {
+
+  <section class="voraussetzungen-bereich">
+
+    <h3>Modulvoraussetzungen</h3>
+
+    <p class="voraussetzungen-hinweis">
+      Hier können notwendige und empfohlene Voraussetzungen
+      sowie erforderliche Leistungspunkte verwaltet werden.
+      Änderungen werden separat gespeichert.
+    </p>
+
+    <!-- Ladezustand -->
+    @if (voraussetzungenLaedt()) {
+
+      <p class="voraussetzungen-hinweis">
+        Voraussetzungen werden geladen ...
+      </p>
+
+    } @else {
+
+      <!-- Bestehende Voraussetzungen -->
+      <div class="voraussetzungen-liste">
+
+        <h4>Bestehende Voraussetzungen</h4>
+
+        @for (voraussetzung of voraussetzungen(); track voraussetzung) {
+
+          <div class="voraussetzung-eintrag">
+
+            <div class="voraussetzung-information">
+
+              <span class="voraussetzung-typ">
+                {{ voraussetzung.voraussetzungTyp }}
+              </span>
+
+              @if (voraussetzung.voraussetzungTyp === 'LP') {
+
+                <strong>
+                  Mindestens {{ voraussetzung.mindestLp }} LP
+                </strong>
+
+                <span>
+                  @if (voraussetzung.bisSemester !== null) {
+
+                    Bis einschließlich
+                    {{ voraussetzung.bisSemester }}. Fachsemester
+
+                  } @else {
+
+                    Alle Fachsemester
+
+                  }
+                </span>
+
+              } @else {
+
+                <strong>
+                  {{ voraussetzung.vorausgesetzteModulnummer }}
+                  –
+                  {{ voraussetzung.vorausgesetzterModulname }}
+                </strong>
+
+                <span>
+                  {{ voraussetzung.voraussetzungTyp === 'NV'
+                    ? 'Notwendige Voraussetzung'
+                    : 'Empfohlene Voraussetzung' }}
+                </span>
+
+              }
+
+            </div>
+
+            <!-- Aktionen für bestehende Voraussetzungen -->
+            <div class="voraussetzung-aktionen">
+
+              <button
+                type="button"
+                class="voraussetzung-bearbeiten"
+                [disabled]="voraussetzungSpeichert() || speichert()"
+                (click)="voraussetzungBearbeiten(voraussetzung)">
+                Bearbeiten
+              </button>
+
+              <button
+                type="button"
+                class="voraussetzung-entfernen"
+                [disabled]="voraussetzungSpeichert() || speichert()"
+                (click)="voraussetzungEntfernen(voraussetzung)">
+                Entfernen
+              </button>
+
+            </div>
+
+          </div>
+
+        } @empty {
+
+          <p class="voraussetzungen-leer">
+            Keine Modulvoraussetzungen vorhanden.
+          </p>
+
+        }
+
+      </div>
+
+      <!-- Eingabeformular für Voraussetzungen -->
+      <div class="voraussetzung-formular">
+
+        <h4>
+          {{ bearbeiteteVoraussetzung()
+            ? 'Voraussetzung bearbeiten'
+            : 'Voraussetzung hinzufügen' }}
+        </h4>
+
+        <!-- Voraussetzungstyp -->
+        <div class="formular-gruppe">
+
+          <label for="voraussetzung-typ">
+            Voraussetzungstyp *
+          </label>
+
+          <select
+            id="voraussetzung-typ"
+            [ngModel]="voraussetzungFormular.voraussetzungTyp"
+            (ngModelChange)="voraussetzungTypWechseln($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="voraussetzungSpeichert() || speichert()">
+
+            <option value="NV">
+              NV – Notwendige Voraussetzung
+            </option>
+
+            <option value="EV">
+              EV – Empfohlene Voraussetzung
+            </option>
+
+            <option value="LP">
+              LP – Leistungspunkte
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- Eingabefelder für LP-Voraussetzungen -->
+        @if (voraussetzungFormular.voraussetzungTyp === 'LP') {
+
+          <div class="formular-zeile">
+
+            <div class="formular-gruppe">
+
+              <label for="voraussetzung-lp">
+                Mindestleistungspunkte *
+              </label>
+
+              <input
+                id="voraussetzung-lp"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="z. B. 60"
+                [(ngModel)]="voraussetzungFormular.mindestLp"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="voraussetzungSpeichert() || speichert()"
+              />
+
+            </div>
+
+            <div class="formular-gruppe">
+
+              <label for="voraussetzung-semester">
+                Bis Fachsemester (optional)
+              </label>
+
+              <input
+                id="voraussetzung-semester"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="z. B. 3"
+                [(ngModel)]="voraussetzungFormular.bisSemester"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="voraussetzungSpeichert() || speichert()"
+              />
+
+            </div>
+
+          </div>
+
+          <p class="voraussetzungen-hinweis">
+            Ohne Fachsemestergrenze werden alle Fachsemester
+            berücksichtigt.
+          </p>
+
+        } @else {
+
+          <!-- Modulauswahl für NV und EV -->
+          <div class="formular-gruppe">
+
+            <label for="vorausgesetztes-modul">
+              Vorausgesetztes Modul *
+            </label>
+
+            <select
+              id="vorausgesetztes-modul"
+              [(ngModel)]="voraussetzungFormular.vorausgesetztesModulId"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="voraussetzungSpeichert() || speichert()">
+
+              <option [ngValue]="null">
+                Bitte Modul auswählen
+              </option>
+
+              @for (modul of verfuegbareVoraussetzungsmodule();
+                    track modul.id) {
+
+                <option [ngValue]="modul.id">
+                  {{ modul.nummer }} – {{ modul.name }}
+                </option>
+
+              }
+
+            </select>
+
+          </div>
+
+          <p class="voraussetzungen-hinweis">
+            Es können nur andere Module derselben
+            Studienordnung ausgewählt werden.
+          </p>
+
+        }
+
+        <!-- Aktionen des Voraussetzungformulars -->
+        <div class="voraussetzung-formular-aktionen">
+
+          @if (bearbeiteteVoraussetzung()) {
+
+            <button
+              type="button"
+              class="formular-abbrechen"
+              [disabled]="voraussetzungSpeichert() || speichert()"
+              (click)="voraussetzungZuruecksetzen()">
+              Bearbeitung abbrechen
+            </button>
+
+          }
+
+          <button
+            type="button"
+            class="formular-speichern"
+            [disabled]="voraussetzungSpeichert() || speichert()"
+            (click)="voraussetzungSpeichern()">
+
+            @if (voraussetzungSpeichert()) {
+
+              Wird verarbeitet ...
+
+            } @else {
+
+              {{ bearbeiteteVoraussetzung()
+                ? 'Voraussetzung speichern'
+                : 'Voraussetzung hinzufügen' }}
+
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+    <!-- Fehlermeldung -->
+    @if (voraussetzungFehler()) {
+
+      <p class="formular-fehler" role="alert">
+        {{ voraussetzungFehler() }}
+      </p>
+
+    }
+
+    <!-- Erfolgsmeldung -->
+    @if (voraussetzungErfolg()) {
+
+      <p class="voraussetzung-erfolg" role="status">
+        {{ voraussetzungErfolg() }}
+      </p>
+
+    }
+
+  </section>
+
+}
+ 
           <!-- Hinweis zu Pflichtfeldern -->
           <p class="pflichtfeld-hinweis">
             * Pflichtfelder
@@ -448,27 +748,29 @@
 
           }
 
-          <!-- Formularaktionen -->
-          <div class="formular-aktionen">
+         
+<!-- Formularaktionen -->
+<div class="formular-aktionen">
 
-            <button
-              type="button"
-              class="formular-abbrechen"
-              [disabled]="speichert()"
-              (click)="formularSchliessen()">
-              Abbrechen
-            </button>
+  <button
+    type="button"
+    class="formular-abbrechen"
+    [disabled]="speichert() || voraussetzungSpeichert()"
+    (click)="formularSchliessen()">
+    Abbrechen
+  </button>
 
-            <button
-              type="submit"
-              class="formular-speichern"
-              [disabled]="speichert()">
+  <button
+    type="submit"
+    class="formular-speichern"
+    [disabled]="speichert() || voraussetzungSpeichert()">
 
-              {{ speichert() ? 'Wird gespeichert ...' : 'Speichern' }}
+    {{ speichert() ? 'Wird gespeichert ...' : 'Speichern' }}
 
-            </button>
+  </button>
 
-          </div>
+</div>
+
 
         </form>
 

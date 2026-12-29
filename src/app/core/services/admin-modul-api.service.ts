@@ -4,7 +4,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   AdminModul,
-  AdminModulRequest
+  AdminModulRequest,
+  AdminModulVoraussetzung,
+  AdminModulVoraussetzungRequest
 } from '../../models/admin-modul.model';
 
 /**
@@ -58,6 +60,100 @@ export class AdminModulApiService {
     return this.http.put<AdminModul>(
       `${this.apiUrl}/${id}`,
       daten
+    );
+  }
+
+
+  // ==================== Voraussetzungen abrufen ====================
+
+  /**
+   * Ruft alle NV-, EV- und LP-Voraussetzungen eines Moduls ab.
+   */
+  getVoraussetzungen(
+    modulId: number
+  ): Observable<AdminModulVoraussetzung[]> {
+    return this.http.get<AdminModulVoraussetzung[]>(
+      `${this.apiUrl}/${modulId}/voraussetzungen`
+    );
+  }
+
+
+  // ==================== Voraussetzung erstellen ====================
+
+  /**
+   * Erstellt eine neue Modulvoraussetzung.
+   */
+  createVoraussetzung(
+    modulId: number,
+    daten: AdminModulVoraussetzungRequest
+  ): Observable<AdminModulVoraussetzung> {
+    return this.http.post<AdminModulVoraussetzung>(
+      `${this.apiUrl}/${modulId}/voraussetzungen`,
+      daten
+    );
+  }
+
+
+  // ==================== NV und EV bearbeiten ====================
+
+  /**
+   * Aktualisiert eine bestehende NV- oder EV-Voraussetzung.
+   */
+  updateModulVoraussetzung(
+    modulId: number,
+    vorausgesetztesModulId: number,
+    daten: AdminModulVoraussetzungRequest
+  ): Observable<AdminModulVoraussetzung> {
+    return this.http.put<AdminModulVoraussetzung>(
+      `${this.apiUrl}/${modulId}/voraussetzungen/modul/${vorausgesetztesModulId}`,
+      daten
+    );
+  }
+
+
+  // ==================== LP bearbeiten ====================
+
+  /**
+   * Aktualisiert eine bestehende LP-Voraussetzung.
+   */
+  updateLpVoraussetzung(
+    modulId: number,
+    lpVoraussetzungId: number,
+    daten: AdminModulVoraussetzungRequest
+  ): Observable<AdminModulVoraussetzung> {
+    return this.http.put<AdminModulVoraussetzung>(
+      `${this.apiUrl}/${modulId}/voraussetzungen/lp/${lpVoraussetzungId}`,
+      daten
+    );
+  }
+
+
+  // ==================== NV und EV entfernen ====================
+
+  /**
+   * Entfernt eine bestehende NV- oder EV-Voraussetzung.
+   */
+  deleteModulVoraussetzung(
+    modulId: number,
+    vorausgesetztesModulId: number
+  ): Observable<void> {
+    return this.http.delete<void>(
+      `${this.apiUrl}/${modulId}/voraussetzungen/modul/${vorausgesetztesModulId}`
+    );
+  }
+
+
+  // ==================== LP entfernen ====================
+
+  /**
+   * Entfernt eine bestehende LP-Voraussetzung.
+   */
+  deleteLpVoraussetzung(
+    modulId: number,
+    lpVoraussetzungId: number
+  ): Observable<void> {
+    return this.http.delete<void>(
+      `${this.apiUrl}/${modulId}/voraussetzungen/lp/${lpVoraussetzungId}`
     );
   }
 
