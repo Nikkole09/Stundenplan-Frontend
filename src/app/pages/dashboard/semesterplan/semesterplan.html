@@ -431,6 +431,21 @@
       autofocus
     />
 
+      <p class="dialog-info">
+        Gelbe Hinweise zeigen mögliche Planungskonflikte.
+        Du kannst diese Module trotzdem einplanen.
+      </p>
+
+      @if (pruefungLaeuft) {
+        <p class="dialog-info" role="status">
+          Planungshinweise werden geladen …
+        </p>
+      } @else if (pruefErgebnis === null) {
+        <p class="dialog-info" role="status">
+          Planungsprüfung momentan nicht verfügbar.
+        </p>
+      }
+
     <div class="module-results">
       @for (modul of gefilterteModule; track modul.id) {
         <label
@@ -452,11 +467,37 @@
           {{ modul.name }} auswählen
         </span>
 
-        <app-module-card
-          class="semesterplan-module"
-          [modul]="modul"
-          [readOnly]="true"
-        />
+        <div class="choice-content">
+          <app-module-card
+            class="semesterplan-module wahlmodul"
+            [modul]="modul"
+            [readOnly]="true"
+            [voraussetzungenAnzeigen]="false"
+          />
+        
+          @if (vorschauHinweise(modul.id); as hinweise) {
+            @if (hinweise.length) {
+              <div class="choice-warnings">
+        
+                <span class="warning-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10.3 4.4 2.8 18a1.8 1.8 0 0 0 1.6 2.7h15.2a1.8 1.8 0 0 0 1.6-2.7L13.7 4.4a1.8 1.8 0 0 0-3.4 0Z"/>
+                    <path d="M12 9v5m0 3h.01"/>
+                  </svg>
+                </span>
+        
+                <ul class="conflict-reasons">
+                  @for (hinweis of hinweise; track $index) {
+                    <li>
+                      <b>{{ hinweisBezeichnung(hinweis.typ) }}:</b>
+                      {{ hinweis.beschreibung }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          }
+        </div>
         </label>
       } @empty {
         <p class="empty">
