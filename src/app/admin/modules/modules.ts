@@ -82,6 +82,7 @@ export class Modules implements OnInit {
     modulTyp: ''
   };
 
+ 
   /**
    * Öffnet ein leeres Formular zum Erstellen eines Moduls.
    */
@@ -104,18 +105,19 @@ export class Modules implements OnInit {
     };
 
     this.formularGeoeffnet.set(true);
+
+    // Verwaltung der Voraussetzungen zurücksetzen.
     this.voraussetzungen.set([]);
-this.voraussetzungZuruecksetzen();
-this.voraussetzungErfolg.set('');
-this.voraussetzungenLaden();
-this.voraussetzungen.set([]);
-this.voraussetzungenLaedt.set(false);
-this.voraussetzungZuruecksetzen();
-this.voraussetzungErfolg.set('');
+    this.voraussetzungenLaedt.set(false);
+    this.voraussetzungZuruecksetzen();
+    this.voraussetzungErfolg.set('');
   }
 
+
+  
   /**
-   * Öffnet das Formular mit den vorhandenen Moduldaten.
+   * Öffnet das Formular mit den vorhandenen Moduldaten
+   * und lädt die bestehenden Modulvoraussetzungen.
    */
   modulBearbeiten(modul: AdminModul): void {
 
@@ -136,6 +138,12 @@ this.voraussetzungErfolg.set('');
     };
 
     this.formularGeoeffnet.set(true);
+
+    // Bestehende Modulvoraussetzungen laden.
+    this.voraussetzungen.set([]);
+    this.voraussetzungZuruecksetzen();
+    this.voraussetzungErfolg.set('');
+    this.voraussetzungenLaden();
   }
 
   /**
