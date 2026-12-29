@@ -140,10 +140,10 @@
         [attr.aria-expanded]="profileMenuOpen"
         (click)="toggleProfileMenu()"
       >
-        @if (user?.profilbildUrl) {
+        @if (bildUrl) {
           <img
             class="profile-image"
-            [src]="user!.profilbildUrl!"
+            [src]="bildUrl"
             alt="Profilbild"
           >
         } @else {

@@ -137,13 +137,19 @@
 
       <div class="semester-grid">
         @for (s of sortierteSemester; track s.semesterNr) {
-          <article class="plan-card">
+        <article class="plan-card"
+          [class.drop-active]="ablageSemesterNr === s.semesterNr"
+          (dragover)="dragOver($event, s.semesterNr)"
+          (dragleave)="dragLeave($event, s.semesterNr)"
+          (drop)="drop($event, s.semesterNr)"
+        >
             <div class="plan-heading">
               <div>
               <h3>{{ s.semesterNr }}. Semester</h3>
                 <p class="term">{{ s.zeitraum }}</p>
               </div>
 
+            <div class="plan-heading-actions">
               <span
               class="semester-lp"
               aria-label="Erreichte und eingeplante LP"
@@ -151,16 +157,106 @@
               {{ erreichteLp(s.modules) }} /
                 {{ lp(s.modules) }} LP
             </span>
+
+            <button
+              type="button"
+              class="plan-remove"
+              [disabled]="saving"
+              [attr.aria-label]="s.semesterNr + '. Semester entfernen'"
+              title="Semester entfernen"
+              (click)="semesterLoeschDialogOeffnen(
+                s.semesterNr,
+                loeschDialog
+              )"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/>
+              </svg>
+            </button>
           </div>
+        </div>
 
           <div class="plan-modules">
             @for (modul of s.modules; track modul.id) {
+            <div
+                class="planned-module-row"
+                [class.dragging]="gezogeneModulId === modul.id"
+                [class.drop-before]="ablageModulId === modul.id && !ablageDanach"
+                [class.drop-after]="ablageModulId === modul.id && ablageDanach"
+                [attr.data-modul-id]="modul.id"
+                [attr.tabindex]="saving ? -1 : 0"
+                [attr.aria-label]="modul.name +
+                  ' – zum Verschieben ziehen oder Eingabetaste drücken'"
+                [draggable]="!saving"
+                (dragstart)="dragStart($event, modul.id)"
+                (dragend)="dragEnd()"
+                (keydown)="verschiebeDialogOeffnen(
+                  $event,
+                  s.semesterNr,
+                  modul,
+                  verschiebeDialog
+                )"
+            >
+
+          <!-- Verschiebedialog über das Griff-Symbol öffnen -->
+          <button
+          type="button"
+          class="drag-handle"
+          [disabled]="saving"
+          [attr.aria-label]="modul.name + ' verschieben'"
+          title="Modul verschieben"
+          (click)="verschiebeDialogOeffnen(
+            $event,
+            s.semesterNr,
+            modul,
+            verschiebeDialog
+          )"
+          >
+          <svg viewBox="0 0 12 18"
+              fill="currentColor"
+              aria-hidden="true">
+            <circle cx="3" cy="3" r="1.5"/>
+            <circle cx="9" cy="3" r="1.5"/>
+            <circle cx="3" cy="9" r="1.5"/>
+            <circle cx="9" cy="9" r="1.5"/>
+            <circle cx="3" cy="15" r="1.5"/>
+            <circle cx="9" cy="15" r="1.5"/>
+          </svg>
+          </button>
               <app-module-card
                 class="semesterplan-module"
                 [modul]="modul"
                 [readOnly]="true"
-              />
-            } @empty {
+              >
+              <button
+                plan-aktionen
+                type="button"
+                class="plan-remove"
+                [disabled]="saving"
+                [attr.aria-label]="modul.name + ' aus dem Plan entfernen'"
+                title="Aus Semesterplan entfernen"
+                (click)="modulLoeschDialogOeffnen(
+                  s.semesterNr,
+                  modul,
+                  loeschDialog
+                )"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/>
+                </svg>
+              </button>
+            </app-module-card>
+              
+            </div>
+          } @empty {
               <p class="empty">
                 Noch nichts geplant
               </p>
@@ -286,5 +382,112 @@
       Module hinzufügen
       </button>
     </div>
+  </div>
+</dialog>
+
+<dialog
+  #loeschDialog
+  class="delete-dialog"
+  aria-label="Löschen bestätigen"
+  aria-describedby="delete-question"
+  (cancel)="$event.preventDefault();
+    loeschDialogSchliessen(loeschDialog)"
+>
+  <p id="delete-question" class="delete-question">
+    {{ loeschZiel?.frage }}
+  </p>
+
+  <div class="dialog-actions">
+    <button
+      type="button"
+      class="dialog-cancel"
+      autofocus
+      (click)="loeschDialogSchliessen(loeschDialog)"
+    >
+      Abbrechen
+    </button>
+
+    <button
+      type="button"
+      class="dialog-confirm"
+      [disabled]="saving"
+      (click)="loeschenBestaetigen(loeschDialog)"
+    >
+      Löschen
+    </button>
+  </div>
+</dialog>
+
+<dialog
+  #verschiebeDialog
+  class="move-dialog"
+  aria-labelledby="move-title"
+  (cancel)="$event.preventDefault();
+    verschiebeDialogSchliessen(verschiebeDialog)"
+>
+  <h2 id="move-title">
+    Modul verschieben
+  </h2>
+
+  <p>{{ verschiebeModul?.name }}</p>
+
+  <label for="zielsemester">
+    Zielsemester
+  </label>
+
+  <select
+    #zielsemester
+    id="zielsemester"
+    class="module-search"
+    (change)="verschiebeZielSemesterNr = +zielsemester.value"
+  >
+    @for (s of sortierteSemester; track s.semesterNr) {
+      <option
+        [value]="s.semesterNr"
+        [selected]="s.semesterNr === verschiebeZielSemesterNr"
+      >
+        {{ s.semesterNr }}. Semester · {{ s.zeitraum }}
+      </option>
+    }
+  </select>
+
+  <div class="move-order">
+    <button
+      type="button"
+      class="dialog-cancel"
+      [disabled]="!kannModulUmsortiertWerden(-1)"
+      (click)="modulUmsortieren(-1, verschiebeDialog)"
+    >
+      ↑ Nach oben
+    </button>
+
+    <button
+      type="button"
+      class="dialog-cancel"
+      [disabled]="!kannModulUmsortiertWerden(1)"
+      (click)="modulUmsortieren(1, verschiebeDialog)"
+    >
+      ↓ Nach unten
+    </button>
+  </div>
+
+  <div class="dialog-actions">
+    <button
+      type="button"
+      class="dialog-cancel"
+      (click)="verschiebeDialogSchliessen(verschiebeDialog)"
+    >
+      Schließen
+    </button>
+
+    <button
+      type="button"
+      class="dialog-confirm"
+      [disabled]="saving ||
+        verschiebeZielSemesterNr === verschiebeQuelleSemesterNr"
+      (click)="verschiebenBestaetigen(verschiebeDialog)"
+    >
+      Verschieben
+    </button>
   </div>
 </dialog>
