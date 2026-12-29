@@ -1,0 +1,128 @@
+<main class="dokumente-seite">
+
+  <!-- Überschrift und kurzer Satz darunter -->
+  <h1>Dokumente</h1>
+  <p class="untertitel">
+    Hier findest du deine persönlichen PDFs und die offiziellen
+    Dokumente der HTW.
+  </p>
+
+  <!-- Fehlermeldung, nur sichtbar wenn ein Download nicht klappt -->
+  @if (fehlermeldung()) {
+    <p class="fehlermeldung">{{ fehlermeldung() }}</p>
+  }
+
+  <!-- Erste Karte: die eigenen PDFs zum Herunterladen -->
+  <section class="dokumente-karte">
+    <h2>Meine PDFs</h2>
+
+    <!-- Zeile für den Studienfortschritt -->
+    <div class="dokument-zeile">
+      <div>
+        <p class="dokument-name">Studienfortschritt</p>
+        <p class="dokument-info">
+          Deine Module mit Status, LP und Noten als PDF.
+        </p>
+      </div>
+      <button type="button"
+              [disabled]="fortschrittLaedt()"
+              (click)="studienfortschrittHerunterladen()">
+        <!-- Ladekreis, solange die PDF geladen wird -->
+        @if (fortschrittLaedt()) {
+          <span class="ladekreis"></span>
+        }
+        Herunterladen
+      </button>
+    </div>
+
+    <!-- Zeile für den Semesterplan -->
+    <div class="dokument-zeile">
+      <div>
+        <p class="dokument-name">Semesterplan</p>
+        <p class="dokument-info">
+          Dein zuletzt gespeicherter Semesterplan als PDF.
+        </p>
+      </div>
+      <button type="button"
+              [disabled]="semesterplanLaedt()"
+              (click)="semesterplanHerunterladen()">
+        <!-- Ladekreis, solange die PDF geladen wird -->
+        @if (semesterplanLaedt()) {
+          <span class="ladekreis"></span>
+        }
+        Herunterladen
+      </button>
+    </div>
+  </section>
+
+  <!-- Zweite Karte: offizielle Dokumente der HTW als Links.
+       target="_blank" heißt: öffnet in einem neuen Tab -->
+  <section class="dokumente-karte">
+    <h2>Offizielle Dokumente der HTW</h2>
+
+    <!-- Studienordnung für die neue StuPO -->
+    <div class="dokument-zeile">
+      <div>
+        <p class="dokument-name">Studienordnung 08/2024</p>
+        <p class="dokument-info">
+          Studien- und Prüfungsordnung für Wirtschaftsinformatik.
+        </p>
+      </div>
+      <a class="oeffnen-button"
+         href="https://www.htw-berlin.de/fileadmin/HTW/Zentral/Rechtsstelle/Amtliche_Mitteilungsblaetter/2024/08_24.pdf"
+         target="_blank" rel="noopener">
+        Öffnen
+      </a>
+    </div>
+
+    <!-- Studienordnung für die alte StuPO -->
+    <div class="dokument-zeile">
+      <div>
+        <p class="dokument-name">Studienordnung 17/2014</p>
+        <p class="dokument-info">
+          Studien- und Prüfungsordnung für Wirtschaftsinformatik.
+        </p>
+      </div>
+      <a class="oeffnen-button"
+         href="https://fiw.htw-berlin.de/fileadmin/HTW/Zentral/Rechtsstelle/Amtliche_Mitteilungsblaetter/2014/17_14.pdf"
+         target="_blank" rel="noopener">
+        Öffnen
+      </a>
+    </div>
+
+    <!-- Modulhandbuch im LSF, da stehen auch NV und EV drin -->
+    <div class="dokument-zeile">
+      <div>
+        <p class="dokument-name">Modulhandbuch</p>
+        <p class="dokument-info">
+          Modulbeschreibungen mit NV und EV im LSF.
+        </p>
+      </div>
+      <a class="oeffnen-button"
+         href="https://lsf.htw-berlin.de/qisserver/rds?state=modulBeschrGast&moduleParameter=modDescr&struct=auswahlBaum&navigation=Y&next=tree.vm&nextdir=qispos/modulBeschr/gast&nodeID=auswahlBaum|abschluss%3Aabschl%3D84|studiengang%3Astg%3D620&expand=0&lastState=modulBeschrGast"
+         target="_blank" rel="noopener">
+        Öffnen
+      </a>
+    </div>
+
+    <!-- LSF Startseite zum Anmelden -->
+    <div class="dokument-zeile">
+      <div>
+        <p class="dokument-name">LSF</p>
+        <p class="dokument-info">
+          Anmeldung für Notenspiegel und Studienbescheinigung.
+        </p>
+      </div>
+      <a class="oeffnen-button"
+         href="https://lsf.htw-berlin.de"
+         target="_blank" rel="noopener">
+        Öffnen
+      </a>
+    </div>
+  </section>
+
+  <!-- Zurück zur vorherigen Seite -->
+  <button type="button" class="zurueck-button" (click)="zurueck()">
+    Zurück
+  </button>
+</main>
