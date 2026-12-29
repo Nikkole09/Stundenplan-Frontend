@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DashboardModule } from '../../../models/dashboard.model';
+import { Planungshinweis, planungshinweisBezeichnung } from '../../../models/semesterplan.model';
 
 @Component({
   imports: [],
@@ -14,6 +15,22 @@ export class ModuleCard {
 
   @Input() readOnly = false; // Im Semesterplaner soll der Status nur angezeigt werden. bearbeitung kommt später
 
+  // Optionale Planungshinweise für den Semesterplan.
+@Input() planungshinweise: Planungshinweis[] = [];
+
+// Leitet einen Klick auf das Warnsymbol weiter.
+@Output() planungshinweisAngeklickt =
+  new EventEmitter<void>();
+
+// Liefert die Begründungen als Tooltip.
+get planungshinweisTitel(): string {
+  return this.planungshinweise.map(
+    hinweis =>
+      planungshinweisBezeichnung(hinweis.typ) +
+      ': ' +
+      hinweis.beschreibung
+  ).join('\n');
+}
   @Output()
   editStatus = new EventEmitter<DashboardModule>();
 
