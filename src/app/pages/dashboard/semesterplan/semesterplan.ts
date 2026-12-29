@@ -837,6 +837,34 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
     });
   }
 
+    // Liefert Planungshinweise für ein eingeplantes Modul.
+  planungshinweise(
+    semesterNr: number,
+    modulId: number
+  ): Planungshinweis[] {
+    return this.pruefErgebnis?.konflikte.find(
+      konflikt =>
+        konflikt.semesterNr === semesterNr &&
+        konflikt.modulId === modulId
+    )?.hinweise ?? [];
+  }
+
+  // Fasst alle eingeplanten Module mit Konflikten zusammen.
+  get planungskonflikte() {
+    return this.sortierteSemester.flatMap(s =>
+      s.modules.map(modul => ({
+        modul,
+        semesterNr: s.semesterNr,
+        hinweise: this.planungshinweise(
+          s.semesterNr,
+          modul.id
+        )
+      })).filter(konflikt =>
+        konflikt.hinweise.length > 0
+      )
+    );
+  }
+
   // Erstellt die Daten des aktuellen persönlichen Semesterplans.
   private erstellePlanDaten(): SemesterplanSaveRequest {
     return {
