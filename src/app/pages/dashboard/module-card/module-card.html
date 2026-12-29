@@ -39,9 +39,9 @@
 
     }
 
-    @if (nv.length || ev.length || planungshinweise.length) {
+    @if ((voraussetzungenAnzeigen && (nv.length || ev.length)) || planungshinweise.length) {
       <div class="requirement-icons">
-        @if (nv.length) {
+        @if (voraussetzungenAnzeigen && nv.length) {
           <button type="button" [class.nv-ok]="nvErfuellt" [class.nv-missing]="!nvErfuellt"
             [title]="nvErfuellt ? 'NV erfüllt' : 'NV fehlt'" [attr.aria-label]="nvErfuellt ? 'NV erfüllt' : 'NV fehlt'"
             [attr.aria-expanded]="detailsVisible" (click)="detailsVisible = !detailsVisible">
@@ -58,7 +58,7 @@
         }
           </button>
         }
-        @if (ev.length) {
+        @if (voraussetzungenAnzeigen && ev.length) {
           <button type="button" class="ev-info" title="Empfohlene Voraussetzungen" aria-label="Empfohlene Voraussetzungen"
             [attr.aria-expanded]="detailsVisible" (click)="detailsVisible = !detailsVisible"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></button>
         }
@@ -115,7 +115,7 @@
 
 </div>
 
-@if (detailsVisible && (nv.length || ev.length)) {
+@if (voraussetzungenAnzeigen && detailsVisible && (nv.length || ev.length)) {
   <div class="requirement-details">
     <h4>Notwendige Voraussetzungen (NV)</h4>
     @for (v of nv; track $index) {

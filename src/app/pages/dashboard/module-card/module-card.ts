@@ -18,6 +18,9 @@ export class ModuleCard {
   // Optionale Planungshinweise für den Semesterplan.
 @Input() planungshinweise: Planungshinweis[] = [];
 
+// Steuert die Anzeige der tatsächlichen Voraussetzungen.
+@Input() voraussetzungenAnzeigen = true;
+
 // Leitet einen Klick auf das Warnsymbol weiter.
 @Output() planungshinweisAngeklickt =
   new EventEmitter<void>();
