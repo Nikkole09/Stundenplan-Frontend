@@ -865,6 +865,22 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
     );
   }
 
+  // Springt zum entsprechenden Planungskonflikt.
+  scrollZuKonflikt(modulId: number): void {
+    const element = document.getElementById(
+      'planungskonflikt-' + modulId
+    );
+
+    element?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
+    element?.focus({
+      preventScroll: true
+    });
+  }
+
   // Erstellt die Daten des aktuellen persönlichen Semesterplans.
   private erstellePlanDaten(): SemesterplanSaveRequest {
     return {

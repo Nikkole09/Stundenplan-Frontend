@@ -227,6 +227,8 @@
                 class="semesterplan-module"
                 [modul]="modul"
                 [readOnly]="true"
+                [planungshinweise]="planungshinweise(s.semesterNr, modul.id)"
+                (planungshinweisAngeklickt)="scrollZuKonflikt(modul.id)"
               >
               <button
                 plan-aktionen
