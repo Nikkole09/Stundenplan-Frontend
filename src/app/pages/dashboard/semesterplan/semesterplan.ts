@@ -182,7 +182,7 @@ export class Semesterplan implements OnInit{
       modules: []
     }];
 
-    this.ungespeicherteAenderungen = true;
+    this.planGeaendert();
   }
 
   // Filtert die vom Backend gelieferten Module zusätzlich lokal.
@@ -311,8 +311,8 @@ export class Semesterplan implements OnInit{
       : s
     );
 
-    this.ungespeicherteAenderungen = true;
     this.modulDialogSchliessen(dialog);
+    this.planGeaendert();
   }
 
   // Startet das Verschieben eines Moduls.
@@ -682,6 +682,8 @@ private planGeaendert(): void {
   this.ungespeicherteAenderungen = true;
   this.speicherMeldung = '';
   this.speicherFehler = '';
+
+  this.planPruefen();
 }
 
 // Öffnet das Bestätigungsfenster zum Entfernen eines Moduls.
