@@ -257,6 +257,7 @@ export class Semesterplan implements OnInit{
     this.ausgewaehlteModulIds.clear();
 
     dialog.showModal();
+    this.planPruefen();
   }
 
   // Schließt das Fenster ohne Übernahme der Auswahl.
@@ -833,8 +834,25 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
 
     this.pruefAnfragen.next({
       ...this.erstellePlanDaten(),
-      vorschau: null
+      vorschau: this.ausgewaehltesSemester === null
+      ? null
+      : {
+          semesterNr: this.ausgewaehltesSemester,
+  
+          modulIds: this.verfuegbareModule.map(
+            modul => modul.id
+          )
+        }
     });
+  }
+
+    // Liefert Planungshinweise für ein verfügbares Modul.
+  vorschauHinweise(modulId: number): Planungshinweis[] {
+    return this.pruefErgebnis?.vorschauKonflikte.find(
+      konflikt =>
+        konflikt.semesterNr === this.ausgewaehltesSemester &&
+        konflikt.modulId === modulId
+    )?.hinweise ?? [];
   }
 
     // Liefert Planungshinweise für ein eingeplantes Modul.
