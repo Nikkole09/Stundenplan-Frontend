@@ -6,8 +6,13 @@ import {
 } from '@angular/common/http/testing';
 
 import { Modules } from './modules';
-import { AdminModul } from '../../models/admin-modul.model';
+import {
+  AdminModul,
+  AdminModulVoraussetzung,
+  AdminModulVoraussetzungRequest
+} from '../../models/admin-modul.model';
 
+import { vi } from 'vitest';
 describe('Modules', () => {
 
   let fixture: ComponentFixture<Modules>;
@@ -89,6 +94,20 @@ const testModule: AdminModul[] = [
     request.flush(testModule);
     fixture.detectChanges();
   }
+
+  // Simuliert das Laden vorhandener Modulvoraussetzungen.
+function voraussetzungenLaden(
+  daten: AdminModulVoraussetzung[] = []
+): void {
+  const request = httpMock.expectOne(
+    `${apiUrl}/1/voraussetzungen`
+  );
+
+  expect(request.request.method).toBe('GET');
+
+  request.flush(daten);
+  fixture.detectChanges();
+}
 
   function sucheEingeben(wert: string): void {
 
@@ -376,6 +395,7 @@ const testModule: AdminModul[] = [
     moduleLaden();
 
     component.modulBearbeiten(testModule[0]);
+    voraussetzungenLaden();
     fixture.detectChanges();
 
     expect(component.formular.studienordnungId).toBe(1);
@@ -403,8 +423,9 @@ const testModule: AdminModul[] = [
       '.formular-abbrechen'
     ) as HTMLButtonElement;
 
-    button.click();
-    fixture.detectChanges();
+   button.click();
+voraussetzungenLaden();
+fixture.detectChanges();
 
     expect(component.formularGeoeffnet()).toBe(false);
 
