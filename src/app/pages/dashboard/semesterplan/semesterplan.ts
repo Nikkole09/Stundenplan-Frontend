@@ -883,6 +883,22 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
     );
   }
 
+    // Springt von der Konfliktzusammenfassung zum Modul.
+  scrollZuModul(modulId: number): void {
+    const element = document.getElementById(
+      'plan-modul-' + modulId
+    );
+
+    element?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
+    element?.focus({
+      preventScroll: true
+    });
+  }
+
   // Springt zum entsprechenden Planungskonflikt.
   scrollZuKonflikt(modulId: number): void {
     const element = document.getElementById(

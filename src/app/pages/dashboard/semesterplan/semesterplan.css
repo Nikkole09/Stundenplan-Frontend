@@ -882,4 +882,27 @@
 
 :host-context(.dark-mode) .dialog-info {
   color: var(--secondary-text-color);
+}/* Anklickbarer Modulname in der Konfliktzusammenfassung */
+.conflict-module-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+
+.conflict-module-link:hover {
+  text-decoration: underline;
+}
+
+/* Hervorhebung bei Navigation zum Modul */
+.planned-module-row:focus-visible,
+.conflict-item:focus-visible,
+.conflict-module-link:focus-visible {
+  outline: 2px solid #648c36;
+  outline-offset: 2px;
+}
+
+

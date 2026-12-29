@@ -180,6 +180,7 @@
             @for (modul of s.modules; track modul.id) {
             <div
                 class="planned-module-row"
+                [id]="'plan-modul-' + modul.id"
                 [class.dragging]="gezogeneModulId === modul.id"
                 [class.drop-before]="ablageModulId === modul.id && !ablageDanach"
                 [class.drop-after]="ablageModulId === modul.id && ablageDanach"
@@ -367,10 +368,16 @@
 
           <div>
             <strong>
+              <button
+              type="button"
+              class="conflict-module-link"
+              (click)="scrollZuModul(k.modul.id)"
+            >
               {{ k.modul.name }}
               <span class="conflict-nummer">
                 · {{ k.modul.nummer }}
               </span>
+            </button>
             </strong>
 
             <ul class="conflict-reasons">
