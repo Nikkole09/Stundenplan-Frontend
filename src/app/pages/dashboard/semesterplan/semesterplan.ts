@@ -3,8 +3,9 @@ import { DashboardHeader } from '../dashboard-header/dashboard-header';
 import { ModuleCard } from '../module-card/module-card';
 import { DashboardUser, DashboardModule} from '../../../models/dashboard.model';
 import { SemesterplanApiService } from '../../../core/services/semesterplan-api.service';
-import { SemesterplanSemester, SemesterplanSaveRequest } from '../../../models/semesterplan.model';
-import { forkJoin } from 'rxjs';
+import { SemesterplanSemester, SemesterplanSaveRequest, SemesterplanPruefRequest, SemesterplanPruefResponse, 
+            Planungshinweis, planungshinweisBezeichnung } from '../../../models/semesterplan.model';
+import { forkJoin, Subject, switchMap, catchError, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -17,12 +18,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 export class Semesterplan implements OnInit{
   ngOnInit(): void {
+    this.planungspruefungInitialisieren();
     this.loadSemesterplan();
   }
 
   private readonly semesterplanApi = inject(SemesterplanApiService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
+  // Anfragen zur Prüfung des aktuellen Semesterplans.
+  private readonly pruefAnfragen = new Subject<SemesterplanPruefRequest>();
+
+  // Aktuelle Ergebnisse der Planungsprüfung.
+  pruefErgebnis: SemesterplanPruefResponse | null = null;
+  pruefungLaeuft = false;
+
+  readonly hinweisBezeichnung = planungshinweisBezeichnung;
+
 
   loading = true;
   ladeFehler = '';
@@ -100,6 +111,7 @@ export class Semesterplan implements OnInit{
         this.ungespeicherteAenderungen = false;
 
         this.loading = false;
+        this.planPruefen();
         this.cdr.markForCheck();
       },
       error: () => {
@@ -791,6 +803,48 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
   this.loeschDialogSchliessen(dialog);
 }
 
+  // Verarbeitet jeweils die neueste Planungsanfrage.
+  private planungspruefungInitialisieren(): void {
+    this.pruefAnfragen.pipe(
+      switchMap(anfrage =>
+        this.semesterplanApi.pruefeSemesterplan(anfrage).pipe(
+          catchError(() => of(null))
+        )
+      ),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(ergebnis => {
+      this.pruefErgebnis = ergebnis;
+      this.pruefungLaeuft = false;
+
+      this.cdr.markForCheck();
+    });
+  }
+
+  // Startet die Prüfung des aktuellen Semesterplans.
+  private planPruefen(): void {
+    if (this.loading || this.ladeFehler) {
+      return;
+    }
+
+    this.pruefungLaeuft = true;
+    this.pruefErgebnis = null;
+
+    this.pruefAnfragen.next({
+      ...this.erstellePlanDaten(),
+      vorschau: null
+    });
+  }
+
+  // Erstellt die Daten des aktuellen persönlichen Semesterplans.
+  private erstellePlanDaten(): SemesterplanSaveRequest {
+    return {
+      semester: this.sortierteSemester.map(s => ({
+        semesterNr: s.semesterNr,
+        modulIds: s.modules.map(modul => modul.id)
+      }))
+    };
+  }
+
   // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
   planSpeichern(): void {
 
@@ -798,12 +852,7 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
       return;
     }
 
-    const plan: SemesterplanSaveRequest = {
-      semester: this.sortierteSemester.map(s => ({
-        semesterNr: s.semesterNr,
-        modulIds: s.modules.map(modul => modul.id)
-      }))
-    };
+    const plan = this.erstellePlanDaten();
 
     this.saving = true;
     this.speicherMeldung = '';
