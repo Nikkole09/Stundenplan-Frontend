@@ -1,7 +1,8 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
-import { Observable } from "rxjs";
-import { SemesterplanResponse, SemesterplanSaveRequest } from "../../models/semesterplan.model";
+import { Observable, of } from "rxjs";
+import { SemesterplanResponse, SemesterplanSaveRequest,
+          SemesterplanPruefRequest,  SemesterplanPruefResponse } from "../../models/semesterplan.model";
 import { DashboardModule } from "../../models/dashboard.model";
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +21,14 @@ export class SemesterplanApiService {
     return this.http.get<DashboardModule[]>(
       `${this.apiUrl}/verfuegbare-module`
     );
+  }
+
+    // Bereitet den Zugriff auf die zukünftige Planungsprüfung vor.
+  pruefeSemesterplan(
+      _anfrage: SemesterplanPruefRequest
+    ): Observable<SemesterplanPruefResponse | null> {
+      // Die fachlichen Prüfergebnisse werden später angebunden.
+      return of(null);
   }
 
   // Speichert die persönliche Semesterplanung
