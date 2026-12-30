@@ -63,6 +63,18 @@ export class AdminModulApiService {
     );
   }
 
+    // ==================== Modul löschen ====================
+
+  /**
+   * Löscht ein vorhandenes Modul anhand seiner ID.
+   * Das Backend überprüft vor dem Löschen,
+   * ob blockierende Abhängigkeiten bestehen.
+   */
+  deleteModul(id: number): Observable<void> {
+    return this.http.delete<void>(
+      `${this.apiUrl}/${id}`
+    );
+  }
 
   // ==================== Voraussetzungen abrufen ====================
 
