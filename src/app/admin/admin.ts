@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { AccountCreate } from './account-create/account-create';
 import { AccountList } from './account-list/account-list';
 import { AccountListData } from './account-list/account-list-data';
@@ -18,6 +18,14 @@ export class Admin implements OnInit {
   // Speichert, welcher Bereich im Admin-Dashboard gerade geöffnet ist
   // Beim ersten Aufrufen der Seite wird die Übersicht angezeigt
   aktiverBereich = signal('uebersicht');
+
+  // Zugriff auf das eingebundene Kontoerstellungsformular
+  private readonly accountCreate = viewChild(AccountCreate);
+
+  // Prüft, ob gerade ein Professorenkonto erstellt wird
+  readonly kontoWirdErstellt = computed(() =>
+    this.accountCreate()?.wirdErstellt() ?? false
+  );
 
   // Bindet den gemeinsamen Datenservice für die Benutzerkonten ein
   private readonly accountListData = inject(AccountListData);
@@ -51,6 +59,11 @@ export class Admin implements OnInit {
   // Diese Funktion wird aufgerufen, wenn ein Navigationsbutton oder eine Übersichtskarte angeklickt wird.
   // Der übergebene Bereich wird als aktiver Bereich gespeichert (dadurch wird automatisch der passende Inhalt angezeigt)
   bereichWechseln(bereich: string) {
+    // Verhindert einen Ansichtswechsel während der Kontoerstellung
+    if (this.kontoWirdErstellt()) {
+      return;
+    }
+
     this.aktiverBereich.set(bereich);
   }
 

@@ -16,40 +16,44 @@
         Dieses Prinzip gilt für alle folgenden Navigationsbuttons. -->
 
       <button type="button"
-              [class.active]="aktiverBereich() === 'uebersicht'"
-              (click)="bereichWechseln('uebersicht')">
+            [class.active]="aktiverBereich() === 'uebersicht'"
+            [disabled]="kontoWirdErstellt()"
+            (click)="bereichWechseln('uebersicht')">
         Übersicht
       </button>
 
       <button type="button"
-              [class.active]="aktiverBereich() === 'kontoanfragen'"
-              (click)="bereichWechseln('kontoanfragen')">
+            [class.active]="aktiverBereich() === 'kontoanfragen'"
+            [disabled]="kontoWirdErstellt()"
+            (click)="bereichWechseln('kontoanfragen')">
         Kontoanfragen
       </button>
 
       <button type="button"
-              [class.active]="aktiverBereich() === 'professoren'"
-              (click)="bereichWechseln('professoren')">
+            [class.active]="aktiverBereich() === 'professoren'"
+            [disabled]="kontoWirdErstellt()"
+            (click)="bereichWechseln('professoren')">
         Professor:innen
       </button>
 
       <button type="button"
-              [class.active]="aktiverBereich() === 'studierende'"
-              (click)="bereichWechseln('studierende')">
+           [class.active]="aktiverBereich() === 'studierende'"
+           (click)="bereichWechseln('studierende')">
         Studierende
       </button>
 
       <button type="button"
-              [class.active]="aktiverBereich() === 'konto-erstellen'"
-              (click)="bereichWechseln('konto-erstellen')">
+           [class.active]="aktiverBereich() === 'konto-erstellen'"
+           (click)="bereichWechseln('konto-erstellen')">
         Konto erstellen
       </button>
 
       <button type="button"
         [class.active]="aktiverBereich() === 'module'"
+        [disabled]="kontoWirdErstellt()"
         (click)="bereichWechseln('module')">
-  Module
-</button>
+          Module
+      </button>
 
     </nav>
   </aside>
