@@ -1828,3 +1828,199 @@ app-modules .voraussetzungen-bereich select option:checked {
     width: 100%;
   }
 }
+
+/* ==================== Modulaktionen ==================== */
+
+app-modules .modul-aktionen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+/* Löschen-Button im Light Mode */
+
+app-modules .modul-loeschen-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid #dc2626;
+  border-radius: 24px;
+  background: transparent;
+  color: #dc2626;
+  font-family: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+app-modules .modul-loeschen-button:hover:not(:disabled) {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+/* Löschen-Button im Dark Mode */
+
+.dark-mode app-modules .modul-loeschen-button {
+  color: #f87171;
+  border-color: #f87171;
+}
+
+.dark-mode app-modules .modul-loeschen-button:hover:not(:disabled) {
+  background-color: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+/* Deaktivierter Button */
+
+app-modules .modul-loeschen-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Darstellung auf kleinen Bildschirmen */
+
+@media (max-width: 768px) {
+  app-modules .modul-aktionen {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+/* ==================== Sicherheitsdialog Modul löschen ==================== */
+
+app-modules .loesch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+app-modules .loesch-dialog {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--border-color, #dddddd);
+  border-radius: 20px;
+  background: var(--card-background, #ffffff);
+  color: var(--text-color, #222222);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+app-modules .loesch-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+app-modules .loesch-kopf h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+app-modules .loesch-schliessen {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+app-modules .loesch-modul-info {
+  padding: 16px;
+  margin: 20px 0;
+  border: 1px solid var(--border-color, #dddddd);
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.07);
+}
+
+app-modules .loesch-modul-info p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--secondary-text-color, #64748b);
+}
+
+app-modules .loesch-warnung {
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+app-modules .loesch-fehler {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid #dc2626;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+app-modules .loesch-aktionen {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color, #dddddd);
+}
+
+app-modules .loesch-abbrechen,
+app-modules .loesch-bestaetigen {
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+app-modules .loesch-abbrechen {
+  border: 1px solid var(--border-color, #dddddd);
+  background: transparent;
+  color: inherit;
+}
+
+app-modules .loesch-bestaetigen {
+  border: 1px solid #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+app-modules .loesch-bestaetigen:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+app-modules .loesch-dialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Dark Mode */
+
+.dark-mode app-modules .loesch-warnung,
+.dark-mode app-modules .loesch-fehler {
+  color: #fca5a5;
+}
+
+/* Mobile Darstellung */
+
+@media (max-width: 480px) {
+  app-modules .loesch-dialog {
+    padding: 20px;
+  }
+
+  app-modules .loesch-aktionen button {
+    flex: 1;
+  }
+}
