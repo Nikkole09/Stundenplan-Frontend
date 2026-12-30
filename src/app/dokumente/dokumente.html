@@ -29,9 +29,15 @@
       <button type="button"
               [disabled]="fortschrittLaedt()"
               (click)="studienfortschrittHerunterladen()">
-        <!-- Ladekreis, solange die PDF geladen wird -->
+        <!-- Ladekreis beim Laden, sonst Download-Icon -->
         @if (fortschrittLaedt()) {
           <span class="ladekreis"></span>
+        } @else {
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"
+                  stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         }
         Herunterladen
       </button>
@@ -48,9 +54,15 @@
       <button type="button"
               [disabled]="semesterplanLaedt()"
               (click)="semesterplanHerunterladen()">
-        <!-- Ladekreis, solange die PDF geladen wird -->
+        <!-- Ladekreis beim Laden, sonst Download-Icon -->
         @if (semesterplanLaedt()) {
           <span class="ladekreis"></span>
+        } @else {
+          <svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16"
+                  stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         }
         Herunterladen
       </button>
@@ -73,6 +85,12 @@
       <a class="oeffnen-button"
          href="https://www.htw-berlin.de/fileadmin/HTW/Zentral/Rechtsstelle/Amtliche_Mitteilungsblaetter/2024/08_24.pdf"
          target="_blank" rel="noopener">
+        <!-- Icon: öffnet in einem neuen Tab -->
+        <svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         Öffnen
       </a>
     </div>
@@ -88,6 +106,12 @@
       <a class="oeffnen-button"
          href="https://fiw.htw-berlin.de/fileadmin/HTW/Zentral/Rechtsstelle/Amtliche_Mitteilungsblaetter/2014/17_14.pdf"
          target="_blank" rel="noopener">
+        <!-- Icon: öffnet in einem neuen Tab -->
+        <svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         Öffnen
       </a>
     </div>
@@ -103,6 +127,12 @@
       <a class="oeffnen-button"
          href="https://lsf.htw-berlin.de/qisserver/rds?state=modulBeschrGast&moduleParameter=modDescr&struct=auswahlBaum&navigation=Y&next=tree.vm&nextdir=qispos/modulBeschr/gast&nodeID=auswahlBaum|abschluss%3Aabschl%3D84|studiengang%3Astg%3D620&expand=0&lastState=modulBeschrGast"
          target="_blank" rel="noopener">
+        <!-- Icon: öffnet in einem neuen Tab -->
+        <svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         Öffnen
       </a>
     </div>
@@ -118,6 +148,12 @@
       <a class="oeffnen-button"
          href="https://lsf.htw-berlin.de"
          target="_blank" rel="noopener">
+        <!-- Icon: öffnet in einem neuen Tab -->
+        <svg class="button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         Öffnen
       </a>
     </div>
