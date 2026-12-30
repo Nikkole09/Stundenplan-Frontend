@@ -1,127 +1,230 @@
 <section class="statistik">
-    <!-- Überschrift der Seite. -->
-    <header class="seitenkopf">
-      <p class="eyebrow">Lehre</p>
-      <h1>Statistik</h1>
-      <p class="untertitel">Anonymisierte Auswertung · HTW Berlin</p>
-    </header>
-  
-    <p class="anonym-hinweis">
-      Anonym: keine Namen, keine Einzelnoten.
-    </p>
-  
-    
-    <div class="auswahl">
-      <div>
-        <label for="kohorte">Kohorte</label>
-        <select id="kohorte" #kohortenAuswahl
-                (change)="ladeStatistik(kohortenAuswahl.value)">
-          <option>WiSe 2026/27</option>
-          <option selected>WiSe 2025/26</option>
-          <option>WiSe 2024/25</option>
-          <option>WiSe 2023/24</option>
-          <option>WiSe 2022/23</option>
-          <option>WiSe 2021/22</option>
-          <option>WiSe 2020/21</option>
-        </select>
-      </div>
-    </div>  
-    
-    <div class="uebersicht">
-      <!-- Zeigt den durchschnittlichen Fortschritt der Kohorte. -->
-      <article class="fortschritt-box">
-        <h2>Durchschnittlicher Studienfortschritt</h2>
-        @if (statistik(); as daten) {
-          <p class="gesamtwert">{{ daten.durchschnittFortschritt }}<span>%</span></p>
+  <!-- Überschrift der Seite. -->
+  <header class="seitenkopf">
+    <p class="eyebrow">Lehre</p>
+    <h1>Statistik</h1>
+    <p class="untertitel">Anonymisierte Auswertung · HTW Berlin</p>
+  </header>
 
-          <div class="gesamtbalken" aria-hidden="true">
-            <span [style.width.%]="daten.durchschnittFortschritt"></span>
+  <p class="anonym-hinweis">
+    Anonym: keine Namen, keine Einzelnoten.
+  </p>
+
+
+  <div class="auswahl">
+    <div>
+      <label for="kohorte">Kohorte</label>
+      <select id="kohorte" #kohortenAuswahl (change)="ladeStatistik(kohortenAuswahl.value)">
+        <option>WiSe 2026/27</option>
+        <option selected>WiSe 2025/26</option>
+        <option>WiSe 2024/25</option>
+        <option>WiSe 2023/24</option>
+        <option>WiSe 2022/23</option>
+        <option>WiSe 2021/22</option>
+        <option>WiSe 2020/21</option>
+      </select>
+    </div>
+    <!-- Allgemeine Statistik als PDF herunterladen -->
+    @if (statistik() && istProfessor()) {
+    <button type="button" class="pdf-button" [disabled]="pdfWirdErstellt()" [attr.aria-busy]="pdfWirdErstellt()"
+      (click)="statistikPdfHerunterladen()">
+
+      @if (pdfWirdErstellt()) {
+      <span class="ladekreis" aria-hidden="true"></span>
+      PDF wird erstellt …
+      } @else {
+      Als PDF herunterladen
+      }
+
+    </button>
+    }
+  </div>
+  <!-- Fehlermeldung beim PDF-Download -->
+  @if (pdfFehler()) {
+  <p class="pdf-fehler" role="alert">
+    {{ pdfFehler() }}
+  </p>
+  }
+
+  <div class="uebersicht">
+    <!-- Zeigt den durchschnittlichen Fortschritt der Kohorte. -->
+    <article class="fortschritt-box">
+      <h2>Durchschnittlicher Studienfortschritt</h2>
+      @if (statistik(); as daten) {
+      <p class="gesamtwert">{{ prozent.format(daten.durchschnittFortschritt) }}<span>%</span></p>
+
+      <div class="gesamtbalken" aria-hidden="true">
+        <span [style.width.%]="daten.durchschnittFortschritt"></span>
+      </div>
+
+      <p class="box-hinweis">Über alle Semester der Kohorte {{ daten.kohorte }}</p>
+      } @else if (fehlermeldung()) {
+      <p>{{ fehlermeldung() }}</p>
+      } @else {
+      <p>Statistik wird geladen …</p>
+      }
+    </article>
+
+    <!-- Die Balkenhöhe entspricht dem Prozentwert. -->
+    <article class="diagramm-box">
+      <h2>Fortschritt je Semester</h2>
+
+      @if (statistik(); as daten) {
+      @if (daten.semesterListe.length > 0) {
+      <div class="legende">
+        <span><i class="farbe"></i>Fortschritt</span>
+        <span><i class="muster"></i>Bestandene Kurse</span>
+      </div>
+
+      <div class="diagramm" aria-hidden="true">
+        @for (semester of daten.semesterListe; track semester.semester) {
+        <div class="balkengruppe">
+          <div class="balkenpaar">
+            <div class="balken farbe" [style.height.%]="semester.fortschritt">
+              <span>{{ prozent.format(semester.fortschritt) }}</span>
+            </div>
+            <div class="balken muster" [style.height.%]="semester.bestandeneKurse">
+              <span>{{ prozent.format(semester.bestandeneKurse) }}</span>
+            </div>
           </div>
+          <p>{{ semester.semester }}. Sem.</p>
+        </div>
+        }
+      </div>
+      } @else {
+      <p>Für diesen Jahrgang liegen keine Semesterwerte vor.</p>
+      }
+      }
+    </article>
+  </div>
 
-          <p class="box-hinweis">Über alle Semester der Kohorte {{ daten.kohorte }}</p>
-        } @else if (fehlermeldung()) {
-          <p>{{ fehlermeldung() }}</p>
-        } @else {
-          <p>Statistik wird geladen …</p>
-        }
-      </article>
-  
-      <!-- Die Balkenhöhe entspricht dem Prozentwert. -->
-      <article class="diagramm-box">
-        <h2>Fortschritt je Semester</h2>
-      
-        @if (statistik(); as daten) {
-          @if (daten.semesterListe.length > 0) {
-            <div class="legende">
-              <span><i class="farbe"></i>Fortschritt</span>
-              <span><i class="muster"></i>Bestandene Kurse</span>
-            </div>
-      
-            <div class="diagramm" aria-hidden="true">
-              @for (semester of daten.semesterListe; track semester.semester) {
-                <div class="balkengruppe">
-                  <div class="balkenpaar">
-                    <div class="balken farbe" [style.height.%]="semester.fortschritt">
-                      <span>{{ semester.fortschritt }}</span>
-                    </div>
-                    <div class="balken muster" [style.height.%]="semester.bestandeneKurse">
-                      <span>{{ semester.bestandeneKurse }}</span>
-                    </div>
-                  </div>
-                  <p>{{ semester.semester }}. Sem.</p>
-                </div>
+
+  <div class="tabelle-box">
+    <div class="tabellenkopf">
+      <h2>Semester im Vergleich</h2>
+      <p class="kleiner-text">Werte in Prozent · Personen als Anzahl</p>
+    </div>
+
+    <div class="tabelle-scroll">
+      <table>
+        <caption class="nur-vorlesbar">
+          Semesterstatistik der ausgewählten Kohorte </caption>
+        <thead>
+          <tr>
+            <th scope="col">Semester</th>
+            <th scope="col">Fortschritt (%)</th>
+            <th scope="col">Bestandene Kurse (%)</th>
+            <th scope="col">Personen</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (statistik(); as daten) {
+          @for (semester of daten.semesterListe; track semester.semester) {
+          <tr [class.auffaellig]="auffaelligeSemester().includes(semester.semester)">
+            <th scope="row">
+              {{ semester.semester }}. Semester
+              @if (auffaelligeSemester().includes(semester.semester)) {
+              <p class="semester-hinweis">Kurs anpassen?</p>
               }
-            </div>
-          } @else {
-            <p>Für diesen Jahrgang liegen keine Semesterwerte vor.</p>
+            </th>
+            <td>{{ prozent.format(semester.fortschritt) }} %</td>
+            <td>{{ prozent.format(semester.bestandeneKurse) }} %</td>
+            <td>{{ semester.personen }}</td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="4">Für diesen Jahrgang liegen keine Semesterwerte vor.</td>
+          </tr>
           }
-        }
-      </article>
+          }
+        </tbody>
+      </table>
     </div>
-  
-    
-    <div class="tabelle-box">
-      <div class="tabellenkopf">
-        <h2>Semester im Vergleich</h2>
-        <p class="kleiner-text">Werte in Prozent · Personen als Anzahl</p>
-      </div>
-  
-      <div class="tabelle-scroll">
-        <table>
-          <caption class="nur-vorlesbar">
-            Semesterstatistik der ausgewählten Kohorte          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Semester</th>
-              <th scope="col">Fortschritt (%)</th>
-              <th scope="col">Bestandene Kurse (%)</th>
-              <th scope="col">Personen</th>
-            </tr>
-          </thead>
-          <tbody>
-            @if (statistik(); as daten) {
-              @for (semester of daten.semesterListe; track semester.semester) {
-                <tr [class.auffaellig]="auffaelligeSemester().includes(semester.semester)">                 
-                  <th scope="row">
-                  {{ semester.semester }}. Semester
-                  @if (auffaelligeSemester().includes(semester.semester)) {
-                    <p class="semester-hinweis">Kurs anpassen?</p>
-                  }
-                </th>
-                <td>{{ semester.fortschritt }} %</td>
-                <td>{{ semester.bestandeneKurse }} %</td>
-                <td>{{ semester.personen }}</td>
-              </tr>
-              } @empty {
-                <tr>
-                  <td colspan="4">Für diesen Jahrgang liegen keine Semesterwerte vor.</td>
-                </tr>
-              }
+  </div>
+  @if (istProfessor()) {
+  <div class="tabelle-box">
+    <div class="tabellenkopf">
+      <h2>Modulstatistik</h2>
+
+      <div class="auswahl">
+
+        <!-- Studienordnung auswählen -->
+        <div>
+          <label for="stupo">Studienordnung</label>
+          <select id="stupo" #stupo [value]="studienordnungId()" [disabled]="moduleWerdenGeladen()"
+            (change)="studienordnungId.set(+stupo.value); ladeModulstatistik()">
+
+            @for (ordnung of studienordnungen; track ordnung.id) {
+            <option [value]="ordnung.id">
+              {{ ordnung.kennung }}
+            </option>
             }
-          </tbody>
-        </table>
+          </select>
+        </div>
+
+        <!-- Fachsemester auswählen -->
+        <div>
+          <label for="fachsemester">Fachsemester</label>
+          <select id="fachsemester" #semesterAuswahl [disabled]="moduleWerdenGeladen()"
+            (change)="fachsemester.set(+semesterAuswahl.value || undefined); ladeModulstatistik()">
+
+            <option value="">Alle Semester (1–3)</option>
+            <option value="1">1. Semester</option>
+            <option value="2">2. Semester</option>
+            <option value="3">3. Semester</option>
+          </select>
+        </div>
       </div>
     </div>
-  </section>
-  
-     
+    <!-- Zeigt die Modulstatistik an -->
+    @if (moduleWerdenGeladen()) {
+    <p class="daten-hinweis">Modulstatistik wird geladen …</p>
+    } @else if (modulFehler()) {
+    <p class="pdf-fehler">{{ modulFehler() }}</p>
+    } @else {
+    <div class="tabelle-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Modulnummer</th>
+            <th>Modulname</th>
+            <th>Bestanden</th>
+            <th>Durchschnittsnote</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (modul of module(); track modul.nummer) {
+
+          <!-- Module nach Fachsemester gruppieren -->
+          @if ($first || module()[$index - 1].semester !== modul.semester) {
+          <tr>
+            <th colspan="4">
+              {{ modul.semester }}. Fachsemester
+            </th>
+          </tr>
+          }
+
+          <tr>
+            <td>{{ modul.nummer }}</td>
+            <td>{{ modul.name }}</td>
+            <td>{{ modul.anzahlBestanden }}</td>
+            <td>
+              {{ modul.durchschnittsnote === null
+              ? '-'
+              : prozent.format(modul.durchschnittsnote) }}
+            </td>
+          </tr>
+
+          } @empty {
+          <tr>
+            <td colspan="4">Noch keine Daten vorhanden</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+  }
+</section>
