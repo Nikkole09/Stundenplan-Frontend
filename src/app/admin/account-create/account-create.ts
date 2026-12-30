@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { AccountCreateData } from './account-create-data';
+import { AccountListData } from '../account-list/account-list-data';
 
 /**
  * Funktion:
@@ -26,6 +27,9 @@ export class AccountCreate {
 
   // Service zur Kommunikation mit dem Backend
   private readonly accountCreateData = inject(AccountCreateData);
+
+  // Gemeinsamer Datenservice für Kontenlisten und Dashboard
+  private readonly accountListData = inject(AccountListData);
 
   // Ermöglicht das Beenden laufender Abonnements beim Verlassen der Komponente
   private readonly destroyRef = inject(DestroyRef);
@@ -111,9 +115,12 @@ export class AccountCreate {
           // Initialpasswort aus der Backend-Antwort anzeigen
           this.initialpasswort.set(antwort.initialPassword);
 
-          // Eingabefelder nach erfolgreicher Kontoerstellung leeren
+                    // Eingabefelder nach erfolgreicher Kontoerstellung leeren
           this.name = '';
           this.email = '';
+
+          // Kontenlisten und Dashboard nach erfolgreicher Erstellung aktualisieren
+          this.accountListData.kontenLaden(true);
         },
                 error: (fehler: HttpErrorResponse) => {
           this.httpFehlerBehandeln(fehler);
