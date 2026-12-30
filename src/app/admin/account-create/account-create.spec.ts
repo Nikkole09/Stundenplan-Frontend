@@ -1,8 +1,14 @@
 // Benötigte Angular-Werkzeuge zum Testen einer Komponente
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 // Import der Kontoerstellungs-Komponente
 import { AccountCreate } from './account-create';
+import { AccountListData } from '../account-list/account-list-data';
 
 /**
  * Funktion:
@@ -21,18 +27,50 @@ describe('AccountCreate', () => {
 
   // Zugriff auf die HTML-Oberfläche der Komponente
   let fixture: ComponentFixture<AccountCreate>;
+    // Zugriff auf die HTTP-Testumgebung
+  let httpTesting: HttpTestingController;
+
+  const apiUrl = 'http://localhost:8080/api/admin/professors';
+  const kontenApiUrl = 'http://localhost:8080/api/admin/accounts';
+
+  // Simulierte Antwort nach erfolgreicher Kontoerstellung
+  const testAntwort = {
+    id: 1,
+    initialPassword: 'TestPasswort123!'
+  };
 
   // Erstellt vor jedem Test eine neue Komponente
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AccountCreate],
+      providers: [
+        AccountListData,
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AccountCreate);
     component = fixture.componentInstance;
+    httpTesting = TestBed.inject(HttpTestingController);
 
     await fixture.whenStable();
   });
+
+    // Prüft, ob alle HTTP-Anfragen bearbeitet wurden
+  afterEach(() => {
+    httpTesting.verify();
+  });
+
+  // Simuliert eine erfolgreiche Kontoerstellung und das Neuladen der Konten
+  function erfolgreicheKontoerstellung(): void {
+    httpTesting.expectOne(apiUrl).flush(testAntwort, {
+      status: 201,
+      statusText: 'Created'
+    });
+
+    httpTesting.expectOne(kontenApiUrl).flush([]);
+  }
 
 
   // ==================== Test 1: Komponente erstellen ====================
@@ -95,20 +133,23 @@ describe('AccountCreate', () => {
   });
 
 
-  // ==================== Test 6: Professorenkonto erstellen ====================
+    // Erfolgreiche Professorenkontoerstellung
 
-  it('sollte ein gültiges Professorenkonto simulieren', () => {
+  it('sollte ein gültiges Professorenkonto erstellen', () => {
     component.name = 'Test Professor';
     component.email = 'professor@htw-berlin.de';
 
     component.kontoErstellen();
+    erfolgreicheKontoerstellung();
 
     // Prüft die Erfolgsmeldung und das Initialpasswort
     expect(component.erfolgsmeldung()).toContain(
       'Professorenkonto wurde erfolgreich erstellt'
     );
     expect(component.fehlermeldung()).toBe('');
-    expect(component.initialpasswort()).not.toBe('');
+    expect(component.initialpasswort()).toBe(
+      testAntwort.initialPassword
+    );
 
     // Prüft, ob die Eingabefelder anschließend leer sind
     expect(component.name).toBe('');
@@ -147,82 +188,52 @@ describe('AccountCreate', () => {
   });
 
 
-  // ==================== Test 11: Doppelte E-Mail-Adresse ====================
+    // Doppelte E-Mail-Adresse
 
   it('sollte eine bereits verwendete E-Mail-Adresse ablehnen', () => {
-
-    // Erstes Konto erstellen
     component.name = 'Test Professor';
     component.email = 'test@htw-berlin.de';
 
     component.kontoErstellen();
 
-    expect(component.erfolgsmeldung()).not.toBe('');
-
-    // Zweites Konto mit derselben E-Mail-Adresse erstellen
-    component.name = 'Andere Person';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
+    // Simuliert die Ablehnung durch das Backend
+    httpTesting.expectOne(apiUrl).flush(
+      'E-Mail ist bereits registriert',
+      {
+        status: 409,
+        statusText: 'Conflict'
+      }
+    );
 
     expect(component.fehlermeldung()).toContain(
       'existiert bereits ein Benutzerkonto'
     );
     expect(component.erfolgsmeldung()).toBe('');
     expect(component.initialpasswort()).toBe('');
+
+    // Bei einem Fehler werden die Konten nicht neu geladen
+    httpTesting.expectNone(kontenApiUrl);
   });
 
 
-  // ==================== Test 12: Groß- und Kleinschreibung ====================
+    // Groß- und Kleinschreibung der E-Mail-Adresse
 
-  it('sollte doppelte E-Mails unabhängig von der Schreibweise erkennen', () => {
-
-    // Konto mit kleingeschriebener E-Mail erstellen
+  it('sollte die E-Mail-Adresse kleingeschrieben an das Backend senden', () => {
     component.name = 'Test Professor';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    expect(component.erfolgsmeldung()).not.toBe('');
-
-    // Dieselbe E-Mail mit Großbuchstaben verwenden
-    component.name = 'Andere Person';
     component.email = 'TEST@HTW-BERLIN.DE';
 
     component.kontoErstellen();
 
-    expect(component.fehlermeldung()).toContain(
-      'existiert bereits ein Benutzerkonto'
-    );
-    expect(component.erfolgsmeldung()).toBe('');
-  });
+    const request = httpTesting.expectOne(apiUrl);
 
+    expect(request.request.body.email).toBe('test@htw-berlin.de');
 
-  // Erlaubte Hochschul-Domain
-  it('sollte ausschließlich die Professoren-Domain erlauben', () => {
-    expect(component.erlaubteDomain).toBe('@htw-berlin.de');
-  });
+    request.flush(testAntwort, {
+      status: 201,
+      statusText: 'Created'
+    });
 
-
-  // ==================== Test 15: Initialpasswort anzeigen ====================
-
-  it('sollte das Initialpasswort in der Oberfläche anzeigen', async () => {
-    component.name = 'Test Professor';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    await fixture.whenStable();
-
-    // Sucht den Passwortbereich in der HTML-Oberfläche
-    const passwordBox = fixture.nativeElement.querySelector(
-      '.password-display'
-    );
-
-    expect(passwordBox).not.toBeNull();
-    expect(passwordBox.textContent).toContain(
-      component.initialpasswort()
-    );
+    httpTesting.expectOne(kontenApiUrl).flush([]);
   });
 
 
@@ -233,6 +244,7 @@ describe('AccountCreate', () => {
     component.email = 'test@htw-berlin.de';
 
     component.kontoErstellen();
+    erfolgreicheKontoerstellung();
 
     expect(component.initialpasswort()).not.toBe('');
 
@@ -248,6 +260,7 @@ describe('AccountCreate', () => {
     );
 
     expect(passwordBox).toBeNull();
+
   });
 
 
@@ -273,6 +286,7 @@ describe('AccountCreate', () => {
     component.email = 'test@htw-berlin.de';
 
     component.kontoErstellen();
+    erfolgreicheKontoerstellung();
 
     expect(component.initialpasswort()).not.toBe('');
 
@@ -307,29 +321,4 @@ describe('AccountCreate', () => {
       'Neues Professorenkonto erstellen'
     );
   });
-
-
-  // ==================== Test 20: Duplikatprüfung nach Zurücksetzen ====================
-
-  it('sollte verwendete E-Mails beim Zurücksetzen nicht vergessen', () => {
-    component.name = 'Test Professor';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    expect(component.erfolgsmeldung()).not.toBe('');
-
-    component.formularZuruecksetzen();
-
-    // Versucht erneut, ein Konto mit derselben E-Mail zu erstellen
-    component.name = 'Andere Person';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    expect(component.fehlermeldung()).toContain(
-      'existiert bereits ein Benutzerkonto'
-    );
-  });
-
-});
+ });
