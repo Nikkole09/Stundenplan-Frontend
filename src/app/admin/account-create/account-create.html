@@ -34,6 +34,7 @@
           type="text"
           name="name"
           [(ngModel)]="name"
+          [disabled]="wirdErstellt()"
           (ngModelChange)="meldungenZuruecksetzen()"
           placeholder="Vor- und Nachname"
           autocomplete="off"
@@ -54,6 +55,7 @@
           type="email"
           name="email"
           [(ngModel)]="email"
+          [disabled]="wirdErstellt()"
           (ngModelChange)="meldungenZuruecksetzen()"
           [placeholder]="'name' + erlaubteDomain"
           autocomplete="off"
@@ -80,21 +82,30 @@
         <button
           type="button"
           class="secondary-button"
+          [disabled]="wirdErstellt()"
           (click)="formularZuruecksetzen()">
           Zurücksetzen
         </button>
 
         <button
           type="submit"
-          class="primary-button">
-          Konto erstellen
+          class="primary-button"
+          [disabled]="wirdErstellt()">
+          {{ wirdErstellt() ? 'Wird erstellt …' : 'Konto erstellen' }}
         </button>
 
       </div>
 
     </form>
 
-    <!-- Fehlermeldung bei ungültigen Eingaben -->
+    <!-- Hinweis während der laufenden Kontoerstellung -->
+    @if (wirdErstellt()) {
+      <div class="message loading-message" role="status">
+        <p>Das Professorenkonto wird erstellt. Bitte warte einen Moment.</p>
+      </div>
+    }
+
+    <!-- Fehlermeldung bei ungültigen Eingaben oder Backend-Fehlern -->
     @if (fehlermeldung()) {
 
       <div class="message error-message" role="alert">
@@ -121,24 +132,20 @@
 
         <h3>Initialpasswort</h3>
 
-        <p>
+         <p>
           Dieses Passwort wird nur einmalig angezeigt.
-          Bitte übermittle es der entsprechenden Person
+          Bitte sichere es, bevor du diese Ansicht verlässt,
+          und übermittle es der entsprechenden Person
           auf einem sicheren Weg.
         </p>
 
-        <!-- Anzeige des vom Backend später gelieferten Passworts -->
+        <!-- Anzeige des vom Backend gelieferten Initialpassworts -->
         <div class="password-display">
           {{ initialpasswort() }}
         </div>
 
         <p class="password-hint">
           Beim ersten Login muss das Initialpasswort geändert werden.
-        </p>
-
-        <!-- Hinweis während der Entwicklung ohne Backend -->
-        <p class="simulation-hint">
-          Hinweis: Dies ist ein Beispielpasswort für die Simulation.
         </p>
 
         <button

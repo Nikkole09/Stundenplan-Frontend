@@ -86,15 +86,19 @@
 }
 
 /* Hervorhebung beim Anklicken eines Eingabefeldes */
-
 .form-group input:focus {
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* Hinweis auf die erlaubte E-Mail-Endung */
+/* Darstellung deaktivierter Eingabefelder */
+.form-group input:disabled {
+  background-color: #f1f5f9;
+  cursor: not-allowed;
+}
 
+/* Hinweis auf die erlaubte E-Mail-Endung */
 .email-hint {
   font-size: 13px;
   line-height: 1.5;
@@ -150,7 +154,7 @@
   color: #ffffff;
 }
 
-.primary-button:hover {
+.primary-button:hover:not(:disabled) {
   background-color: #1d4ed8;
 }
 
@@ -162,8 +166,15 @@
   color: #374151;
 }
 
-.secondary-button:hover {
+.secondary-button:hover:not(:disabled) {
   background-color: #f1f5f9;
+}
+
+/* Darstellung deaktivierter Buttons */
+.primary-button:disabled,
+.secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Sichtbarer Fokus bei Bedienung mit der Tastatur */
@@ -213,6 +224,13 @@
   color: #991b1b;
 }
 
+/* Meldung während der laufenden Kontoerstellung */
+.loading-message {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
 
 /* =========================================
    Anzeige des Initialpassworts
@@ -258,12 +276,6 @@
 .password-box .password-hint {
   font-weight: 600;
 }
-
-.password-box .simulation-hint {
-  font-size: 13px;
-  font-style: italic;
-}
-
 
 /* =========================================
    Anpassung für kleinere Bildschirme

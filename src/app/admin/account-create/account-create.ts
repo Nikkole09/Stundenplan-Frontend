@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { AccountCreateData } from './account-create-data';
@@ -114,12 +115,52 @@ export class AccountCreate {
           this.name = '';
           this.email = '';
         },
-        error: () => {
-          this.fehlermeldung.set(
-            'Das Professorenkonto konnte nicht erstellt werden.'
-          );
+                error: (fehler: HttpErrorResponse) => {
+          this.httpFehlerBehandeln(fehler);
         }
-      });
+    });
+  }
+
+  /**
+   * Zeigt abhängig vom HTTP-Status eine verständliche Fehlermeldung an.
+   */
+  private httpFehlerBehandeln(fehler: HttpErrorResponse): void {
+    switch (fehler.status) {
+      case 400:
+        this.fehlermeldung.set(
+          'Bitte überprüfe deine Eingaben.'
+        );
+        break;
+
+      case 401:
+        this.fehlermeldung.set(
+          'Deine Sitzung ist ungültig oder abgelaufen. Bitte melde dich erneut an.'
+        );
+        break;
+
+      case 403:
+        this.fehlermeldung.set(
+          'Du hast keine Berechtigung, Professorenkonten zu erstellen.'
+        );
+        break;
+
+      case 409:
+        this.fehlermeldung.set(
+          'Für diese E-Mail-Adresse existiert bereits ein Benutzerkonto.'
+        );
+        break;
+
+      case 0:
+        this.fehlermeldung.set(
+          'Das Backend ist momentan nicht erreichbar.'
+        );
+        break;
+
+      default:
+        this.fehlermeldung.set(
+          'Das Professorenkonto konnte nicht erstellt werden. Bitte versuche es später erneut.'
+        );
+    }
   }
 
   /**
