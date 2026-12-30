@@ -1,12 +1,15 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { AccountCreateData } from './account-create-data';
 
 /**
  * Funktion:
  * Formular zur manuellen Erstellung von Professorenkonten
  * durch eine Administratorin.
  *
- * Die Kontoerstellung wird vorerst ohne Backend simuliert.
+ * Die Kontoerstellung erfolgt über das Backend.
  *
  * @author Nicole Eisner
  */
@@ -17,7 +20,14 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './account-create.css',
   templateUrl: './account-create.html',
 })
+
 export class AccountCreate {
+
+  // Service zur Kommunikation mit dem Backend
+  private readonly accountCreateData = inject(AccountCreateData);
+
+  // Ermöglicht das Beenden laufender Abonnements beim Verlassen der Komponente
+  private readonly destroyRef = inject(DestroyRef);
 
   // Eingabedaten des Formulars
   name = '';
@@ -30,22 +40,25 @@ export class AccountCreate {
   // Einmalige Anzeige des generierten Initialpassworts
   initialpasswort = signal('');
 
-  // Bereits verwendete E-Mail-Adressen für die Simulation
-  // Später übernimmt das Backend diese Überprüfung
-  private verwendeteEmails = new Set<string>();
+  // Zeigt an, ob gerade ein Professorenkonto erstellt wird
+  wirdErstellt = signal(false);
 
   // Erlaubte Hochschul-Domain für Professorenkonten
   readonly erlaubteDomain = '@htw-berlin.de';
 
-  /**
-   * Überprüft die Formulareingaben und simuliert
-   * die Erstellung eines neuen Professorenkontos.
+    /**
+   * Überprüft die Formulareingaben und erstellt
+   * ein neues Professorenkonto über das Backend.
    */
   kontoErstellen(): void {
 
+    // Mehrfaches Absenden während einer laufenden Anfrage verhindern
+    if (this.wirdErstellt()) {
+      return;
+    }
+
     // Vorherige Meldungen und Initialpasswort zurücksetzen
     this.meldungenZuruecksetzen();
-
     // Leerzeichen entfernen und E-Mail vereinheitlichen
     const name = this.name.trim();
     const email = this.email.trim().toLowerCase();
@@ -76,29 +89,37 @@ export class AccountCreate {
       return;
     }
 
-    // Prüfen, ob die E-Mail-Adresse bereits verwendet wurde
-    if (this.verwendeteEmails.has(email)) {
-      this.fehlermeldung.set(
-        'Für diese E-Mail-Adresse existiert bereits ein Benutzerkonto.'
-      );
-      return;
-    }
+        // Laufende Kontoerstellung kennzeichnen
+    this.wirdErstellt.set(true);
 
-        // Professorenkontoerstellung vorerst ohne Backend simulieren
-    this.erfolgsmeldung.set(
-      'Professorenkonto wurde erfolgreich erstellt (Simulation).'
-    );
+    // Professorenkonto über das Backend erstellen
+    this.accountCreateData.professorenkontoErstellen({
+      name,
+      email
+    })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.wirdErstellt.set(false))
+      )
+      .subscribe({
+        next: (antwort) => {
+          this.erfolgsmeldung.set(
+            'Professorenkonto wurde erfolgreich erstellt.'
+          );
 
-    // Beispielpasswort ausschließlich zum Testen der Oberfläche
-    // Später wird das tatsächliche Passwort vom Backend geliefert
-    this.initialpasswort.set('DemoPasswort123!');
+          // Initialpasswort aus der Backend-Antwort anzeigen
+          this.initialpasswort.set(antwort.initialPassword);
 
-    // E-Mail-Adresse für die simulierte Duplikatprüfung merken
-    this.verwendeteEmails.add(email);
-
-    // Eingabefelder nach erfolgreicher Kontoerstellung leeren
-    this.name = '';
-    this.email = '';
+          // Eingabefelder nach erfolgreicher Kontoerstellung leeren
+          this.name = '';
+          this.email = '';
+        },
+        error: () => {
+          this.fehlermeldung.set(
+            'Das Professorenkonto konnte nicht erstellt werden.'
+          );
+        }
+      });
   }
 
   /**
@@ -110,11 +131,14 @@ export class AccountCreate {
     this.initialpasswort.set('');
   }
 
-    /**
+  /**
    * Setzt das Formular auf den Anfangszustand zurück.
-   * Bereits verwendete E-Mail-Adressen bleiben erhalten.
    */
   formularZuruecksetzen(): void {
+    if (this.wirdErstellt()) {
+      return;
+    }
+
     this.name = '';
     this.email = '';
     this.meldungenZuruecksetzen();
@@ -126,5 +150,5 @@ export class AccountCreate {
   initialpasswortAusblenden(): void {
     this.initialpasswort.set('');
   }
-
+  
 }
