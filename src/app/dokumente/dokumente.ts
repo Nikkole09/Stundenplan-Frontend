@@ -3,6 +3,9 @@ import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { DokumenteApiService } from '../core/services/dokumente-api.service';
+import { DashboardHeader } from '../pages/dashboard/dashboard-header/dashboard-header';
+import { DashboardApiService } from '../core/services/dashboard-api.service';
+import { DashboardUser } from '../models/dashboard.model';
 
 /**
  * Seite mit den Dokumenten.
@@ -11,13 +14,26 @@ import { DokumenteApiService } from '../core/services/dokumente-api.service';
  */
 @Component({
   selector: 'app-dokumente',
+  standalone: true,
   templateUrl: './dokumente.html',
-  styleUrl: './dokumente.css'
+  styleUrl: './dokumente.css',
+  imports: [DashboardHeader]
 })
 export class DokumenteSeite {
 
   // Service, der die PDFs vom Backend holt
   private readonly dokumenteApi = inject(DokumenteApiService);
+
+  // Holt die User-Daten für den Header mit Name und Profilbild
+  private readonly dashboardApi = inject(DashboardApiService);
+  readonly user = signal<DashboardUser | null>(null);
+
+  ngOnInit(): void {
+    this.dashboardApi.getDashboard().subscribe({
+      next: (dashboard) => this.user.set(dashboard.user),
+      error: () => this.user.set(null)
+    });
+  }
 
   // Für den Zurück-Button
   private readonly location = inject(Location);
@@ -31,8 +47,7 @@ export class DokumenteSeite {
   readonly fortschrittLaedt = signal(false);
   readonly semesterplanLaedt = signal(false);
 
-  // Wird aufgerufen, wenn man beim Studienfortschritt
-  // auf Herunterladen klickt
+  // Wird aufgerufen, wenn man beim Studienfortschritt auf Herunterladen klickt
   studienfortschrittHerunterladen(): void {
 
     // Nicht zweimal gleichzeitig herunterladen
