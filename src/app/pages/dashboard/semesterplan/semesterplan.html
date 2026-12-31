@@ -180,6 +180,7 @@
             @for (modul of s.modules; track modul.id) {
             <div
                 class="planned-module-row"
+                [id]="'plan-modul-' + modul.id"
                 [class.dragging]="gezogeneModulId === modul.id"
                 [class.drop-before]="ablageModulId === modul.id && !ablageDanach"
                 [class.drop-after]="ablageModulId === modul.id && ablageDanach"
@@ -227,6 +228,8 @@
                 class="semesterplan-module"
                 [modul]="modul"
                 [readOnly]="true"
+                [planungshinweise]="planungshinweise(s.semesterNr, modul.id)"
+                (planungshinweisAngeklickt)="scrollZuKonflikt(modul.id)"
               >
               <button
                 plan-aktionen
@@ -282,6 +285,119 @@
         </p>
       }
     </section>
+    <section
+  class="conflicts"
+  aria-labelledby="conflict-heading"
+>
+  <h2
+    class="modules-title"
+    id="conflict-heading"
+  >
+    Planungshinweise
+  </h2>
+
+  <p class="modules-description">
+    Die Prüfung berücksichtigt tatsächliche Leistungen
+    und Module aus früheren geplanten Semestern.
+  </p>
+
+  @if (pruefungLaeuft) {
+    <div
+      class="conflict-box conflict-neutral"
+      role="status"
+    >
+      Semesterplan wird überprüft …
+    </div>
+
+  } @else if (pruefErgebnis === null) {
+    <div
+      class="conflict-box conflict-neutral"
+      role="status"
+    >
+      Die Planungsprüfung ist momentan nicht verfügbar.
+    </div>
+
+  } @else if (planungskonflikte.length === 0) {
+    <div class="conflict-box good" role="status">
+      <div class="conflict-top">
+        <span class="conflict-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m7 12 3 3 7-7"/>
+          </svg>
+        </span>
+
+        Keine Planungskonflikte vorhanden
+      </div>
+    </div>
+
+  } @else {
+    <div class="conflict-box">
+      <div class="conflict-top">
+        <span class="conflict-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.3 4.4 2.8 18a1.8 1.8 0 0 0 1.6 2.7h15.2a1.8 1.8 0 0 0 1.6-2.7L13.7 4.4a1.8 1.8 0 0 0-3.4 0Z"/>
+            <path d="M12 9v5m0 3h.01"/>
+          </svg>
+        </span>
+
+        {{ planungskonflikte.length }}
+
+        {{ planungskonflikte.length === 1
+          ? 'Modul mit Planungshinweisen'
+          : 'Module mit Planungshinweisen'
+        }}
+      </div>
+
+      <p class="conflict-sub">
+        Du kannst deinen Semesterplan trotzdem speichern.
+      </p>
+
+      @for (k of planungskonflikte; track k.modul.id) {
+        <div
+          class="conflict-item"
+          [id]="'planungskonflikt-' + k.modul.id"
+          tabindex="-1"
+        >
+          <span class="warning-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.3 4.4 2.8 18a1.8 1.8 0 0 0 1.6 2.7h15.2a1.8 1.8 0 0 0 1.6-2.7L13.7 4.4a1.8 1.8 0 0 0-3.4 0Z"/>
+              <path d="M12 9v5m0 3h.01"/>
+            </svg>
+          </span>
+
+          <div>
+            <strong>
+              <button
+              type="button"
+              class="conflict-module-link"
+              (click)="scrollZuModul(k.modul.id)"
+            >
+              {{ k.modul.name }}
+              <span class="conflict-nummer">
+                · {{ k.modul.nummer }}
+              </span>
+            </button>
+            </strong>
+
+            <ul class="conflict-reasons">
+              @for (h of k.hinweise; track $index) {
+                <li>
+                  <b>{{ hinweisBezeichnung(h.typ) }}:</b>
+                  {{ h.beschreibung }}
+                </li>
+              }
+            </ul>
+          </div>
+
+          <span class="conflict-sem">
+            {{ k.semesterNr }}. Semester
+          </span>
+        </div>
+      }
+    </div>
+  }
+</section>
   }
 </main>
 
@@ -322,6 +438,21 @@
       autofocus
     />
 
+      <p class="dialog-info">
+        Gelbe Hinweise zeigen mögliche Planungskonflikte.
+        Du kannst diese Module trotzdem einplanen.
+      </p>
+
+      @if (pruefungLaeuft) {
+        <p class="dialog-info" role="status">
+          Planungshinweise werden geladen …
+        </p>
+      } @else if (pruefErgebnis === null) {
+        <p class="dialog-info" role="status">
+          Planungsprüfung momentan nicht verfügbar.
+        </p>
+      }
+
     <div class="module-results">
       @for (modul of gefilterteModule; track modul.id) {
         <label
@@ -343,11 +474,37 @@
           {{ modul.name }} auswählen
         </span>
 
-        <app-module-card
-          class="semesterplan-module"
-          [modul]="modul"
-          [readOnly]="true"
-        />
+        <div class="choice-content">
+          <app-module-card
+            class="semesterplan-module wahlmodul"
+            [modul]="modul"
+            [readOnly]="true"
+            [voraussetzungenAnzeigen]="false"
+          />
+        
+          @if (vorschauHinweise(modul.id); as hinweise) {
+            @if (hinweise.length) {
+              <div class="choice-warnings">
+        
+                <span class="warning-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10.3 4.4 2.8 18a1.8 1.8 0 0 0 1.6 2.7h15.2a1.8 1.8 0 0 0 1.6-2.7L13.7 4.4a1.8 1.8 0 0 0-3.4 0Z"/>
+                    <path d="M12 9v5m0 3h.01"/>
+                  </svg>
+                </span>
+        
+                <ul class="conflict-reasons">
+                  @for (hinweis of hinweise; track $index) {
+                    <li>
+                      <b>{{ hinweisBezeichnung(hinweis.typ) }}:</b>
+                      {{ hinweis.beschreibung }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          }
+        </div>
         </label>
       } @empty {
         <p class="empty">

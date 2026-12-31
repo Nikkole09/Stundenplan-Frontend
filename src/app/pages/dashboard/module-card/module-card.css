@@ -216,3 +216,27 @@
   gap: 4px;
   flex-shrink: 0;
 }
+
+/* Gelbes Warnsymbol für mögliche Planungskonflikte */
+.requirement-icons .plan-warning {
+  color: #ae791d;
+}
+
+.requirement-icons .plan-warning:hover {
+  background: #fff3d4;
+}
+
+/* Warnsymbol im Dark-Modus */
+:host-context(.dark-mode) .requirement-icons .plan-warning {
+  color: #e4b45c;
+}
+
+:host-context(.dark-mode) .requirement-icons .plan-warning:hover {
+  background: #3e3421;
+}
+
+/* Kompakte Modulkarte innerhalb der Modulauswahl */
+:host(.wahlmodul) .module {
+  border: 0;
+  padding: 0;
+}
