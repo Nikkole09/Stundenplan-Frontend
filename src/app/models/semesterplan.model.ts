@@ -73,3 +73,22 @@ export function planungshinweisBezeichnung(
       return typ;
   }
 }
+
+// Einzelner Planungshinweis aus dem Backend.
+export interface BackendPlanungshinweis {
+  modulId: number;
+  semesterNr: number;
+  typ: 'NV' | 'EV' | 'LP' | 'ANGEBOTSSEMESTER';
+  begruendung: string;
+  erforderlicheLp: number | null;
+  erreichteLp: number | null;
+  fehlendeLp: number | null;
+}
+
+// Antwort der Backend-Planungsprüfung.
+export interface BackendPlanungspruefungResponse {
+  hinweise: BackendPlanungshinweis[];
+  anzahlKonflikte: number;
+  hatKonflikte: boolean;
+  zusammenfassung: string;
+}
