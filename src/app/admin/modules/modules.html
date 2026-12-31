@@ -6,20 +6,16 @@
       <p>Übersicht aller vorhandenen Module.</p>
     </div>
 
-    <button
-      type="button"
-      class="modul-erstellen"
-      [disabled]="laedt() || !!fehlermeldung()"
-      (click)="modulErstellen()">
-     + Modul erstellen
+    <button type="button" class="modul-erstellen" [disabled]="laedt() || !!fehlermeldung()" (click)="modulErstellen()">
+      + Modul erstellen
     </button>
   </header>
 
   <!-- Erfolgsmeldung -->
   @if (erfolgsmeldung()) {
-    <p class="erfolgsmeldung" role="status">
-      {{ erfolgsmeldung() }}
-    </p>
+  <p class="erfolgsmeldung" role="status">
+    {{ erfolgsmeldung() }}
+  </p>
   }
 
   <div class="modul-card">
@@ -27,188 +23,180 @@
     <!-- Ladezustand -->
     @if (laedt()) {
 
-      <p class="status-text" role="status">
-        Module werden geladen ...
-      </p>
+    <p class="status-text" role="status">
+      Module werden geladen ...
+    </p>
 
     } @else if (fehlermeldung()) {
 
-      <!-- Fehlermeldung -->
-      <p class="fehlermeldung" role="alert">
-        {{ fehlermeldung() }}
-      </p>
+    <!-- Fehlermeldung -->
+    <p class="fehlermeldung" role="alert">
+      {{ fehlermeldung() }}
+    </p>
 
-      <button
-        type="button"
-        class="neu-laden"
-        (click)="moduleLaden()">
-        Erneut versuchen
-      </button>
+    <button type="button" class="neu-laden" (click)="moduleLaden()">
+      Erneut versuchen
+    </button>
 
     } @else if (module().length === 0) {
 
-      <p class="status-text">
-        Es sind keine Module vorhanden.
-      </p>
+    <p class="status-text">
+      Es sind keine Module vorhanden.
+    </p>
 
     } @else {
 
-      <!-- Such- und Filterbereich -->
-      <div class="filter-bereich">
+    <!-- Such- und Filterbereich -->
+    <div class="filter-bereich">
 
-        <!-- Suchfeld -->
-        <div class="filter-gruppe">
+      <!-- Suchfeld -->
+      <div class="filter-gruppe">
 
-          <label for="modulsuche">
-            Module suchen
-          </label>
+        <label for="modulsuche">
+          Module suchen
+        </label>
 
-          <input
-            id="modulsuche"
-            type="search"
-            #modulsuche
-            placeholder="Modulnummer oder Modulname eingeben"
-            [value]="suchbegriff()"
-            (input)="suchbegriff.set(modulsuche.value)"
-          />
-
-        </div>
-
-        <!-- StuPO-Dropdown -->
-        <div class="filter-gruppe">
-
-          <span class="filter-label" id="stupo-label">
-            Studienordnung
-          </span>
-
-          <details
-            class="stupo-dropdown"
-            #stupoDropdown
-            (keydown.escape)="stupoDropdown.open = false; stupoSummary.focus()">
-
-            <summary
-              #stupoSummary
-              aria-labelledby="stupo-label stupo-wert">
-
-              <span id="stupo-wert">
-                {{ ausgewaehlteStuPOKennung() }}
-              </span>
-
-              <span class="dropdown-pfeil" aria-hidden="true">
-                ⌄
-              </span>
-
-            </summary>
-
-            <div class="stupo-optionen">
-
-              <!-- Alle Studienordnungen anzeigen -->
-              <button
-                type="button"
-                class="stupo-option"
-                [class.ausgewaehlt]="ausgewaehlteStuPO() === ''"
-                [attr.aria-pressed]="ausgewaehlteStuPO() === ''"
-                (click)="ausgewaehlteStuPO.set(''); stupoDropdown.open = false; stupoSummary.focus()">
-                Alle StuPO
-              </button>
-
-              <!-- Vorhandene Studienordnungen -->
-              @for (stupo of studienordnungen(); track stupo.id) {
-
-                <button
-                  type="button"
-                  class="stupo-option"
-                  [class.ausgewaehlt]="ausgewaehlteStuPO() === stupo.id.toString()"
-                  [attr.aria-pressed]="ausgewaehlteStuPO() === stupo.id.toString()"
-                  (click)="ausgewaehlteStuPO.set(stupo.id.toString()); stupoDropdown.open = false; stupoSummary.focus()">
-
-                  {{ stupo.kennung }}
-
-                </button>
-
-              }
-
-            </div>
-
-          </details>
-
-        </div>
-
-        <!-- Suche und Filter zurücksetzen -->
-        <button
-          type="button"
-          class="filter-reset"
-          (click)="filterZuruecksetzen(); stupoDropdown.open = false">
-          Zurücksetzen
-        </button>
+        <input id="modulsuche" type="search" #modulsuche placeholder="Modulnummer oder Modulname eingeben"
+          [value]="suchbegriff()" (input)="suchbegriff.set(modulsuche.value)" />
 
       </div>
 
-      <!-- Tabellenüberschrift -->
-      <div class="table-header">
+      <!-- StuPO-Dropdown -->
+      <div class="filter-gruppe">
 
-        <h2>Modulübersicht</h2>
-
-        <span aria-live="polite">
-          {{ gefilterteModule().length }} von
-          {{ module().length }} Modulen
+        <span class="filter-label" id="stupo-label">
+          Studienordnung
         </span>
 
-      </div>
+        <details class="stupo-dropdown" #stupoDropdown
+          (keydown.escape)="stupoDropdown.open = false; stupoSummary.focus()">
 
-      <!-- Modultabelle -->
-      <div class="table-container">
+          <summary #stupoSummary aria-labelledby="stupo-label stupo-wert">
 
-        <table class="modul-tabelle">
+            <span id="stupo-wert">
+              {{ ausgewaehlteStuPOKennung() }}
+            </span>
 
-          <thead>
-            <tr>
-              <th scope="col">Modulnummer</th>
-              <th scope="col">Modulname</th>
-              <th scope="col">LP</th>
-              <th scope="col">Fachsemester</th>
-              <th scope="col">StuPO</th>
-              <th scope="col">Aktionen</th>
-            </tr>
-          </thead>
+            <span class="dropdown-pfeil" aria-hidden="true">
+              ⌄
+            </span>
 
-          <tbody>
+          </summary>
 
-            @for (modul of gefilterteModule(); track modul.id) {
+          <div class="stupo-optionen">
 
-              <tr>
-                <td class="modulnummer">{{ modul.nummer }}</td>
-                <td>{{ modul.name }}</td>
-                <td>{{ modul.ects }}</td>
-                <td>{{ modul.semester }}</td>
-                <td>{{ modul.studienordnungKennung }}</td>
+            <!-- Alle Studienordnungen anzeigen -->
+            <button type="button" class="stupo-option" [class.ausgewaehlt]="ausgewaehlteStuPO() === ''"
+              [attr.aria-pressed]="ausgewaehlteStuPO() === ''"
+              (click)="ausgewaehlteStuPO.set(''); stupoDropdown.open = false; stupoSummary.focus()">
+              Alle StuPO
+            </button>
 
-                <td>
-                  <button
-                    type="button"
-                    class="modul-bearbeiten"
-                    (click)="modulBearbeiten(modul)">
-                    Bearbeiten
-                  </button>
-                </td>
+            <!-- Vorhandene Studienordnungen -->
+            @for (stupo of studienordnungen(); track stupo.id) {
 
-              </tr>
+            <button type="button" class="stupo-option" [class.ausgewaehlt]="ausgewaehlteStuPO() === stupo.id.toString()"
+              [attr.aria-pressed]="ausgewaehlteStuPO() === stupo.id.toString()"
+              (click)="ausgewaehlteStuPO.set(stupo.id.toString()); stupoDropdown.open = false; stupoSummary.focus()">
 
-            } @empty {
+              {{ stupo.kennung }}
 
-              <tr>
-                <td colspan="6" class="keine-treffer">
-                  Keine passenden Module gefunden.
-                </td>
-              </tr>
+            </button>
 
             }
 
-          </tbody>
+          </div>
 
-        </table>
+        </details>
 
       </div>
+
+      <!-- Suche und Filter zurücksetzen -->
+      <button type="button" class="filter-reset" (click)="filterZuruecksetzen(); stupoDropdown.open = false">
+        Zurücksetzen
+      </button>
+
+    </div>
+
+    <!-- Tabellenüberschrift -->
+    <div class="table-header">
+
+      <h2>Modulübersicht</h2>
+
+      <span aria-live="polite">
+        {{ gefilterteModule().length }} von
+        {{ module().length }} Modulen
+      </span>
+
+    </div>
+
+    <!-- Modultabelle -->
+    <div class="table-container">
+
+      <table class="modul-tabelle">
+
+        <thead>
+          <tr>
+            <th scope="col">Modulnummer</th>
+            <th scope="col">Modulname</th>
+            <th scope="col">LP</th>
+            <th scope="col">Fachsemester</th>
+            <th scope="col">StuPO</th>
+            <th scope="col">Aktionen</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (modul of gefilterteModule(); track modul.id) {
+
+          <tr>
+            <td class="modulnummer">{{ modul.nummer }}</td>
+            <td>{{ modul.name }}</td>
+            <td>{{ modul.ects }}</td>
+            <td>{{ modul.semester }}</td>
+            <td>{{ modul.studienordnungKennung }}</td>
+
+            <td>
+              <div class="modul-aktionen">
+                <button type="button" class="modul-bearbeiten" (click)="modulBearbeiten(modul)">
+                  Bearbeiten
+                </button>
+
+                <button type="button" class="modul-loeschen-button" (click)="modulLoeschenOeffnen(modul)"
+                  [disabled]="loescht()">
+
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="M19 6l-1 14H6L5 6" />
+                    <path d="M10 10v6M14 10v6" />
+                  </svg>
+
+                  Löschen
+                </button>
+              </div>
+            </td>
+
+          </tr>
+
+          } @empty {
+
+          <tr>
+            <td colspan="6" class="keine-treffer">
+              Keine passenden Module gefunden.
+            </td>
+          </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
 
     }
 
@@ -219,264 +207,205 @@
 
   @if (formularGeoeffnet()) {
 
-    <div class="formular-overlay">
+  <div class="formular-overlay">
 
-      <div
-        class="formular-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="formular-titel"
-        (keydown.escape)="formularSchliessen()">
+    <div class="formular-dialog" role="dialog" aria-modal="true" aria-labelledby="formular-titel"
+      (keydown.escape)="formularSchliessen()">
 
-        <!-- Dialogüberschrift -->
-        <div class="formular-header">
+      <!-- Dialogüberschrift -->
+      <div class="formular-header">
 
-          <h2 id="formular-titel">
-            {{ ausgewaehltesModul() ? 'Modul bearbeiten' : 'Modul erstellen' }}
-          </h2>
+        <h2 id="formular-titel">
+          {{ ausgewaehltesModul() ? 'Modul bearbeiten' : 'Modul erstellen' }}
+        </h2>
 
-          <button
-            type="button"
-            class="formular-schliessen"
-            aria-label="Formular schließen"
-            [disabled]="speichert()"
-            (click)="formularSchliessen()">
-            ×
-          </button>
+        <button type="button" class="formular-schliessen" aria-label="Formular schließen" [disabled]="speichert()"
+          (click)="formularSchliessen()">
+          ×
+        </button>
+
+      </div>
+
+      <p class="formular-hinweis">
+        Bitte gib die erforderlichen Moduldaten ein.
+      </p>
+
+      <form class="modul-formular" (ngSubmit)="modulSpeichern()" [class.validierung-aktiv]="speichernVersucht()"
+        novalidate>
+
+        <!-- Studienordnung -->
+        <div class="formular-gruppe">
+
+          <label for="formular-stupo">
+            Studienordnung (StuPO) *
+          </label>
+
+          <select id="formular-stupo" name="studienordnungId" [(ngModel)]="formular.studienordnungId" [class.ungueltig]="speichernVersucht() &&
+                (formular.studienordnungId === null ||
+                 formular.studienordnungId <= 0)" required>
+
+            <option [ngValue]="null">
+              Bitte auswählen
+            </option>
+
+            @for (stupo of studienordnungen(); track stupo.id) {
+
+            <option [ngValue]="stupo.id">
+              {{ stupo.kennung }}
+            </option>
+
+            }
+
+          </select>
 
         </div>
 
-        <p class="formular-hinweis">
-          Bitte gib die erforderlichen Moduldaten ein.
-        </p>
+        <!-- Modulnummer -->
+        <div class="formular-gruppe">
 
-        <form
-          class="modul-formular"
-          (ngSubmit)="modulSpeichern()"
-          [class.validierung-aktiv]="speichernVersucht()"
-          novalidate>
+          <label for="formular-nummer">
+            Modulnummer *
+          </label>
 
-          <!-- Studienordnung -->
-          <div class="formular-gruppe">
-
-            <label for="formular-stupo">
-              Studienordnung (StuPO) *
-            </label>
-
-            <select
-              id="formular-stupo"
-              name="studienordnungId"
-              [(ngModel)]="formular.studienordnungId"
-              [class.ungueltig]="speichernVersucht() &&
-                (formular.studienordnungId === null ||
-                 formular.studienordnungId <= 0)"
-              required>
-
-              <option [ngValue]="null">
-                Bitte auswählen
-              </option>
-
-              @for (stupo of studienordnungen(); track stupo.id) {
-
-                <option [ngValue]="stupo.id">
-                  {{ stupo.kennung }}
-                </option>
-
-              }
-
-            </select>
-
-          </div>
-
-          <!-- Modulnummer -->
-          <div class="formular-gruppe">
-
-            <label for="formular-nummer">
-              Modulnummer *
-            </label>
-
-            <input
-              id="formular-nummer"
-              name="nummer"
-              type="text"
-              placeholder="z. B. B11"
-              [(ngModel)]="formular.nummer"
-              [class.ungueltig]="speichernVersucht() &&
+          <input id="formular-nummer" name="nummer" type="text" placeholder="z. B. B11" [(ngModel)]="formular.nummer"
+            [class.ungueltig]="speichernVersucht() &&
                 (formular.nummer.trim().length === 0 ||
                  formular.nummer.trim().length > 20 ||
-                 modulnummerDoppelt())"
-              maxlength="20"
-              required
-            />
+                 modulnummerDoppelt())" maxlength="20" required />
 
-          </div>
+        </div>
 
-          <!-- Modulname -->
+        <!-- Modulname -->
+        <div class="formular-gruppe">
+
+          <label for="formular-name">
+            Modulname *
+          </label>
+
+          <input id="formular-name" name="name" type="text" placeholder="z. B. Programmieren 1"
+            [(ngModel)]="formular.name" [class.ungueltig]="speichernVersucht() &&
+                formular.name.trim().length === 0" required />
+
+        </div>
+
+        <div class="formular-zeile">
+
+          <!-- Leistungspunkte -->
           <div class="formular-gruppe">
 
-            <label for="formular-name">
-              Modulname *
+            <label for="formular-ects">
+              Leistungspunkte (LP) *
             </label>
 
-            <input
-              id="formular-name"
-              name="name"
-              type="text"
-              placeholder="z. B. Programmieren 1"
-              [(ngModel)]="formular.name"
+            <input id="formular-ects" name="ects" type="number" min="1" step="1" [(ngModel)]="formular.ects"
               [class.ungueltig]="speichernVersucht() &&
-                formular.name.trim().length === 0"
-              required
-            />
+                  lpUngueltig()" required />
 
           </div>
 
-          <div class="formular-zeile">
-
-            <!-- Leistungspunkte -->
-            <div class="formular-gruppe">
-
-              <label for="formular-ects">
-                Leistungspunkte (LP) *
-              </label>
-
-              <input
-                id="formular-ects"
-                name="ects"
-                type="number"
-                min="1"
-                step="1"
-                [(ngModel)]="formular.ects"
-                [class.ungueltig]="speichernVersucht() &&
-                  lpUngueltig()"
-                required
-              />
-
-            </div>
-
-            <!-- Fachsemester -->
-            <div class="formular-gruppe">
-
-              <label for="formular-semester">
-                Fachsemester *
-              </label>
-
-              <input
-                id="formular-semester"
-                name="semester"
-                type="number"
-                min="0"
-                step="1"
-                [(ngModel)]="formular.semester"
-                [class.ungueltig]="speichernVersucht() &&
-                  fachsemesterUngueltig()"
-                required
-              />
-
-            </div>
-
-          </div>
-
-          <!-- Angebotssemester -->
+          <!-- Fachsemester -->
           <div class="formular-gruppe">
 
-            <label for="formular-angebot">
-              Angebotssemester *
+            <label for="formular-semester">
+              Fachsemester *
             </label>
 
-            <select
-              id="formular-angebot"
-              name="angebotssemester"
-              [(ngModel)]="formular.angebotssemester"
+            <input id="formular-semester" name="semester" type="number" min="0" step="1" [(ngModel)]="formular.semester"
               [class.ungueltig]="speichernVersucht() &&
-                angebotssemesterUngueltig()"
-              required>
-
-              <option value="">
-                Bitte auswählen
-              </option>
-
-              <option value="SOMMERSEMESTER">
-                Sommersemester
-              </option>
-
-              <option value="WINTERSEMESTER">
-                Wintersemester
-              </option>
-
-              <option value="BEIDE">
-                Sommer- und Wintersemester
-              </option>
-
-            </select>
+                  fachsemesterUngueltig()" required />
 
           </div>
 
-          <!-- Modultyp -->
-          <div class="formular-gruppe">
+        </div>
 
-            <label for="formular-typ">
-              Modultyp *
-            </label>
+        <!-- Angebotssemester -->
+        <div class="formular-gruppe">
 
-            <input
-              id="formular-typ"
-              name="modulTyp"
-              type="text"
-              placeholder="z. B. P"
-              [(ngModel)]="formular.modulTyp"
-              [class.ungueltig]="speichernVersucht() &&
+          <label for="formular-angebot">
+            Angebotssemester *
+          </label>
+
+          <select id="formular-angebot" name="angebotssemester" [(ngModel)]="formular.angebotssemester"
+            [class.ungueltig]="speichernVersucht() &&
+                angebotssemesterUngueltig()" required>
+
+            <option value="">
+              Bitte auswählen
+            </option>
+
+            <option value="SOMMERSEMESTER">
+              Sommersemester
+            </option>
+
+            <option value="WINTERSEMESTER">
+              Wintersemester
+            </option>
+
+            <option value="BEIDE">
+              Sommer- und Wintersemester
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- Modultyp -->
+        <div class="formular-gruppe">
+
+          <label for="formular-typ">
+            Modultyp *
+          </label>
+
+          <input id="formular-typ" name="modulTyp" type="text" placeholder="z. B. P" [(ngModel)]="formular.modulTyp"
+            [class.ungueltig]="speichernVersucht() &&
                 (formular.modulTyp.trim().length === 0 ||
-                 formular.modulTyp.trim().length > 10)"
-              maxlength="10"
-              required
-            />
+                 formular.modulTyp.trim().length > 10)" maxlength="10" required />
 
-          </div>
+        </div>
 
 
-<!-- ==================== Modulvoraussetzungen ==================== -->
+        <!-- ==================== Modulvoraussetzungen ==================== -->
 
-@if (ausgewaehltesModul()) {
+        @if (ausgewaehltesModul()) {
 
-  <section class="voraussetzungen-bereich">
+        <section class="voraussetzungen-bereich">
 
-    <h3>Modulvoraussetzungen</h3>
+          <h3>Modulvoraussetzungen</h3>
 
-    <p class="voraussetzungen-hinweis">
-      Hier können notwendige und empfohlene Voraussetzungen
-      sowie erforderliche Leistungspunkte verwaltet werden.
-      Änderungen werden separat gespeichert.
-    </p>
+          <p class="voraussetzungen-hinweis">
+            Hier können notwendige und empfohlene Voraussetzungen
+            sowie erforderliche Leistungspunkte verwaltet werden.
+            Änderungen werden separat gespeichert.
+          </p>
 
-    <!-- Ladezustand -->
-    @if (voraussetzungenLaedt()) {
+          <!-- Ladezustand -->
+          @if (voraussetzungenLaedt()) {
 
-      <p class="voraussetzungen-hinweis">
-        Voraussetzungen werden geladen ...
-      </p>
+          <p class="voraussetzungen-hinweis">
+            Voraussetzungen werden geladen ...
+          </p>
 
-    } @else {
+          } @else {
 
-      <!-- Bestehende Voraussetzungen -->
-      <div class="voraussetzungen-liste">
+          <!-- Bestehende Voraussetzungen -->
+          <div class="voraussetzungen-liste">
 
-        <h4>Bestehende Voraussetzungen</h4>
+            <h4>Bestehende Voraussetzungen</h4>
 
-        @for (voraussetzung of voraussetzungen();   track voraussetzung.lpVoraussetzungId !== null
-    ? 'lp-' + voraussetzung.lpVoraussetzungId
-    : 'modul-' + voraussetzung.vorausgesetztesModulId
-) {
+            @for (voraussetzung of voraussetzungen(); track voraussetzung.lpVoraussetzungId !== null
+            ? 'lp-' + voraussetzung.lpVoraussetzungId
+            : 'modul-' + voraussetzung.vorausgesetztesModulId
+            ) {
 
-          <div class="voraussetzung-eintrag">
+            <div class="voraussetzung-eintrag">
 
-            <div class="voraussetzung-information">
+              <div class="voraussetzung-information">
 
-              <span class="voraussetzung-typ">
-                {{ voraussetzung.voraussetzungTyp }}
-              </span>
+                <span class="voraussetzung-typ">
+                  {{ voraussetzung.voraussetzungTyp }}
+                </span>
 
-              @if (voraussetzung.voraussetzungTyp === 'LP') {
+                @if (voraussetzung.voraussetzungTyp === 'LP') {
 
                 <strong>
                   Mindestens {{ voraussetzung.mindestLp }} LP
@@ -485,17 +414,17 @@
                 <span>
                   @if (voraussetzung.bisSemester !== null) {
 
-                    Bis einschließlich
-                    {{ voraussetzung.bisSemester }}. Fachsemester
+                  Bis einschließlich
+                  {{ voraussetzung.bisSemester }}. Fachsemester
 
                   } @else {
 
-                    Alle Fachsemester
+                  Alle Fachsemester
 
                   }
                 </span>
 
-              } @else {
+                } @else {
 
                 <strong>
                   {{ voraussetzung.vorausgesetzteModulnummer }}
@@ -505,282 +434,304 @@
 
                 <span>
                   {{ voraussetzung.voraussetzungTyp === 'NV'
-                    ? 'Notwendige Voraussetzung'
-                    : 'Empfohlene Voraussetzung' }}
+                  ? 'Notwendige Voraussetzung'
+                  : 'Empfohlene Voraussetzung' }}
                 </span>
 
-              }
+                }
+
+              </div>
+
+              <!-- Aktionen für bestehende Voraussetzungen -->
+              <div class="voraussetzung-aktionen">
+
+                <button type="button" class="voraussetzung-bearbeiten"
+                  [disabled]="voraussetzungSpeichert() || speichert()" (click)="voraussetzungBearbeiten(voraussetzung)">
+                  Bearbeiten
+                </button>
+
+                <button type="button" class="voraussetzung-entfernen"
+                  [disabled]="voraussetzungSpeichert() || speichert()" (click)="voraussetzungEntfernen(voraussetzung)">
+                  Entfernen
+                </button>
+
+              </div>
 
             </div>
 
-            <!-- Aktionen für bestehende Voraussetzungen -->
-            <div class="voraussetzung-aktionen">
+            } @empty {
 
-              <button
-                type="button"
-                class="voraussetzung-bearbeiten"
-                [disabled]="voraussetzungSpeichert() || speichert()"
-                (click)="voraussetzungBearbeiten(voraussetzung)">
-                Bearbeiten
-              </button>
+            <p class="voraussetzungen-leer">
+              Keine Modulvoraussetzungen vorhanden.
+            </p>
 
-              <button
-                type="button"
-                class="voraussetzung-entfernen"
-                [disabled]="voraussetzungSpeichert() || speichert()"
-                (click)="voraussetzungEntfernen(voraussetzung)">
-                Entfernen
-              </button>
-
-            </div>
+            }
 
           </div>
 
-        } @empty {
+          <!-- Eingabeformular für Voraussetzungen -->
+          <div class="voraussetzung-formular">
 
-          <p class="voraussetzungen-leer">
-            Keine Modulvoraussetzungen vorhanden.
-          </p>
+            <h4>
+              {{ bearbeiteteVoraussetzung()
+              ? 'Voraussetzung bearbeiten'
+              : 'Voraussetzung hinzufügen' }}
+            </h4>
 
-        }
-
-      </div>
-
-      <!-- Eingabeformular für Voraussetzungen -->
-      <div class="voraussetzung-formular">
-
-        <h4>
-          {{ bearbeiteteVoraussetzung()
-            ? 'Voraussetzung bearbeiten'
-            : 'Voraussetzung hinzufügen' }}
-        </h4>
-
-        <!-- Voraussetzungstyp -->
-        <div class="formular-gruppe">
-
-          <label for="voraussetzung-typ">
-            Voraussetzungstyp *
-          </label>
-
-          <select
-            id="voraussetzung-typ"
-            [ngModel]="voraussetzungFormular.voraussetzungTyp"
-            (ngModelChange)="voraussetzungTypWechseln($event)"
-            [ngModelOptions]="{ standalone: true }"
-            [disabled]="voraussetzungSpeichert() || speichert()">
-
-            <option value="NV">
-              NV – Notwendige Voraussetzung
-            </option>
-
-            <option value="EV">
-              EV – Empfohlene Voraussetzung
-            </option>
-
-            <option value="LP">
-              LP – Leistungspunkte
-            </option>
-
-          </select>
-
-        </div>
-
-        <!-- Eingabefelder für LP-Voraussetzungen -->
-        @if (voraussetzungFormular.voraussetzungTyp === 'LP') {
-
-          <div class="formular-zeile">
-
+            <!-- Voraussetzungstyp -->
             <div class="formular-gruppe">
 
-              <label for="voraussetzung-lp">
-                Mindestleistungspunkte *
+              <label for="voraussetzung-typ">
+                Voraussetzungstyp *
               </label>
 
-              <input
-                id="voraussetzung-lp"
-                type="number"
-                min="1"
-                step="1"
-                placeholder="z. B. 60"
-                [(ngModel)]="voraussetzungFormular.mindestLp"
-                [ngModelOptions]="{ standalone: true }"
-                [disabled]="voraussetzungSpeichert() || speichert()"
-              />
+              <select id="voraussetzung-typ" [ngModel]="voraussetzungFormular.voraussetzungTyp"
+                (ngModelChange)="voraussetzungTypWechseln($event)" [ngModelOptions]="{ standalone: true }"
+                [disabled]="voraussetzungSpeichert() || speichert()">
+
+                <option value="NV">
+                  NV – Notwendige Voraussetzung
+                </option>
+
+                <option value="EV">
+                  EV – Empfohlene Voraussetzung
+                </option>
+
+                <option value="LP">
+                  LP – Leistungspunkte
+                </option>
+
+              </select>
 
             </div>
 
-            <div class="formular-gruppe">
+            <!-- Eingabefelder für LP-Voraussetzungen -->
+            @if (voraussetzungFormular.voraussetzungTyp === 'LP') {
 
-              <label for="voraussetzung-semester">
-                Bis Fachsemester (optional)
-              </label>
+            <div class="formular-zeile">
 
-              <input
-                id="voraussetzung-semester"
-                type="number"
-                min="1"
-                step="1"
-                placeholder="z. B. 3"
-                [(ngModel)]="voraussetzungFormular.bisSemester"
-                [ngModelOptions]="{ standalone: true }"
-                [disabled]="voraussetzungSpeichert() || speichert()"
-              />
+              <div class="formular-gruppe">
+
+                <label for="voraussetzung-lp">
+                  Mindestleistungspunkte *
+                </label>
+
+                <input id="voraussetzung-lp" type="number" min="1" step="1" placeholder="z. B. 60"
+                  [(ngModel)]="voraussetzungFormular.mindestLp" [ngModelOptions]="{ standalone: true }"
+                  [disabled]="voraussetzungSpeichert() || speichert()" />
+
+              </div>
+
+              <div class="formular-gruppe">
+
+                <label for="voraussetzung-semester">
+                  Bis Fachsemester (optional)
+                </label>
+
+                <input id="voraussetzung-semester" type="number" min="1" step="1" placeholder="z. B. 3"
+                  [(ngModel)]="voraussetzungFormular.bisSemester" [ngModelOptions]="{ standalone: true }"
+                  [disabled]="voraussetzungSpeichert() || speichert()" />
+
+              </div>
 
             </div>
 
-          </div>
+            <p class="voraussetzungen-hinweis">
+              Ohne Fachsemestergrenze werden alle Fachsemester
+              berücksichtigt.
+            </p>
 
-          <p class="voraussetzungen-hinweis">
-            Ohne Fachsemestergrenze werden alle Fachsemester
-            berücksichtigt.
-          </p>
+            } @else {
 
-        } @else {
+            <!-- Modulauswahl für NV und EV -->
+            <div class="formular-gruppe">
 
-          <!-- Modulauswahl für NV und EV -->
-          <div class="formular-gruppe">
+              <label for="vorausgesetztes-modul">
+                Vorausgesetztes Modul *
+              </label>
 
-            <label for="vorausgesetztes-modul">
-              Vorausgesetztes Modul *
-            </label>
+              <select id="vorausgesetztes-modul" [(ngModel)]="voraussetzungFormular.vorausgesetztesModulId"
+                [ngModelOptions]="{ standalone: true }" [disabled]="voraussetzungSpeichert() || speichert()">
 
-            <select
-              id="vorausgesetztes-modul"
-              [(ngModel)]="voraussetzungFormular.vorausgesetztesModulId"
-              [ngModelOptions]="{ standalone: true }"
-              [disabled]="voraussetzungSpeichert() || speichert()">
+                <option [ngValue]="null">
+                  Bitte Modul auswählen
+                </option>
 
-              <option [ngValue]="null">
-                Bitte Modul auswählen
-              </option>
-
-              @for (modul of verfuegbareVoraussetzungsmodule();
-                    track modul.id) {
+                @for (modul of verfuegbareVoraussetzungsmodule();
+                track modul.id) {
 
                 <option [ngValue]="modul.id">
                   {{ modul.nummer }} – {{ modul.name }}
                 </option>
 
+                }
+
+              </select>
+
+            </div>
+
+            <p class="voraussetzungen-hinweis">
+              Es können nur andere Module derselben
+              Studienordnung ausgewählt werden.
+            </p>
+
+            }
+
+            <!-- Aktionen des Voraussetzungformulars -->
+            <div class="voraussetzung-formular-aktionen">
+
+              @if (bearbeiteteVoraussetzung()) {
+
+              <button type="button" class="formular-abbrechen" [disabled]="voraussetzungSpeichert() || speichert()"
+                (click)="voraussetzungZuruecksetzen()">
+                Bearbeitung abbrechen
+              </button>
+
               }
 
-            </select>
+              <button type="button" class="formular-speichern" [disabled]="voraussetzungSpeichert() || speichert()"
+                (click)="voraussetzungSpeichern()">
 
-          </div>
+                @if (voraussetzungSpeichert()) {
 
-          <p class="voraussetzungen-hinweis">
-            Es können nur andere Module derselben
-            Studienordnung ausgewählt werden.
-          </p>
+                Wird verarbeitet ...
 
-        }
+                } @else {
 
-        <!-- Aktionen des Voraussetzungformulars -->
-        <div class="voraussetzung-formular-aktionen">
-
-          @if (bearbeiteteVoraussetzung()) {
-
-            <button
-              type="button"
-              class="formular-abbrechen"
-              [disabled]="voraussetzungSpeichert() || speichert()"
-              (click)="voraussetzungZuruecksetzen()">
-              Bearbeitung abbrechen
-            </button>
-
-          }
-
-          <button
-            type="button"
-            class="formular-speichern"
-            [disabled]="voraussetzungSpeichert() || speichert()"
-            (click)="voraussetzungSpeichern()">
-
-            @if (voraussetzungSpeichert()) {
-
-              Wird verarbeitet ...
-
-            } @else {
-
-              {{ bearbeiteteVoraussetzung()
+                {{ bearbeiteteVoraussetzung()
                 ? 'Voraussetzung speichern'
                 : 'Voraussetzung hinzufügen' }}
 
-            }
+                }
+
+              </button>
+
+            </div>
+
+          </div>
+
+          }
+
+          <!-- Fehlermeldung -->
+          @if (voraussetzungFehler()) {
+
+          <p class="formular-fehler" role="alert">
+            {{ voraussetzungFehler() }}
+          </p>
+
+          }
+
+          <!-- Erfolgsmeldung -->
+          @if (voraussetzungErfolg()) {
+
+          <p class="voraussetzung-erfolg" role="status">
+            {{ voraussetzungErfolg() }}
+          </p>
+
+          }
+
+        </section>
+
+        }
+
+        <!-- Hinweis zu Pflichtfeldern -->
+        <p class="pflichtfeld-hinweis">
+          * Pflichtfelder
+        </p>
+
+        <!-- Fehlermeldung im Formular -->
+        @if (formularFehler()) {
+
+        <p class="formular-fehler" role="alert">
+          {{ formularFehler() }}
+        </p>
+
+        }
+
+
+        <!-- Formularaktionen -->
+        <div class="formular-aktionen">
+
+          <button type="button" class="formular-abbrechen" [disabled]="speichert() || voraussetzungSpeichert()"
+            (click)="formularSchliessen()">
+            Abbrechen
+          </button>
+
+          <button type="submit" class="formular-speichern" [disabled]="speichert() || voraussetzungSpeichert()">
+
+            {{ speichert() ? 'Wird gespeichert ...' : 'Speichern' }}
 
           </button>
 
         </div>
 
-      </div>
 
-    }
-
-    <!-- Fehlermeldung -->
-    @if (voraussetzungFehler()) {
-
-      <p class="formular-fehler" role="alert">
-        {{ voraussetzungFehler() }}
-      </p>
-
-    }
-
-    <!-- Erfolgsmeldung -->
-    @if (voraussetzungErfolg()) {
-
-      <p class="voraussetzung-erfolg" role="status">
-        {{ voraussetzungErfolg() }}
-      </p>
-
-    }
-
-  </section>
-
-}
- 
-          <!-- Hinweis zu Pflichtfeldern -->
-          <p class="pflichtfeld-hinweis">
-            * Pflichtfelder
-          </p>
-
-          <!-- Fehlermeldung im Formular -->
-          @if (formularFehler()) {
-
-            <p class="formular-fehler" role="alert">
-              {{ formularFehler() }}
-            </p>
-
-          }
-
-         
-<!-- Formularaktionen -->
-<div class="formular-aktionen">
-
-  <button
-    type="button"
-    class="formular-abbrechen"
-    [disabled]="speichert() || voraussetzungSpeichert()"
-    (click)="formularSchliessen()">
-    Abbrechen
-  </button>
-
-  <button
-    type="submit"
-    class="formular-speichern"
-    [disabled]="speichert() || voraussetzungSpeichert()">
-
-    {{ speichert() ? 'Wird gespeichert ...' : 'Speichern' }}
-
-  </button>
-
-</div>
-
-
-        </form>
-
-      </div>
+      </form>
 
     </div>
+
+  </div>
 
   }
 
 </section>
+
+<!-- Sicherheitsabfrage zum Löschen eines Moduls -->
+@if (zuLoeschendesModul(); as modul) {
+  <div class="loesch-overlay">
+    <section
+      class="loesch-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="loesch-titel">
+
+      <div class="loesch-kopf">
+        <h2 id="loesch-titel">Modul löschen?</h2>
+
+        <button
+          type="button"
+          class="loesch-schliessen"
+          aria-label="Dialog schließen"
+          (click)="modulLoeschenAbbrechen()"
+          [disabled]="loescht()">
+          ×
+        </button>
+      </div>
+
+      <p>Möchtest du dieses Modul wirklich löschen?</p>
+
+      <div class="loesch-modul-info">
+        <strong>{{ modul.nummer }} – {{ modul.name }}</strong>
+        <p>Studienordnung: {{ modul.studienordnungKennung }}</p>
+      </div>
+
+      <p class="loesch-warnung">
+        Dieser Vorgang kann nicht rückgängig gemacht werden.
+      </p>
+
+      @if (loeschFehler()) {
+        <div class="loesch-fehler" role="alert">
+          {{ loeschFehler() }}
+        </div>
+      }
+
+      <div class="loesch-aktionen">
+        <button
+          type="button"
+          class="loesch-abbrechen"
+          (click)="modulLoeschenAbbrechen()"
+          [disabled]="loescht()">
+          Abbrechen
+        </button>
+
+        <button
+          type="button"
+          class="loesch-bestaetigen"
+          (click)="modulLoeschenBestaetigen()"
+          [disabled]="loescht()">
+          {{ loescht() ? 'Wird gelöscht ...' : 'Modul löschen' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

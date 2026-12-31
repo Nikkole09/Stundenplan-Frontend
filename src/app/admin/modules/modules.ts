@@ -822,4 +822,112 @@ private voraussetzungFehlermeldung(
     this.ausgewaehlteStuPO.set('');
   }
 
+    // ==================== Modul löschen ====================
+
+  // Enthält das Modul, das gelöscht werden soll.
+  readonly zuLoeschendesModul = signal<AdminModul | null>(null);
+
+  // Verhindert mehrfache Löschanfragen.
+  readonly loescht = signal(false);
+
+  // Enthält Fehlermeldungen beim Löschen.
+  readonly loeschFehler = signal('');
+
+  /**
+   * Öffnet die Sicherheitsabfrage für das ausgewählte Modul.
+   */
+  modulLoeschenOeffnen(modul: AdminModul): void {
+    if (this.loescht()) {
+      return;
+    }
+
+    this.erfolgsmeldung.set('');
+    this.loeschFehler.set('');
+    this.zuLoeschendesModul.set(modul);
+  }
+
+  /**
+   * Bricht den Löschvorgang ab.
+   */
+  modulLoeschenAbbrechen(): void {
+    if (this.loescht()) {
+      return;
+    }
+
+    this.zuLoeschendesModul.set(null);
+    this.loeschFehler.set('');
+  }
+
+  /**
+   * Löscht das bestätigte Modul über die Backend-API
+   * und aktualisiert anschließend die Modulliste.
+   */
+  modulLoeschenBestaetigen(): void {
+    const modul = this.zuLoeschendesModul();
+
+    if (!modul || this.loescht()) {
+      return;
+    }
+
+    this.loescht.set(true);
+    this.loeschFehler.set('');
+
+    this.modulService.deleteModul(modul.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.loescht.set(false);
+          this.zuLoeschendesModul.set(null);
+
+          this.erfolgsmeldung.set(
+            `Das Modul "${modul.name}" wurde erfolgreich gelöscht.`
+          );
+
+          this.moduleLaden();
+        },
+
+        error: (fehler: HttpErrorResponse) => {
+          this.loescht.set(false);
+
+          const nachricht = fehler.error?.message;
+
+          if (typeof nachricht === 'string' && nachricht.trim()) {
+            this.loeschFehler.set(nachricht);
+            return;
+          }
+
+          switch (fehler.status) {
+            case 409:
+              this.loeschFehler.set(
+                'Das Modul kann nicht gelöscht werden, da noch Abhängigkeiten bestehen.'
+              );
+              break;
+
+            case 404:
+              this.loeschFehler.set(
+                'Das Modul wurde nicht gefunden.'
+              );
+              break;
+
+            case 403:
+              this.loeschFehler.set(
+                'Du hast keine Berechtigung, Module zu löschen.'
+              );
+              break;
+
+            case 401:
+              this.loeschFehler.set(
+                'Bitte melde dich erneut an.'
+              );
+              break;
+
+            default:
+              this.loeschFehler.set(
+                'Das Modul konnte nicht gelöscht werden. Bitte versuche es erneut.'
+              );
+          }
+        }
+      });
+  }
+
 }
