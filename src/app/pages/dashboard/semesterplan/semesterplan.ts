@@ -897,6 +897,26 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
     element?.focus({
       preventScroll: true
     });
+
+    // Hebt das betroffene Modul kurz hellgrün hervor.
+  element?.animate([
+    {
+      backgroundColor: 'rgba(131, 174, 72, 0.18)',
+      boxShadow: '0 0 0 2px #83ae48'
+    },
+    {
+      backgroundColor: 'rgba(131, 174, 72, 0.18)',
+      boxShadow: '0 0 0 2px #83ae48',
+      offset: 0.65
+    },
+    {
+      backgroundColor: 'transparent',
+      boxShadow: '0 0 0 0 transparent'
+    }
+  ], {
+    duration: 1200,
+    easing: 'ease-out'
+  });
   }
 
   // Springt zum entsprechenden Planungskonflikt.
