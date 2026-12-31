@@ -11,6 +11,7 @@ import { PasswortReset } from './passwort-reset/passwort-reset';
 import { Semesterplan } from './pages/dashboard/semesterplan/semesterplan';
 import { adminGuard } from './core/guards/admin-guard';
 import { ProfilSeite } from './profil/profil';
+import { DokumenteSeite } from './dokumente/dokumente';
 
 //werden beide noch später benötigt, dann hier importieren
 //import { Profile } from './pages/dashboard/profile/profile';
@@ -33,6 +34,7 @@ export const routes: Routes = [
   { path: 'passwort-neu-setzen', component: PasswortReset },
   { path: 'semesterplan', component: Semesterplan },
   { path: 'profil', component: ProfilSeite },
+  { path: 'dokumente', component: DokumenteSeite },
 
   // Hier später die Team-Komponenten eintragen:
   // { path: 'profil', component: Profil },

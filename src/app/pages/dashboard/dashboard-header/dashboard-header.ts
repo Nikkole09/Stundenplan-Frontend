@@ -86,6 +86,12 @@ export class DashboardHeader {
     closeProfileMenu(): void {
         this.profileMenuOpen = false;
     }
+
+  // Dokumente gibt es nur für Studenten
+  get istStudent(): boolean {
+    return this.authService.hasRole('ROLE_STUDENT');
+  }
+
     get initials(): string {
         if (!this.user?.name) {
             return 'ST';
