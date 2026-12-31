@@ -1454,4 +1454,421 @@ it('sollte mehrfaches Speichern von Voraussetzungen verhindern', () => {
 
   expect(component.voraussetzungSpeichert()).toBe(false);
 });
+
+  // ==================== T3 #87: Sicheres Löschen von Modulen ====================
+
+  const loeschUrl = `${apiUrl}/1`;
+
+  // Öffnet die Sicherheitsabfrage über den Löschen-Button.
+  function loeschdialogOeffnen(): void {
+    moduleLaden();
+
+    const button = fixture.nativeElement.querySelector(
+      '.modul-loeschen-button'
+    ) as HTMLButtonElement;
+
+    button.click();
+    fixture.detectChanges();
+  }
+
+  // ==================== Löschen-Button und Sicherheitsabfrage ====================
+
+  it('sollte für jedes Modul einen Löschen-Button anzeigen', () => {
+    moduleLaden();
+
+    const buttons = fixture.nativeElement.querySelectorAll(
+      '.modul-loeschen-button'
+    );
+
+    expect(buttons.length).toBe(testModule.length);
+  });
+
+
+  it('sollte den Sicherheitsdialog beim Klick auf Löschen öffnen', () => {
+    loeschdialogOeffnen();
+
+    expect(component.zuLoeschendesModul()).toEqual(testModule[0]);
+
+    const dialog = fixture.nativeElement.querySelector(
+      '.loesch-dialog'
+    );
+
+    expect(dialog).not.toBeNull();
+    expect(dialog.textContent).toContain('Modul löschen?');
+
+    httpMock.expectNone(loeschUrl);
+  });
+
+
+  it('sollte die richtigen Moduldaten im Sicherheitsdialog anzeigen', () => {
+    loeschdialogOeffnen();
+
+    const dialog = fixture.nativeElement.querySelector(
+      '.loesch-modul-info'
+    );
+
+    expect(dialog.textContent).toContain('B11');
+    expect(dialog.textContent).toContain('Programmieren 1');
+    expect(dialog.textContent).toContain('08/24');
+  });
+
+
+  it('sollte vor der dauerhaften Löschung warnen', () => {
+    loeschdialogOeffnen();
+
+    const warnung = fixture.nativeElement.querySelector(
+      '.loesch-warnung'
+    );
+
+    expect(warnung.textContent).toContain(
+      'Dieser Vorgang kann nicht rückgängig gemacht werden.'
+    );
+  });
+
+
+  // ==================== Abbrechen und Schließen ====================
+
+  it.each([
+    '.loesch-abbrechen',
+    '.loesch-schliessen'
+  ])(
+    'sollte den Löschvorgang über %s abbrechen',
+    (selektor) => {
+
+      loeschdialogOeffnen();
+
+      const button = fixture.nativeElement.querySelector(
+        selektor
+      ) as HTMLButtonElement;
+
+      button.click();
+      fixture.detectChanges();
+
+      expect(component.zuLoeschendesModul()).toBeNull();
+      expect(component.module()).toEqual(testModule);
+      expect(component.loescht()).toBe(false);
+
+      expect(
+        fixture.nativeElement.querySelector('.loesch-dialog')
+      ).toBeNull();
+
+      httpMock.expectNone(loeschUrl);
+    }
+  );
+
+
+  it('sollte ohne ausgewähltes Modul keine Löschanfrage senden', () => {
+    moduleLaden();
+
+    component.modulLoeschenBestaetigen();
+
+    expect(component.loescht()).toBe(false);
+
+    httpMock.expectNone(
+      request => request.method === 'DELETE'
+    );
+  });
+
+
+  // ==================== Erfolgreiches Löschen ====================
+
+  it('sollte ein Modul über DELETE erfolgreich löschen', () => {
+    loeschdialogOeffnen();
+
+    const button = fixture.nativeElement.querySelector(
+      '.loesch-bestaetigen'
+    ) as HTMLButtonElement;
+
+    button.click();
+
+    const request = httpMock.expectOne(loeschUrl);
+
+    expect(request.request.method).toBe('DELETE');
+    expect(component.loescht()).toBe(true);
+
+    request.flush(null, {
+      status: 204,
+      statusText: 'No Content'
+    });
+
+    const ladeRequest = httpMock.expectOne(apiUrl);
+
+    expect(ladeRequest.request.method).toBe('GET');
+
+    ladeRequest.flush(testModule.slice(1));
+
+    fixture.detectChanges();
+
+    expect(component.loescht()).toBe(false);
+    expect(component.zuLoeschendesModul()).toBeNull();
+
+    expect(
+      fixture.nativeElement.querySelector('.loesch-dialog')
+    ).toBeNull();
+  });
+
+
+  it('sollte nach dem Löschen eine Erfolgsmeldung anzeigen', () => {
+    loeschdialogOeffnen();
+
+    component.modulLoeschenBestaetigen();
+
+    httpMock.expectOne(loeschUrl).flush(null, {
+      status: 204,
+      statusText: 'No Content'
+    });
+
+    httpMock.expectOne(apiUrl).flush(testModule.slice(1));
+
+    fixture.detectChanges();
+
+    expect(component.erfolgsmeldung()).toBe(
+      'Das Modul "Programmieren 1" wurde erfolgreich gelöscht.'
+    );
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Das Modul "Programmieren 1" wurde erfolgreich gelöscht.'
+    );
+  });
+
+
+  it('sollte die Modulliste nach dem Löschen automatisch aktualisieren', () => {
+    loeschdialogOeffnen();
+
+    component.modulLoeschenBestaetigen();
+
+    httpMock.expectOne(loeschUrl).flush(null, {
+      status: 204,
+      statusText: 'No Content'
+    });
+
+    const ladeRequest = httpMock.expectOne(apiUrl);
+
+    expect(ladeRequest.request.method).toBe('GET');
+
+    ladeRequest.flush(testModule.slice(1));
+
+    fixture.detectChanges();
+
+    expect(component.module().length).toBe(2);
+
+    expect(
+      component.module().some(modul => modul.id === 1)
+    ).toBe(false);
+
+    const zeilen = fixture.nativeElement.querySelectorAll(
+      '.modul-tabelle tbody tr'
+    );
+
+    expect(zeilen.length).toBe(2);
+  });
+
+
+  // ==================== Löschschutz bei Abhängigkeiten ====================
+
+  it('sollte eine blockierte Löschung bei bestehenden Abhängigkeiten behandeln', () => {
+    loeschdialogOeffnen();
+
+    component.modulLoeschenBestaetigen();
+
+    const meldung =
+      'Das Modul kann nicht gelöscht werden, da noch Abhängigkeiten bestehen.';
+
+    const request = httpMock.expectOne(loeschUrl);
+
+    expect(request.request.method).toBe('DELETE');
+
+    request.flush(
+      { message: meldung },
+      {
+        status: 409,
+        statusText: 'Conflict'
+      }
+    );
+
+    fixture.detectChanges();
+
+    expect(component.loeschFehler()).toBe(meldung);
+    expect(component.loescht()).toBe(false);
+    expect(component.module()).toEqual(testModule);
+    expect(component.erfolgsmeldung()).toBe('');
+
+    expect(component.zuLoeschendesModul()).toEqual(
+      testModule[0]
+    );
+
+    const fehler = fixture.nativeElement.querySelector(
+      '.loesch-fehler'
+    );
+
+    expect(fehler.textContent).toContain(meldung);
+
+    httpMock.expectNone(apiUrl);
+  });
+
+
+  // ==================== API-Fehler und Berechtigungen ====================
+
+  const loeschApiFehler = [
+    {
+      status: 401,
+      statusText: 'Unauthorized',
+      meldung: 'Bitte melde dich erneut an.'
+    },
+    {
+      status: 403,
+      statusText: 'Forbidden',
+      meldung: 'Du hast keine Berechtigung, Module zu löschen.'
+    },
+    {
+      status: 404,
+      statusText: 'Not Found',
+      meldung: 'Das Modul wurde nicht gefunden.'
+    },
+    {
+      status: 409,
+      statusText: 'Conflict',
+      meldung: 'Das Modul kann nicht gelöscht werden, da noch Abhängigkeiten bestehen.'
+    },
+    {
+      status: 500,
+      statusText: 'Internal Server Error',
+      meldung: 'Das Modul konnte nicht gelöscht werden. Bitte versuche es erneut.'
+    }
+  ];
+
+
+  it.each(loeschApiFehler)(
+    'sollte den Lösch-API-Fehler $status behandeln',
+    ({ status, statusText, meldung }) => {
+
+      loeschdialogOeffnen();
+
+      component.modulLoeschenBestaetigen();
+
+      const request = httpMock.expectOne(loeschUrl);
+
+      expect(request.request.method).toBe('DELETE');
+
+      request.flush(null, {
+        status,
+        statusText
+      });
+
+      fixture.detectChanges();
+
+      expect(component.loeschFehler()).toBe(meldung);
+      expect(component.loescht()).toBe(false);
+      expect(component.erfolgsmeldung()).toBe('');
+      expect(component.module()).toEqual(testModule);
+
+      expect(component.zuLoeschendesModul()).toEqual(
+        testModule[0]
+      );
+
+      const fehler = fixture.nativeElement.querySelector(
+        '.loesch-fehler'
+      );
+
+      expect(fehler.textContent).toContain(meldung);
+
+      httpMock.expectNone(apiUrl);
+    }
+  );
+
+
+  // ==================== Mehrfache Löschanfragen verhindern ====================
+
+  it('sollte mehrfache Löschanfragen verhindern', () => {
+    loeschdialogOeffnen();
+
+    component.modulLoeschenBestaetigen();
+
+    const request = httpMock.expectOne(loeschUrl);
+
+    expect(component.loescht()).toBe(true);
+
+    component.modulLoeschenBestaetigen();
+
+    httpMock.expectNone(loeschUrl);
+
+    request.flush(null, {
+      status: 204,
+      statusText: 'No Content'
+    });
+
+    httpMock.expectOne(apiUrl).flush(testModule.slice(1));
+
+    expect(component.loescht()).toBe(false);
+  });
+
+
+  it('sollte die Dialog-Buttons während des Löschens deaktivieren', () => {
+    loeschdialogOeffnen();
+
+    component.modulLoeschenBestaetigen();
+
+    const request = httpMock.expectOne(loeschUrl);
+
+    fixture.detectChanges();
+
+    const bestaetigen = fixture.nativeElement.querySelector(
+      '.loesch-bestaetigen'
+    ) as HTMLButtonElement;
+
+    const abbrechen = fixture.nativeElement.querySelector(
+      '.loesch-abbrechen'
+    ) as HTMLButtonElement;
+
+    const schliessen = fixture.nativeElement.querySelector(
+      '.loesch-schliessen'
+    ) as HTMLButtonElement;
+
+    expect(bestaetigen.disabled).toBe(true);
+    expect(abbrechen.disabled).toBe(true);
+    expect(schliessen.disabled).toBe(true);
+
+    expect(bestaetigen.textContent).toContain(
+      'Wird gelöscht'
+    );
+
+    request.flush(null, {
+      status: 204,
+      statusText: 'No Content'
+    });
+
+    httpMock.expectOne(apiUrl).flush(testModule.slice(1));
+  });
+
+
+  // ==================== Fehlermeldungen zurücksetzen ====================
+
+  it('sollte alte Löschfehler beim erneuten Öffnen zurücksetzen', () => {
+    loeschdialogOeffnen();
+
+    component.modulLoeschenBestaetigen();
+
+    httpMock.expectOne(loeschUrl).flush(null, {
+      status: 409,
+      statusText: 'Conflict'
+    });
+
+    expect(component.loeschFehler()).not.toBe('');
+
+    component.modulLoeschenAbbrechen();
+
+    component.modulLoeschenOeffnen(testModule[1]);
+
+    fixture.detectChanges();
+
+    expect(component.loeschFehler()).toBe('');
+
+    expect(component.zuLoeschendesModul()).toEqual(
+      testModule[1]
+    );
+
+    expect(
+      fixture.nativeElement.querySelector('.loesch-fehler')
+    ).toBeNull();
+  });
 });
