@@ -168,6 +168,16 @@
             Profil anzeigen
           </a>
 
+          <!-- Dokumente nur für Studenten anzeigen -->
+          @if (istStudent) {
+            <a
+              routerLink="/dokumente"
+              (click)="closeProfileMenu()"
+            >
+              Dokumente
+            </a>
+          }
+
           <button
             type="button"
             (click)="logout()"

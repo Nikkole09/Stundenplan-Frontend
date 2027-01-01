@@ -57,6 +57,10 @@ export class StatusModal implements OnChanges, AfterViewInit {
    * Wählt einen neuen Status aus.
    */
   selectStatus(status: ModuleStatus): void {
+    if (this.saving) {
+      return;
+    }
+
     this.draftStatus = status;
     this.errorMessage = '';
     this.serverError = '';
@@ -66,6 +70,10 @@ export class StatusModal implements OnChanges, AfterViewInit {
    * Prüft die Note und gibt die Änderung weiter.
    */
   submit(): void {
+    if (this.saving) {
+      return;
+    }
+
     let note: number | null = null;
 
     // Nur bestandene Module erhalten eine Note.
@@ -95,6 +103,9 @@ export class StatusModal implements OnChanges, AfterViewInit {
    * Schließt das Fenster ohne Speicherung.
    */
   close(): void {
+    if (this.saving) {
+      return;
+    }
 
     this.cancelStatus.emit();
   }

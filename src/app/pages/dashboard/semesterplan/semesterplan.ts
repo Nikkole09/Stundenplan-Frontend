@@ -3,26 +3,41 @@ import { DashboardHeader } from '../dashboard-header/dashboard-header';
 import { ModuleCard } from '../module-card/module-card';
 import { DashboardUser, DashboardModule} from '../../../models/dashboard.model';
 import { SemesterplanApiService } from '../../../core/services/semesterplan-api.service';
-import { SemesterplanSemester, SemesterplanSaveRequest } from '../../../models/semesterplan.model';
-import { forkJoin } from 'rxjs';
+import { SemesterplanSemester, SemesterplanResponse, SemesterplanSaveRequest, SemesterplanPruefRequest, 
+            SemesterplanPruefResponse, Planungshinweis, 
+              planungshinweisBezeichnung } from '../../../models/semesterplan.model';
+import { forkJoin, Subject, switchMap, catchError, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { StatusModal, StatusChange } from '../status-modal/status-modal';
+import { DashboardApiService } from '../../../core/services/dashboard-api.service';
 
 @Component({
   selector: 'app-semesterplan',
   standalone: true,
-  imports: [DashboardHeader, ModuleCard],
+  imports: [DashboardHeader, ModuleCard, StatusModal],
   templateUrl: './semesterplan.html',
   styleUrls: ['../dashboard.css', '../dashboard-metrics/dashboard-metrics.css', './semesterplan.css']
 })
 
 export class Semesterplan implements OnInit{
   ngOnInit(): void {
+    this.planungspruefungInitialisieren();
     this.loadSemesterplan();
   }
 
   private readonly semesterplanApi = inject(SemesterplanApiService);
+  private readonly dashboardApi = inject(DashboardApiService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
+  // Anfragen zur Prüfung des aktuellen Semesterplans.
+  private readonly pruefAnfragen = new Subject<SemesterplanPruefRequest>();
+
+  // Aktuelle Ergebnisse der Planungsprüfung.
+  pruefErgebnis: SemesterplanPruefResponse | null = null;
+  pruefungLaeuft = false;
+
+  readonly hinweisBezeichnung = planungshinweisBezeichnung;
+
 
   loading = true;
   ladeFehler = '';
@@ -32,6 +47,15 @@ export class Semesterplan implements OnInit{
   speicherMeldung = '';
   speicherFehler = '';
   ungespeicherteAenderungen = false;
+
+  // Zustand des Status- und Notendialogs.
+  selectedModule: DashboardModule | null = null;
+  savingStatus = false;
+  statusError = '';
+  statusLadeFehler = '';
+
+  // IDs der zuletzt dauerhaft gespeicherten Modulzuordnungen.
+  private gespeicherteModulIds = new Set<number>();
 
   // Persönliche Studiendaten
   user: DashboardUser | null = null;
@@ -87,19 +111,16 @@ export class Semesterplan implements OnInit{
 
         this.semester = plan.semester;
 
-        // Berücksichtigt auch die eingeplanten Module,
-        // damit sie nach dem Entfernen erneut auswählbar sind.
-        this.angeboteneModule = [
-          ...new Map<number, DashboardModule>(
-            [
-              ...module,
-              ...plan.semester.flatMap(s => s.modules)
-            ].map(m => [m.id, m])
-          ).values()
-        ];
+        this.gespeicherteModulIds = new Set(
+          plan.semester.flatMap(s => s.modules.map(m => m.id))
+        );
+
+        this.moduldatenUebernehmen(plan, module);
+
         this.ungespeicherteAenderungen = false;
 
         this.loading = false;
+        this.planPruefen();
         this.cdr.markForCheck();
       },
       error: () => {
@@ -110,6 +131,162 @@ export class Semesterplan implements OnInit{
       }
     });
   }
+
+    // Aktualisiert Moduldaten, ohne die persönliche Planung zu ersetzen.
+  private moduldatenUebernehmen(
+    plan: SemesterplanResponse,
+    module: DashboardModule[]
+  ): void {
+    const moduleNachId = new Map<number, DashboardModule>(
+      [
+        ...module,
+        ...plan.semester.flatMap(s => s.modules)
+      ].map(m => [m.id, m])
+    );
+
+    this.angeboteneModule = [...moduleNachId.values()];
+
+    this.semester = this.semester.map(s => ({
+      ...s,
+      modules: s.modules.map(m => moduleNachId.get(m.id) ?? m)
+    }));
+  }
+
+  // Öffnet den vorhandenen Statusdialog für ein eingeplantes Modul.
+openStatus(modul: DashboardModule): void {
+  if (
+    this.loading ||
+    this.ladeFehler ||
+    this.saving ||
+    this.savingStatus
+  ) {
+    return;
+  }
+
+  this.selectedModule = modul;
+  this.statusError = '';
+}
+
+// Schließt den Dialog ohne weitere Änderungen.
+closeStatus(): void {
+  if (this.savingStatus) {
+    return;
+  }
+
+  this.selectedModule = null;
+  this.statusError = '';
+}
+
+// Speichert tatsächlichen Modulstatus und Note über die Dashboard-API.
+saveStatus(change: StatusChange): void {
+  if (
+    this.saving ||
+    this.savingStatus ||
+    this.selectedModule?.id !== change.moduleId
+  ) {
+    return;
+  }
+
+  // Neue bestandene Module dürfen vom Backend nicht neu eingeplant werden.
+  if (
+    change.status === 'BESTANDEN' &&
+    !this.gespeicherteModulIds.has(change.moduleId)
+  ) {
+    this.statusError =
+      'Speichere zuerst deinen Semesterplan, bevor du dieses neu eingeplante Modul als bestanden markierst.';
+    return;
+  }
+
+  this.savingStatus = true;
+  this.statusError = '';
+
+  this.dashboardApi.updateModuleStatus(
+    change.moduleId,
+    change.status,
+    change.note
+  ).pipe(
+    takeUntilDestroyed(this.destroyRef)
+  ).subscribe({
+    next: () => {
+      this.statusLokalUebernehmen(change);
+      this.studienleistungenAktualisieren();
+    },
+
+    error: error => {
+      this.savingStatus = false;
+
+      // Fehlende tatsächliche Belegungsvoraussetzungen anzeigen.
+      if (error.status === 409) {
+        this.statusError = error.error?.message ||
+          'Die Belegungsvoraussetzungen sind nicht erfüllt.';
+      } else {
+        this.statusError =
+          'Der Modulstatus konnte nicht gespeichert werden.';
+      }
+
+      this.cdr.markForCheck();
+    }
+  });
+}
+
+// Übernimmt eine erfolgreich gespeicherte Status- oder Notenänderung.
+private statusLokalUebernehmen(change: StatusChange): void {
+  const aktualisiere = (m: DashboardModule): DashboardModule =>
+    m.id === change.moduleId
+      ? {
+          ...m,
+          status: change.status,
+          note: change.status === 'BESTANDEN'
+            ? change.note
+            : null
+        }
+      : m;
+
+  this.semester = this.semester.map(s => ({
+    ...s,
+    modules: s.modules.map(aktualisiere)
+  }));
+
+  this.angeboteneModule =
+    this.angeboteneModule.map(aktualisiere);
+}
+
+// Lädt aktuelle Studienleistungen, ohne lokale Planänderungen zu verlieren.
+studienleistungenAktualisieren(): void {
+  this.savingStatus = true;
+  this.statusLadeFehler = '';
+
+  forkJoin({
+    plan: this.semesterplanApi.getSemesterplan(),
+    module: this.semesterplanApi.getVerfuegbareModule()
+  }).pipe(
+    takeUntilDestroyed(this.destroyRef)
+  ).subscribe({
+    next: ({ plan, module }) => {
+      this.moduldatenUebernehmen(plan, module);
+      this.savingStatus = false;
+      this.selectedModule = null;
+
+      // Planungskonflikte anhand der aktuellen Leistungen prüfen.
+      this.planPruefen();
+
+      this.cdr.markForCheck();
+    },
+
+    error: () => {
+      this.savingStatus = false;
+      this.selectedModule = null;
+
+      this.statusLadeFehler =
+        'Der Modulstatus wurde gespeichert, aber die aktuellen Moduldaten konnten nicht geladen werden.';
+
+      // Der Status wurde bereits gespeichert.
+      this.planPruefen();
+      
+      this.cdr.markForCheck();
+    }
+  });
+}
 
   // Semester nach ihrer Semesternummer sortieren.
   get sortierteSemester() {
@@ -170,7 +347,7 @@ export class Semesterplan implements OnInit{
       modules: []
     }];
 
-    this.ungespeicherteAenderungen = true;
+    this.planGeaendert();
   }
 
   // Filtert die vom Backend gelieferten Module zusätzlich lokal.
@@ -245,6 +422,7 @@ export class Semesterplan implements OnInit{
     this.ausgewaehlteModulIds.clear();
 
     dialog.showModal();
+    this.planPruefen();
   }
 
   // Schließt das Fenster ohne Übernahme der Auswahl.
@@ -299,8 +477,8 @@ export class Semesterplan implements OnInit{
       : s
     );
 
-    this.ungespeicherteAenderungen = true;
     this.modulDialogSchliessen(dialog);
+    this.planGeaendert();
   }
 
   // Startet das Verschieben eines Moduls.
@@ -670,6 +848,8 @@ private planGeaendert(): void {
   this.ungespeicherteAenderungen = true;
   this.speicherMeldung = '';
   this.speicherFehler = '';
+
+  this.planPruefen();
 }
 
 // Öffnet das Bestätigungsfenster zum Entfernen eines Moduls.
@@ -791,19 +971,153 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
   this.loeschDialogSchliessen(dialog);
 }
 
-  // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
-  planSpeichern(): void {
+  // Verarbeitet jeweils die neueste Planungsanfrage.
+  private planungspruefungInitialisieren(): void {
+    this.pruefAnfragen.pipe(
+      switchMap(anfrage =>
+        this.semesterplanApi.pruefeSemesterplan(anfrage).pipe(
+          catchError(() => of(null))
+        )
+      ),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(ergebnis => {
+      this.pruefErgebnis = ergebnis;
+      this.pruefungLaeuft = false;
 
-    if (this.loading || this.ladeFehler || this.saving) {
+      this.cdr.markForCheck();
+    });
+  }
+
+  // Startet die Prüfung des aktuellen Semesterplans.
+  private planPruefen(): void {
+    if (this.loading || this.ladeFehler) {
       return;
     }
 
-    const plan: SemesterplanSaveRequest = {
+    this.pruefungLaeuft = true;
+    this.pruefErgebnis = null;
+
+    this.pruefAnfragen.next({
+      ...this.erstellePlanDaten(),
+      vorschau: this.ausgewaehltesSemester === null
+      ? null
+      : {
+          semesterNr: this.ausgewaehltesSemester,
+  
+          modulIds: this.verfuegbareModule.map(
+            modul => modul.id
+          )
+        }
+    });
+  }
+
+    // Liefert Planungshinweise für ein verfügbares Modul.
+  vorschauHinweise(modulId: number): Planungshinweis[] {
+    return this.pruefErgebnis?.vorschauKonflikte.find(
+      konflikt =>
+        konflikt.semesterNr === this.ausgewaehltesSemester &&
+        konflikt.modulId === modulId
+    )?.hinweise ?? [];
+  }
+
+    // Liefert Planungshinweise für ein eingeplantes Modul.
+  planungshinweise(
+    semesterNr: number,
+    modulId: number
+  ): Planungshinweis[] {
+    return this.pruefErgebnis?.konflikte.find(
+      konflikt =>
+        konflikt.semesterNr === semesterNr &&
+        konflikt.modulId === modulId
+    )?.hinweise ?? [];
+  }
+
+  // Fasst alle eingeplanten Module mit Konflikten zusammen.
+  get planungskonflikte() {
+    return this.sortierteSemester.flatMap(s =>
+      s.modules.map(modul => ({
+        modul,
+        semesterNr: s.semesterNr,
+        hinweise: this.planungshinweise(
+          s.semesterNr,
+          modul.id
+        )
+      })).filter(konflikt =>
+        konflikt.hinweise.length > 0
+      )
+    );
+  }
+
+    // Springt von der Konfliktzusammenfassung zum Modul.
+  scrollZuModul(modulId: number): void {
+    const element = document.getElementById(
+      'plan-modul-' + modulId
+    );
+
+    element?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
+    element?.focus({
+      preventScroll: true
+    });
+
+    // Hebt das betroffene Modul kurz hellgrün hervor.
+  element?.animate([
+    {
+      backgroundColor: 'rgba(131, 174, 72, 0.18)',
+      boxShadow: '0 0 0 2px #83ae48'
+    },
+    {
+      backgroundColor: 'rgba(131, 174, 72, 0.18)',
+      boxShadow: '0 0 0 2px #83ae48',
+      offset: 0.65
+    },
+    {
+      backgroundColor: 'transparent',
+      boxShadow: '0 0 0 0 transparent'
+    }
+  ], {
+    duration: 1200,
+    easing: 'ease-out'
+  });
+  }
+
+  // Springt zum entsprechenden Planungskonflikt.
+  scrollZuKonflikt(modulId: number): void {
+    const element = document.getElementById(
+      'planungskonflikt-' + modulId
+    );
+
+    element?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
+    element?.focus({
+      preventScroll: true
+    });
+  }
+
+  // Erstellt die Daten des aktuellen persönlichen Semesterplans.
+  private erstellePlanDaten(): SemesterplanSaveRequest {
+    return {
       semester: this.sortierteSemester.map(s => ({
         semesterNr: s.semesterNr,
         modulIds: s.modules.map(modul => modul.id)
       }))
     };
+  }
+
+  // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
+  planSpeichern(): void {
+
+    if (this.loading || this.ladeFehler || this.saving || this.savingStatus) {
+      return;
+    }
+
+    const plan = this.erstellePlanDaten();
 
     this.saving = true;
     this.speicherMeldung = '';
@@ -815,12 +1129,20 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
 
       next: () => {
         this.saving = false;
-        this.ungespeicherteAenderungen = false;
 
+        this.gespeicherteModulIds = new Set(
+          plan.semester.flatMap(s => s.modulIds)
+        );
+
+        this.ungespeicherteAenderungen = false;
+        
         this.speicherMeldung =
           'Dein Semesterplan wurde gespeichert.';
 
         this.cdr.markForCheck();
+  
+
+        
       },
 
       error: () => {

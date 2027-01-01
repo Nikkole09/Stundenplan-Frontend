@@ -1,0 +1,155 @@
+/* Ganze Seite hat den cremefarbenen Hintergrund wie beim Profil */
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f3f5ef;
+}
+
+/* Inhalt in der Mitte, nicht zu breit */
+.dokumente-seite {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* Große Überschrift in Serifenschrift */
+h1 {
+  margin: 0 0 8px;
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: normal;
+}
+
+/* Kleiner grauer Satz unter der Überschrift */
+.untertitel {
+  margin: 0 0 28px;
+  color: #71766d;
+  font-size: 14px;
+}
+
+/* Weiße Karte mit dünnem Rand */
+.dokumente-karte {
+  margin-bottom: 24px;
+  padding: 28px;
+  border: 1px solid #dfe3d9;
+  background: white;
+}
+
+/* Überschrift in der Karte */
+h2 {
+  margin: 0 0 8px;
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: normal;
+}
+
+/* Eine Zeile in der Liste: links Text, rechts Button */
+.dokument-zeile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid #dcded7;
+}
+
+/* Name vom Dokument, fett */
+.dokument-name {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Kleine graue Beschreibung unter dem Namen */
+.dokument-info {
+  margin: 0;
+  color: #62685d;
+  font-size: 14px;
+}
+
+/* Grüne Buttons, Herunterladen und Öffnen sehen gleich aus */
+button,
+.oeffnen-button {
+  flex-shrink: 0;
+  min-width: 160px;
+  padding: 12px 20px;
+  border: 1px solid #2b4600;
+  background: #2b4600;
+  color: white;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Etwas heller, wenn die Maus drauf ist */
+button:hover,
+.oeffnen-button:hover {
+  background: #3c5c0b;
+}
+
+/* Rahmen, wenn man mit der Tastatur drauf ist */
+button:focus-visible,
+.oeffnen-button:focus-visible {
+  outline: 3px solid #638523;
+  outline-offset: 3px;
+}
+
+/* Button ist blockiert, solange die PDF lädt */
+button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Drehender Kreis im Button beim Laden */
+.ladekreis {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: drehen 0.8s linear infinite;
+}
+
+@keyframes drehen {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Rote Fehlermeldung */
+.fehlermeldung {
+  margin: 0 0 16px;
+  color: #a32121;
+  font-size: 14px;
+}
+
+/* Zurück-Button unten, gleiche Breite wie beim Profil */
+.zurueck-button {
+  min-width: 180px;
+}
+
+/* Auf dem Handy steht der Button unter dem Text */
+@media (max-width: 600px) {
+  .dokument-zeile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+/* Icon und Text im Button nebeneinander */
+.dokument-zeile button,
+.oeffnen-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Groesse vom Icon */
+.button-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}

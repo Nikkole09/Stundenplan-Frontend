@@ -202,10 +202,25 @@
 :host(.semesterplan-module) .status-pill {
   font-size: 10px;
   flex-shrink: 0;
+}
+
+/* Schreibgeschützter Modulstatus */
+:host(.semesterplan-module) span.status-pill {
   cursor: default;
 }
 
-:host(.semesterplan-module) .status-pill:hover {
+:host(.semesterplan-module) span.status-pill:hover {
+  outline: none;
+}
+
+/* Bearbeitbarer Modulstatus */
+:host(.semesterplan-module) button.status-pill:hover:not(:disabled) {
+  outline: 2px solid #9fae94;
+}
+
+:host(.semesterplan-module) button.status-pill:disabled {
+  cursor: wait;
+  opacity: 0.6;
   outline: none;
 }
 
@@ -215,4 +230,28 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+}
+
+/* Gelbes Warnsymbol für mögliche Planungskonflikte */
+.requirement-icons .plan-warning {
+  color: #ae791d;
+}
+
+.requirement-icons .plan-warning:hover {
+  background: #fff3d4;
+}
+
+/* Warnsymbol im Dark-Modus */
+:host-context(.dark-mode) .requirement-icons .plan-warning {
+  color: #e4b45c;
+}
+
+:host-context(.dark-mode) .requirement-icons .plan-warning:hover {
+  background: #3e3421;
+}
+
+/* Kompakte Modulkarte innerhalb der Modulauswahl */
+:host(.wahlmodul) .module {
+  border: 0;
+  padding: 0;
 }

@@ -39,9 +39,9 @@
 
     }
 
-    @if (nv.length || ev.length) {
+    @if ((voraussetzungenAnzeigen && (nv.length || ev.length)) || planungshinweise.length) {
       <div class="requirement-icons">
-        @if (nv.length) {
+        @if (voraussetzungenAnzeigen && nv.length) {
           <button type="button" [class.nv-ok]="nvErfuellt" [class.nv-missing]="!nvErfuellt"
             [title]="nvErfuellt ? 'NV erfüllt' : 'NV fehlt'" [attr.aria-label]="nvErfuellt ? 'NV erfüllt' : 'NV fehlt'"
             [attr.aria-expanded]="detailsVisible" (click)="detailsVisible = !detailsVisible">
@@ -58,9 +58,25 @@
         }
           </button>
         }
-        @if (ev.length) {
+        @if (voraussetzungenAnzeigen && ev.length) {
           <button type="button" class="ev-info" title="Empfohlene Voraussetzungen" aria-label="Empfohlene Voraussetzungen"
             [attr.aria-expanded]="detailsVisible" (click)="detailsVisible = !detailsVisible"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></button>
+        }
+
+          <!-- Warnsymbol für Planungskonflikte -->
+        @if (planungshinweise.length) {
+          <button
+            type="button"
+            class="plan-warning"
+            [title]="planungshinweisTitel"
+            [attr.aria-label]="'Planungshinweise zu ' + modul.name"
+            (click)="planungshinweisAngeklickt.emit()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.3 4.4 2.8 18a1.8 1.8 0 0 0 1.6 2.7h15.2a1.8 1.8 0 0 0 1.6-2.7L13.7 4.4a1.8 1.8 0 0 0-3.4 0Z"/>
+              <path d="M12 9v5m0 3h.01"/>
+            </svg>
+          </button>
         }
       </div>
     }
@@ -77,6 +93,7 @@
     [class.belegt]="modul.status === 'BELEGT'"
     [class.offen]="modul.status === 'OFFEN'"
     [class.durchgefallen]="modul.status === 'DURCHGEFALLEN'"
+    [disabled]="statusDisabled"
     (click)="openStatus()"
     [attr.aria-label]="'Status von ' + modul.name + ' bearbeiten'"
   >
@@ -99,7 +116,7 @@
 
 </div>
 
-@if (detailsVisible && (nv.length || ev.length)) {
+@if (voraussetzungenAnzeigen && detailsVisible && (nv.length || ev.length)) {
   <div class="requirement-details">
     <h4>Notwendige Voraussetzungen (NV)</h4>
     @for (v of nv; track $index) {

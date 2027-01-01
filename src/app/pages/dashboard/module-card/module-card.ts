@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DashboardModule } from '../../../models/dashboard.model';
+import { Planungshinweis, planungshinweisBezeichnung } from '../../../models/semesterplan.model';
 
 @Component({
   imports: [],
@@ -12,8 +13,28 @@ export class ModuleCard {
   @Input({ required: true })
   modul!: DashboardModule;
 
-  @Input() readOnly = false; // Im Semesterplaner soll der Status nur angezeigt werden. bearbeitung kommt später
+  @Input() readOnly = false; // Schreibgeschützt in der Modulauswahl
+  @Input() statusDisabled = false;
 
+  // Optionale Planungshinweise für den Semesterplan.
+@Input() planungshinweise: Planungshinweis[] = [];
+
+// Steuert die Anzeige der tatsächlichen Voraussetzungen.
+@Input() voraussetzungenAnzeigen = true;
+
+// Leitet einen Klick auf das Warnsymbol weiter.
+@Output() planungshinweisAngeklickt =
+  new EventEmitter<void>();
+
+// Liefert die Begründungen als Tooltip.
+get planungshinweisTitel(): string {
+  return this.planungshinweise.map(
+    hinweis =>
+      planungshinweisBezeichnung(hinweis.typ) +
+      ': ' +
+      hinweis.beschreibung
+  ).join('\n');
+}
   @Output()
   editStatus = new EventEmitter<DashboardModule>();
 
@@ -41,7 +62,7 @@ get nvErfuellt(): boolean {
   
   //  Öffnet das Statusfenster nur bei bearbeitbaren Modulen.
   openStatus(): void {
-    if(this.readOnly) {
+    if(this.readOnly || this.statusDisabled) {
       return;
     }
 
