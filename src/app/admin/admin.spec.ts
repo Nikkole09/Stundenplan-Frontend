@@ -216,7 +216,7 @@ describe('Admin', () => {
     // Prüft, ob die richtige Überschrift angezeigt wird
     const heading = formular.querySelector('h1');
 
-    expect(heading.textContent).toContain('Neues Konto erstellen');
+      expect(heading.textContent).toContain('Neues Professorenkonto erstellen');
   });
  
   // ==================== Test 9: Posteingang anzeigen ====================

@@ -51,90 +51,6 @@
   color: #64748b;
 }
 
-
-/* =========================================
-   Auswahl des Kontotyps
-   ========================================= */
-
-.account-type {
-  min-width: 0;
-  margin: 0 0 25px;
-  padding: 0;
-  border: none;
-}
-
-.account-type legend {
-  margin-bottom: 12px;
-  padding: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #374151;
-}
-
-.account-type-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
-}
-
-/* Einzelne Auswahlkarte */
-
-.account-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 18px;
-  background-color: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
-}
-
-.account-option:hover {
-  background-color: #f8fafc;
-  border-color: #64748b;
-}
-
-/* Hervorhebung des ausgewählten Kontotyps */
-
-.account-option.selected {
-  background-color: #eff6ff;
-  border-color: #2563eb;
-}
-
-.account-option:focus-within {
-  outline: 2px solid #2563eb;
-  outline-offset: 3px;
-}
-
-.account-option input {
-  flex-shrink: 0;
-  width: 17px;
-  height: 17px;
-  margin: 2px 0 0;
-  accent-color: #2563eb;
-  cursor: pointer;
-}
-
-.option-content {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.option-content strong {
-  font-size: 15px;
-  color: #1f2937;
-}
-
-.option-content span {
-  font-size: 13px;
-  line-height: 1.5;
-  color: #64748b;
-}
-
-
 /* =========================================
    Eingabefelder
    ========================================= */
@@ -170,15 +86,19 @@
 }
 
 /* Hervorhebung beim Anklicken eines Eingabefeldes */
-
 .form-group input:focus {
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* Hinweis auf die erlaubte E-Mail-Endung */
+/* Darstellung deaktivierter Eingabefelder */
+.form-group input:disabled {
+  background-color: #f1f5f9;
+  cursor: not-allowed;
+}
 
+/* Hinweis auf die erlaubte E-Mail-Endung */
 .email-hint {
   font-size: 13px;
   line-height: 1.5;
@@ -234,7 +154,7 @@
   color: #ffffff;
 }
 
-.primary-button:hover {
+.primary-button:hover:not(:disabled) {
   background-color: #1d4ed8;
 }
 
@@ -246,8 +166,15 @@
   color: #374151;
 }
 
-.secondary-button:hover {
+.secondary-button:hover:not(:disabled) {
   background-color: #f1f5f9;
+}
+
+/* Darstellung deaktivierter Buttons */
+.primary-button:disabled,
+.secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Sichtbarer Fokus bei Bedienung mit der Tastatur */
@@ -297,6 +224,13 @@
   color: #991b1b;
 }
 
+/* Meldung während der laufenden Kontoerstellung */
+.loading-message {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
 
 /* =========================================
    Anzeige des Initialpassworts
@@ -343,12 +277,6 @@
   font-weight: 600;
 }
 
-.password-box .simulation-hint {
-  font-size: 13px;
-  font-style: italic;
-}
-
-
 /* =========================================
    Anpassung für kleinere Bildschirme
    ========================================= */
@@ -361,10 +289,6 @@
 
   .form-card {
     padding: 20px;
-  }
-
-  .account-type-options {
-    grid-template-columns: 1fr;
   }
 
   .form-actions {

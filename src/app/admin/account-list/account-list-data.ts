@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 
 // Legt die möglichen Kontotypen fest
 export type Kontotyp = 'professor' | 'studierende';
@@ -36,6 +37,8 @@ export class AccountListData {
   // API zum Abrufen aller Professoren- und Studierendenkonten
   private readonly apiUrl = 'http://localhost:8080/api/admin/accounts';
 
+  // Speichert das Abonnement der aktuellen Ladeanfrage
+  private ladeAnfrage?: Subscription;
 
   // 2. Gemeinsame Benutzerkonten
   // Speichert die vom Backend geladenen Benutzerkonten
@@ -76,10 +79,15 @@ export class AccountListData {
 
   // 5. Benutzerkonten aus dem Backend laden
 
-  kontenLaden(): void {
+    kontenLaden(aktualisierungErzwingen = false): void {
     // Verhindert mehrere gleichzeitige Anfragen
-    if (this.ladezustand()) {
+    if (this.ladezustand() && !aktualisierungErzwingen) {
       return;
+    }
+
+    // Beendet eine laufende Ladeanfrage bei erzwungener Aktualisierung
+    if (aktualisierungErzwingen) {
+      this.ladeAnfrage?.unsubscribe();
     }
 
     // Bereitet den Ladevorgang vor
@@ -88,7 +96,7 @@ export class AccountListData {
     this.kontenDaten.set([]);
 
     // Ruft alle Benutzerkonten aus dem Backend ab
-    this.http.get<BenutzerkontoResponse[]>(this.apiUrl)
+    this.ladeAnfrage = this.http.get<BenutzerkontoResponse[]>(this.apiUrl)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (antwort) => {

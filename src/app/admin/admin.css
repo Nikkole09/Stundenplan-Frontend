@@ -80,8 +80,8 @@
   transition: background-color 0.2s;
 }
 
-/* Hintergrundfarbe, wenn man mit der Maus über einen Button fährt */
-.admin-navigation button:hover {
+/* Hintergrundfarbe, wenn man mit der Maus über einen aktiven Button fährt */
+.admin-navigation button:hover:not(:disabled) {
   background-color: #f0f0ed;
 }
 
@@ -91,6 +91,12 @@
   background-color: #eaf3dc;
   color: #477d00;
   font-weight: 600;
+}
+
+/* Deaktivierte Navigation während einer laufenden Kontoerstellung */
+.admin-navigation button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 
@@ -261,7 +267,7 @@ button.dashboard-card:focus-visible,
   color: var(--secondary-text-color);
 }
 
-:host-context(.dark-mode) .admin-navigation button:hover {
+:host-context(.dark-mode) .admin-navigation button:hover:not(:disabled) {
   background-color: #363b30;
 }
 

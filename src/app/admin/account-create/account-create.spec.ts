@@ -1,8 +1,14 @@
 // Benötigte Angular-Werkzeuge zum Testen einer Komponente
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting
+} from '@angular/common/http/testing';
 
 // Import der Kontoerstellungs-Komponente
 import { AccountCreate } from './account-create';
+import { AccountListData } from '../account-list/account-list-data';
 
 /**
  * Funktion:
@@ -21,18 +27,50 @@ describe('AccountCreate', () => {
 
   // Zugriff auf die HTML-Oberfläche der Komponente
   let fixture: ComponentFixture<AccountCreate>;
+    // Zugriff auf die HTTP-Testumgebung
+  let httpTesting: HttpTestingController;
+
+  const apiUrl = 'http://localhost:8080/api/admin/professors';
+  const kontenApiUrl = 'http://localhost:8080/api/admin/accounts';
+
+  // Simulierte Antwort nach erfolgreicher Kontoerstellung
+  const testAntwort = {
+    id: 1,
+    initialPassword: 'TestPasswort123!'
+  };
 
   // Erstellt vor jedem Test eine neue Komponente
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AccountCreate],
+      providers: [
+        AccountListData,
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AccountCreate);
     component = fixture.componentInstance;
+    httpTesting = TestBed.inject(HttpTestingController);
 
     await fixture.whenStable();
   });
+
+    // Prüft, ob alle HTTP-Anfragen bearbeitet wurden
+  afterEach(() => {
+    httpTesting.verify();
+  });
+
+  // Simuliert eine erfolgreiche Kontoerstellung und das Neuladen der Konten
+  function erfolgreicheKontoerstellung(): void {
+    httpTesting.expectOne(apiUrl).flush(testAntwort, {
+      status: 201,
+      statusText: 'Created'
+    });
+
+    httpTesting.expectOne(kontenApiUrl).flush([]);
+  }
 
 
   // ==================== Test 1: Komponente erstellen ====================
@@ -42,12 +80,13 @@ describe('AccountCreate', () => {
   });
 
 
-  // ==================== Test 2: Standardzustand ====================
+  // Standardzustand des Formulars
 
-  it('sollte standardmäßig Professor auswählen', () => {
-    expect(component.kontotyp).toBe('professor');
+  it('sollte mit leeren Eingabefeldern und Meldungen starten', () => {
     expect(component.name).toBe('');
     expect(component.email).toBe('');
+    expect(component.erfolgsmeldung()).toBe('');
+    expect(component.fehlermeldung()).toBe('');
     expect(component.initialpasswort()).toBe('');
   });
 
@@ -94,43 +133,27 @@ describe('AccountCreate', () => {
   });
 
 
-  // ==================== Test 6: Professorenkonto erstellen ====================
+    // Erfolgreiche Professorenkontoerstellung
 
-  it('sollte ein gültiges Professorenkonto simulieren', () => {
+  it('sollte ein gültiges Professorenkonto erstellen', () => {
     component.name = 'Test Professor';
     component.email = 'professor@htw-berlin.de';
 
     component.kontoErstellen();
+    erfolgreicheKontoerstellung();
 
     // Prüft die Erfolgsmeldung und das Initialpasswort
     expect(component.erfolgsmeldung()).toContain(
       'Professorenkonto wurde erfolgreich erstellt'
     );
     expect(component.fehlermeldung()).toBe('');
-    expect(component.initialpasswort()).not.toBe('');
+    expect(component.initialpasswort()).toBe(
+      testAntwort.initialPassword
+    );
 
     // Prüft, ob die Eingabefelder anschließend leer sind
     expect(component.name).toBe('');
     expect(component.email).toBe('');
-  });
-
-
-  // ==================== Test 7: Studierendenkonto erstellen ====================
-
-  it('sollte ein gültiges Studierendenkonto simulieren', () => {
-    component.kontotypWechseln('studierende');
-    component.name = 'Test Studentin';
-    component.email = 'studentin@student.htw-berlin.de';
-
-    component.kontoErstellen();
-
-    expect(component.erfolgsmeldung()).toContain(
-      'Studierendenkonto wurde erfolgreich erstellt'
-    );
-    expect(component.fehlermeldung()).toBe('');
-
-    // Studierendenkonten erhalten momentan keine Passwortanzeige
-    expect(component.initialpasswort()).toBe('');
   });
 
 
@@ -150,22 +173,6 @@ describe('AccountCreate', () => {
   });
 
 
-  // ==================== Test 9: Falsche Studierenden-Domain ====================
-
-  it('sollte eine Professoren-E-Mail für Studierende ablehnen', () => {
-    component.kontotypWechseln('studierende');
-    component.name = 'Test Studentin';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    expect(component.fehlermeldung()).toContain(
-      '@student.htw-berlin.de'
-    );
-    expect(component.erfolgsmeldung()).toBe('');
-  });
-
-
   // ==================== Test 10: Externe E-Mail-Domain ====================
 
   it('sollte eine externe E-Mail-Domain ablehnen', () => {
@@ -181,110 +188,52 @@ describe('AccountCreate', () => {
   });
 
 
-  // ==================== Test 11: Doppelte E-Mail-Adresse ====================
+    // Doppelte E-Mail-Adresse
 
   it('sollte eine bereits verwendete E-Mail-Adresse ablehnen', () => {
-
-    // Erstes Konto erstellen
     component.name = 'Test Professor';
     component.email = 'test@htw-berlin.de';
 
     component.kontoErstellen();
 
-    expect(component.erfolgsmeldung()).not.toBe('');
-
-    // Zweites Konto mit derselben E-Mail-Adresse erstellen
-    component.name = 'Andere Person';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
+    // Simuliert die Ablehnung durch das Backend
+    httpTesting.expectOne(apiUrl).flush(
+      'E-Mail ist bereits registriert',
+      {
+        status: 409,
+        statusText: 'Conflict'
+      }
+    );
 
     expect(component.fehlermeldung()).toContain(
       'existiert bereits ein Benutzerkonto'
     );
     expect(component.erfolgsmeldung()).toBe('');
     expect(component.initialpasswort()).toBe('');
+
+    // Bei einem Fehler werden die Konten nicht neu geladen
+    httpTesting.expectNone(kontenApiUrl);
   });
 
 
-  // ==================== Test 12: Groß- und Kleinschreibung ====================
+    // Groß- und Kleinschreibung der E-Mail-Adresse
 
-  it('sollte doppelte E-Mails unabhängig von der Schreibweise erkennen', () => {
-
-    // Konto mit kleingeschriebener E-Mail erstellen
+  it('sollte die E-Mail-Adresse kleingeschrieben an das Backend senden', () => {
     component.name = 'Test Professor';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    expect(component.erfolgsmeldung()).not.toBe('');
-
-    // Dieselbe E-Mail mit Großbuchstaben verwenden
-    component.name = 'Andere Person';
     component.email = 'TEST@HTW-BERLIN.DE';
 
     component.kontoErstellen();
 
-    expect(component.fehlermeldung()).toContain(
-      'existiert bereits ein Benutzerkonto'
-    );
-    expect(component.erfolgsmeldung()).toBe('');
-  });
+    const request = httpTesting.expectOne(apiUrl);
 
+    expect(request.request.body.email).toBe('test@htw-berlin.de');
 
-  // ==================== Test 13: Kontotyp wechseln ====================
+    request.flush(testAntwort, {
+      status: 201,
+      statusText: 'Created'
+    });
 
-  it('sollte beim Kontotypwechsel die Eingabefelder leeren', () => {
-    component.name = 'Test Professor';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontotypWechseln('studierende');
-
-    expect(component.kontotyp).toBe('studierende');
-    expect(component.name).toBe('');
-    expect(component.email).toBe('');
-    expect(component.erfolgsmeldung()).toBe('');
-    expect(component.fehlermeldung()).toBe('');
-    expect(component.initialpasswort()).toBe('');
-  });
-
-
-  // ==================== Test 14: Dynamische E-Mail-Domain ====================
-
-  it('sollte die erlaubte Domain an den Kontotyp anpassen', () => {
-    expect(component.erlaubteDomain).toBe('@htw-berlin.de');
-
-    component.kontotypWechseln('studierende');
-
-    expect(component.erlaubteDomain).toBe(
-      '@student.htw-berlin.de'
-    );
-
-    component.kontotypWechseln('professor');
-
-    expect(component.erlaubteDomain).toBe('@htw-berlin.de');
-  });
-
-
-  // ==================== Test 15: Initialpasswort anzeigen ====================
-
-  it('sollte das Initialpasswort in der Oberfläche anzeigen', async () => {
-    component.name = 'Test Professor';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    await fixture.whenStable();
-
-    // Sucht den Passwortbereich in der HTML-Oberfläche
-    const passwordBox = fixture.nativeElement.querySelector(
-      '.password-display'
-    );
-
-    expect(passwordBox).not.toBeNull();
-    expect(passwordBox.textContent).toContain(
-      component.initialpasswort()
-    );
+    httpTesting.expectOne(kontenApiUrl).flush([]);
   });
 
 
@@ -295,6 +244,7 @@ describe('AccountCreate', () => {
     component.email = 'test@htw-berlin.de';
 
     component.kontoErstellen();
+    erfolgreicheKontoerstellung();
 
     expect(component.initialpasswort()).not.toBe('');
 
@@ -310,19 +260,18 @@ describe('AccountCreate', () => {
     );
 
     expect(passwordBox).toBeNull();
+
   });
 
 
   // ==================== Test 17: Formular zurücksetzen ====================
 
-  it('sollte das Formular auf den Anfangszustand zurücksetzen', () => {
-    component.kontotypWechseln('studierende');
-    component.name = 'Test Studentin';
-    component.email = 'test@student.htw-berlin.de';
+    it('sollte das Formular auf den Anfangszustand zurücksetzen', () => {
+    component.name = 'Test Professor';
+    component.email = 'test@htw-berlin.de';
 
     component.formularZuruecksetzen();
 
-    expect(component.kontotyp).toBe('professor');
     expect(component.name).toBe('');
     expect(component.email).toBe('');
     expect(component.erfolgsmeldung()).toBe('');
@@ -331,84 +280,45 @@ describe('AccountCreate', () => {
   });
 
 
-  // ==================== Test 18: Passwort beim Kontotypwechsel entfernen ====================
-
-  it('sollte beim Kontotypwechsel das vorherige Passwort entfernen', () => {
+  // Passwort beim Zurücksetzen entfernen
+  it('sollte beim Zurücksetzen das vorherige Passwort entfernen', () => {
     component.name = 'Test Professor';
     component.email = 'test@htw-berlin.de';
 
     component.kontoErstellen();
+    erfolgreicheKontoerstellung();
 
     expect(component.initialpasswort()).not.toBe('');
 
-    component.kontotypWechseln('studierende');
+    component.formularZuruecksetzen();
 
     expect(component.initialpasswort()).toBe('');
     expect(component.erfolgsmeldung()).toBe('');
   });
 
 
-  // ==================== Test 19: Kontotyp über Oberfläche wechseln ====================
-
-  it('sollte beim Anklicken eines Kontotyps die Eingaben leeren', async () => {
-    component.name = 'Test Professor';
-    component.email = 'test@htw-berlin.de';
-
+  // Professorenkontoformular ohne Kontotyp-Auswahl
+  it('sollte ausschließlich ein Professorenkontoformular anzeigen', async () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    // Sucht den Radio-Button für Studierende
-    const radio = fixture.nativeElement.querySelector(
-      'input[type="radio"][value="studierende"]'
-    );
+    const element = fixture.nativeElement;
 
-    // Simuliert einen Klick auf den Radio-Button
-    radio.click();
+    // Prüft, dass keine Kontotyp-Auswahl vorhanden ist
+    expect(element.querySelector('.account-type')).toBeNull();
+    expect(element.querySelector('input[type="radio"]')).toBeNull();
 
-    await fixture.whenStable();
+    // Prüft die erforderlichen Eingabefelder
+    expect(element.querySelector('#account-name')).not.toBeNull();
 
-    expect(component.kontotyp).toBe('studierende');
-    expect(component.name).toBe('');
-    expect(component.email).toBe('');
+    const emailInput = element.querySelector('#account-email');
 
-    // Prüft zusätzlich die sichtbaren Eingabefelder
-    const nameInput = fixture.nativeElement.querySelector(
-      '#account-name'
-    );
+    expect(emailInput).not.toBeNull();
+    expect(emailInput.placeholder).toBe('name@htw-berlin.de');
 
-    const emailInput = fixture.nativeElement.querySelector(
-      '#account-email'
-    );
-
-    expect(nameInput.value).toBe('');
-    expect(emailInput.value).toBe('');
-    expect(emailInput.placeholder).toBe(
-      'name@student.htw-berlin.de'
+    // Prüft die Überschrift des Formulars
+    expect(element.querySelector('h1').textContent).toContain(
+      'Neues Professorenkonto erstellen'
     );
   });
-
-
-  // ==================== Test 20: Duplikatprüfung nach Zurücksetzen ====================
-
-  it('sollte verwendete E-Mails beim Zurücksetzen nicht vergessen', () => {
-    component.name = 'Test Professor';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    expect(component.erfolgsmeldung()).not.toBe('');
-
-    component.formularZuruecksetzen();
-
-    // Versucht erneut, ein Konto mit derselben E-Mail zu erstellen
-    component.name = 'Andere Person';
-    component.email = 'test@htw-berlin.de';
-
-    component.kontoErstellen();
-
-    expect(component.fehlermeldung()).toContain(
-      'existiert bereits ein Benutzerkonto'
-    );
-  });
-
-});
+ });
