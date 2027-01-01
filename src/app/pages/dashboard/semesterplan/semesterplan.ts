@@ -267,6 +267,9 @@ studienleistungenAktualisieren(): void {
       this.savingStatus = false;
       this.selectedModule = null;
 
+      // Planungskonflikte anhand der aktuellen Leistungen prüfen.
+      this.planPruefen();
+
       this.cdr.markForCheck();
     },
 
@@ -277,6 +280,9 @@ studienleistungenAktualisieren(): void {
       this.statusLadeFehler =
         'Der Modulstatus wurde gespeichert, aber die aktuellen Moduldaten konnten nicht geladen werden.';
 
+      // Der Status wurde bereits gespeichert.
+      this.planPruefen();
+      
       this.cdr.markForCheck();
     }
   });
