@@ -174,57 +174,74 @@
             <option value="3">3. Semester</option>
           </select>
         </div>
+        <!-- Modulstatistik als PDF herunterladen -->
+        <button type="button" class="pdf-button" [disabled]="modulPdfWirdErstellt() || moduleWerdenGeladen()"
+          [attr.aria-busy]="modulPdfWirdErstellt()" (click)="modulstatistikPdfHerunterladen()">
+
+          @if (modulPdfWirdErstellt()) {
+          <span class="ladekreis" aria-hidden="true"></span>
+          PDF wird erstellt …
+          } @else {
+          Als PDF herunterladen
+          }
+        </button>
       </div>
     </div>
-    <!-- Zeigt die Modulstatistik an -->
-    @if (moduleWerdenGeladen()) {
-    <p class="daten-hinweis">Modulstatistik wird geladen …</p>
-    } @else if (modulFehler()) {
-    <p class="pdf-fehler">{{ modulFehler() }}</p>
-    } @else {
-    <div class="tabelle-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Modulnummer</th>
-            <th>Modulname</th>
-            <th>Bestanden</th>
-            <th>Durchschnittsnote</th>
-          </tr>
-        </thead>
+  <!-- Fehlermeldung beim PDF-Download -->
+  @if (modulPdfFehler()) {
+  <p class="pdf-fehler" role="alert">
+    {{ modulPdfFehler() }}
+  </p>
+  }
+  <!-- Zeigt die Modulstatistik an -->
+  @if (moduleWerdenGeladen()) {
+  <p class="daten-hinweis">Modulstatistik wird geladen …</p>
+  } @else if (modulFehler()) {
+  <p class="pdf-fehler">{{ modulFehler() }}</p>
+  } @else {
+  <div class="tabelle-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Modulnummer</th>
+          <th>Modulname</th>
+          <th>Bestanden</th>
+          <th>Durchschnittsnote</th>
+        </tr>
+      </thead>
 
-        <tbody>
-          @for (modul of module(); track modul.nummer) {
+      <tbody>
+        @for (modul of module(); track modul.nummer) {
 
-          <!-- Module nach Fachsemester gruppieren -->
-          @if ($first || module()[$index - 1].semester !== modul.semester) {
-          <tr>
-            <th colspan="4">
-              {{ modul.semester }}. Fachsemester
-            </th>
-          </tr>
-          }
+        <!-- Module nach Fachsemester gruppieren -->
+        @if ($first || module()[$index - 1].semester !== modul.semester) {
+        <tr>
+          <th colspan="4">
+            {{ modul.semester }}. Fachsemester
+          </th>
+        </tr>
+        }
 
-          <tr>
-            <td>{{ modul.nummer }}</td>
-            <td>{{ modul.name }}</td>
-            <td>{{ modul.anzahlBestanden }}</td>
-            <td>
-              {{ modul.durchschnittsnote === null
-              ? '-'
-              : prozent.format(modul.durchschnittsnote) }}
-            </td>
-          </tr>
+        <tr>
+          <td>{{ modul.nummer }}</td>
+          <td>{{ modul.name }}</td>
+          <td>{{ modul.anzahlBestanden }}</td>
+          <td>
+            {{ modul.durchschnittsnote === null
+            ? '-'
+            : prozent.format(modul.durchschnittsnote) }}
+          </td>
+        </tr>
 
-          } @empty {
-          <tr>
-            <td colspan="4">Noch keine Daten vorhanden</td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    }
+        } @empty {
+        <tr>
+          <td colspan="4">Noch keine Daten vorhanden</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
   </div>
   }
 </section>
