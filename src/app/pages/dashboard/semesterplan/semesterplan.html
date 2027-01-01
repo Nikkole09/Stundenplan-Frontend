@@ -15,7 +15,7 @@
     <button
     type = "button"
     class = "save-plan"
-    [disabled]="loading || !!ladeFehler || saving"
+    [disabled]="loading || !!ladeFehler || saving || savingStatus"
     (click)="planSpeichern()"
     >
     {{ saving ? 'Wird gespeichert...' : 'Plan speichern'}}
@@ -227,7 +227,8 @@
               <app-module-card
                 class="semesterplan-module"
                 [modul]="modul"
-                [readOnly]="true"
+                [statusDisabled]="saving || savingStatus"
+                (editStatus)="openStatus($event)"
                 [planungshinweise]="planungshinweise(s.semesterNr, modul.id)"
                 (planungshinweisAngeklickt)="scrollZuKonflikt(modul.id)"
               >
@@ -400,6 +401,17 @@
 </section>
   }
 </main>
+
+<!-- Bestehender Status- und Notendialog -->
+@if (selectedModule; as modul) {
+  <app-status-modal
+    [modul]="modul"
+    [saving]="savingStatus"
+    [serverError]="statusError"
+    (cancelStatus)="closeStatus()"
+    (save)="saveStatus($event)"
+  />
+}
 
 <dialog
   #modulDialog

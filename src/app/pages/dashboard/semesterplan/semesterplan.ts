@@ -8,11 +8,13 @@ import { SemesterplanSemester, SemesterplanResponse, SemesterplanSaveRequest, Se
               planungshinweisBezeichnung } from '../../../models/semesterplan.model';
 import { forkJoin, Subject, switchMap, catchError, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { StatusModal, StatusChange } from '../status-modal/status-modal';
+import { DashboardApiService } from '../../../core/services/dashboard-api.service';
 
 @Component({
   selector: 'app-semesterplan',
   standalone: true,
-  imports: [DashboardHeader, ModuleCard],
+  imports: [DashboardHeader, ModuleCard, StatusModal],
   templateUrl: './semesterplan.html',
   styleUrls: ['../dashboard.css', '../dashboard-metrics/dashboard-metrics.css', './semesterplan.css']
 })
@@ -24,6 +26,7 @@ export class Semesterplan implements OnInit{
   }
 
   private readonly semesterplanApi = inject(SemesterplanApiService);
+  private readonly dashboardApi = inject(DashboardApiService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   // Anfragen zur Prüfung des aktuellen Semesterplans.
@@ -44,6 +47,14 @@ export class Semesterplan implements OnInit{
   speicherMeldung = '';
   speicherFehler = '';
   ungespeicherteAenderungen = false;
+
+  // Zustand des Status- und Notendialogs.
+  selectedModule: DashboardModule | null = null;
+  savingStatus = false;
+  statusError = '';
+
+  // IDs der zuletzt dauerhaft gespeicherten Modulzuordnungen.
+  private gespeicherteModulIds = new Set<number>();
 
   // Persönliche Studiendaten
   user: DashboardUser | null = null;
@@ -99,6 +110,10 @@ export class Semesterplan implements OnInit{
 
         this.semester = plan.semester;
 
+        this.gespeicherteModulIds = new Set(
+          plan.semester.flatMap(s => s.modules.map(m => m.id))
+        );
+
         this.moduldatenUebernehmen(plan, module);
 
         this.ungespeicherteAenderungen = false;
@@ -135,6 +150,107 @@ export class Semesterplan implements OnInit{
       modules: s.modules.map(m => moduleNachId.get(m.id) ?? m)
     }));
   }
+
+  // Öffnet den vorhandenen Statusdialog für ein eingeplantes Modul.
+openStatus(modul: DashboardModule): void {
+  if (
+    this.loading ||
+    this.ladeFehler ||
+    this.saving ||
+    this.savingStatus
+  ) {
+    return;
+  }
+
+  this.selectedModule = modul;
+  this.statusError = '';
+}
+
+// Schließt den Dialog ohne weitere Änderungen.
+closeStatus(): void {
+  if (this.savingStatus) {
+    return;
+  }
+
+  this.selectedModule = null;
+  this.statusError = '';
+}
+
+// Speichert tatsächlichen Modulstatus und Note über die Dashboard-API.
+saveStatus(change: StatusChange): void {
+  if (
+    this.saving ||
+    this.savingStatus ||
+    this.selectedModule?.id !== change.moduleId
+  ) {
+    return;
+  }
+
+  // Neue bestandene Module dürfen vom Backend nicht neu eingeplant werden.
+  if (
+    change.status === 'BESTANDEN' &&
+    !this.gespeicherteModulIds.has(change.moduleId)
+  ) {
+    this.statusError =
+      'Speichere zuerst deinen Semesterplan, bevor du dieses neu eingeplante Modul als bestanden markierst.';
+    return;
+  }
+
+  this.savingStatus = true;
+  this.statusError = '';
+
+  this.dashboardApi.updateModuleStatus(
+    change.moduleId,
+    change.status,
+    change.note
+  ).pipe(
+    takeUntilDestroyed(this.destroyRef)
+  ).subscribe({
+    next: () => {
+      this.statusLokalUebernehmen(change);
+      this.savingStatus = false;
+      this.selectedModule = null;
+      this.cdr.markForCheck();
+    },
+
+    error: error => {
+      this.savingStatus = false;
+
+      // Fehlende tatsächliche Belegungsvoraussetzungen anzeigen.
+      if (error.status === 409) {
+        this.statusError = error.error?.message ||
+          'Die Belegungsvoraussetzungen sind nicht erfüllt.';
+      } else {
+        this.statusError =
+          'Der Modulstatus konnte nicht gespeichert werden.';
+      }
+
+      this.cdr.markForCheck();
+    }
+  });
+}
+
+// Übernimmt eine erfolgreich gespeicherte Status- oder Notenänderung.
+private statusLokalUebernehmen(change: StatusChange): void {
+  const aktualisiere = (m: DashboardModule): DashboardModule =>
+    m.id === change.moduleId
+      ? {
+          ...m,
+          status: change.status,
+          note: change.status === 'BESTANDEN'
+            ? change.note
+            : null
+        }
+      : m;
+
+  this.semester = this.semester.map(s => ({
+    ...s,
+    modules: s.modules.map(aktualisiere)
+  }));
+
+  this.angeboteneModule =
+    this.angeboteneModule.map(aktualisiere);
+}
 
   // Semester nach ihrer Semesternummer sortieren.
   get sortierteSemester() {
@@ -961,7 +1077,7 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
   // Überträgt ausschließlich die Semesterzahlen und Modul-IDs.
   planSpeichern(): void {
 
-    if (this.loading || this.ladeFehler || this.saving) {
+    if (this.loading || this.ladeFehler || this.saving || this.savingStatus) {
       return;
     }
 
@@ -977,12 +1093,20 @@ loeschenBestaetigen(dialog: HTMLDialogElement): void {
 
       next: () => {
         this.saving = false;
-        this.ungespeicherteAenderungen = false;
 
+        this.gespeicherteModulIds = new Set(
+          plan.semester.flatMap(s => s.modulIds)
+        );
+
+        this.ungespeicherteAenderungen = false;
+        
         this.speicherMeldung =
           'Dein Semesterplan wurde gespeichert.';
 
         this.cdr.markForCheck();
+  
+
+        
       },
 
       error: () => {
