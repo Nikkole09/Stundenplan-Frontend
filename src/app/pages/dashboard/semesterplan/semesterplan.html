@@ -62,6 +62,21 @@
         {{speicherFehler}}
       </p>
     }
+
+    @if (statusLadeFehler) {
+      <p class="plan-message plan-error" role="alert">
+        {{ statusLadeFehler }}
+      </p>
+    
+      <button
+        type="button"
+        class="add-semester"
+        [disabled]="saving || savingStatus"
+        (click)="studienleistungenAktualisieren()"
+      >
+        Moduldaten erneut laden
+      </button>
+    }
     <section class="metrics">
     <article class="metric metric-primary">
       <div class="metric-label">

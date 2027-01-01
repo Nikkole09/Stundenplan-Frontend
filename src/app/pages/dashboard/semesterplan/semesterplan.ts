@@ -52,6 +52,7 @@ export class Semesterplan implements OnInit{
   selectedModule: DashboardModule | null = null;
   savingStatus = false;
   statusError = '';
+  statusLadeFehler = '';
 
   // IDs der zuletzt dauerhaft gespeicherten Modulzuordnungen.
   private gespeicherteModulIds = new Set<number>();
@@ -208,9 +209,7 @@ saveStatus(change: StatusChange): void {
   ).subscribe({
     next: () => {
       this.statusLokalUebernehmen(change);
-      this.savingStatus = false;
-      this.selectedModule = null;
-      this.cdr.markForCheck();
+      this.studienleistungenAktualisieren();
     },
 
     error: error => {
@@ -250,6 +249,37 @@ private statusLokalUebernehmen(change: StatusChange): void {
 
   this.angeboteneModule =
     this.angeboteneModule.map(aktualisiere);
+}
+
+// Lädt aktuelle Studienleistungen, ohne lokale Planänderungen zu verlieren.
+studienleistungenAktualisieren(): void {
+  this.savingStatus = true;
+  this.statusLadeFehler = '';
+
+  forkJoin({
+    plan: this.semesterplanApi.getSemesterplan(),
+    module: this.semesterplanApi.getVerfuegbareModule()
+  }).pipe(
+    takeUntilDestroyed(this.destroyRef)
+  ).subscribe({
+    next: ({ plan, module }) => {
+      this.moduldatenUebernehmen(plan, module);
+      this.savingStatus = false;
+      this.selectedModule = null;
+
+      this.cdr.markForCheck();
+    },
+
+    error: () => {
+      this.savingStatus = false;
+      this.selectedModule = null;
+
+      this.statusLadeFehler =
+        'Der Modulstatus wurde gespeichert, aber die aktuellen Moduldaten konnten nicht geladen werden.';
+
+      this.cdr.markForCheck();
+    }
+  });
 }
 
   // Semester nach ihrer Semesternummer sortieren.
