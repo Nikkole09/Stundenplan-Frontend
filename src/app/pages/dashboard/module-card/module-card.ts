@@ -13,7 +13,8 @@ export class ModuleCard {
   @Input({ required: true })
   modul!: DashboardModule;
 
-  @Input() readOnly = false; // Im Semesterplaner soll der Status nur angezeigt werden. bearbeitung kommt später
+  @Input() readOnly = false; // Schreibgeschützt in der Modulauswahl
+  @Input() statusDisabled = false;
 
   // Optionale Planungshinweise für den Semesterplan.
 @Input() planungshinweise: Planungshinweis[] = [];
@@ -61,7 +62,7 @@ get nvErfuellt(): boolean {
   
   //  Öffnet das Statusfenster nur bei bearbeitbaren Modulen.
   openStatus(): void {
-    if(this.readOnly) {
+    if(this.readOnly || this.statusDisabled) {
       return;
     }
 
