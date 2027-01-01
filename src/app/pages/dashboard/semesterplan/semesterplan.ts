@@ -3,8 +3,9 @@ import { DashboardHeader } from '../dashboard-header/dashboard-header';
 import { ModuleCard } from '../module-card/module-card';
 import { DashboardUser, DashboardModule} from '../../../models/dashboard.model';
 import { SemesterplanApiService } from '../../../core/services/semesterplan-api.service';
-import { SemesterplanSemester, SemesterplanSaveRequest, SemesterplanPruefRequest, SemesterplanPruefResponse, 
-            Planungshinweis, planungshinweisBezeichnung } from '../../../models/semesterplan.model';
+import { SemesterplanSemester, SemesterplanResponse, SemesterplanSaveRequest, SemesterplanPruefRequest, 
+            SemesterplanPruefResponse, Planungshinweis, 
+              planungshinweisBezeichnung } from '../../../models/semesterplan.model';
 import { forkJoin, Subject, switchMap, catchError, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -98,16 +99,8 @@ export class Semesterplan implements OnInit{
 
         this.semester = plan.semester;
 
-        // Berücksichtigt auch die eingeplanten Module,
-        // damit sie nach dem Entfernen erneut auswählbar sind.
-        this.angeboteneModule = [
-          ...new Map<number, DashboardModule>(
-            [
-              ...module,
-              ...plan.semester.flatMap(s => s.modules)
-            ].map(m => [m.id, m])
-          ).values()
-        ];
+        this.moduldatenUebernehmen(plan, module);
+
         this.ungespeicherteAenderungen = false;
 
         this.loading = false;
@@ -121,6 +114,26 @@ export class Semesterplan implements OnInit{
         this.cdr.markForCheck();
       }
     });
+  }
+
+    // Aktualisiert Moduldaten, ohne die persönliche Planung zu ersetzen.
+  private moduldatenUebernehmen(
+    plan: SemesterplanResponse,
+    module: DashboardModule[]
+  ): void {
+    const moduleNachId = new Map<number, DashboardModule>(
+      [
+        ...module,
+        ...plan.semester.flatMap(s => s.modules)
+      ].map(m => [m.id, m])
+    );
+
+    this.angeboteneModule = [...moduleNachId.values()];
+
+    this.semester = this.semester.map(s => ({
+      ...s,
+      modules: s.modules.map(m => moduleNachId.get(m.id) ?? m)
+    }));
   }
 
   // Semester nach ihrer Semesternummer sortieren.
