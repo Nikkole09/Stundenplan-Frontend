@@ -202,10 +202,25 @@
 :host(.semesterplan-module) .status-pill {
   font-size: 10px;
   flex-shrink: 0;
+}
+
+/* Schreibgeschützter Modulstatus */
+:host(.semesterplan-module) span.status-pill {
   cursor: default;
 }
 
-:host(.semesterplan-module) .status-pill:hover {
+:host(.semesterplan-module) span.status-pill:hover {
+  outline: none;
+}
+
+/* Bearbeitbarer Modulstatus */
+:host(.semesterplan-module) button.status-pill:hover:not(:disabled) {
+  outline: 2px solid #9fae94;
+}
+
+:host(.semesterplan-module) button.status-pill:disabled {
+  cursor: wait;
+  opacity: 0.6;
   outline: none;
 }
 
