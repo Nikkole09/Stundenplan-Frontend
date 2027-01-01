@@ -93,6 +93,7 @@
     [class.belegt]="modul.status === 'BELEGT'"
     [class.offen]="modul.status === 'OFFEN'"
     [class.durchgefallen]="modul.status === 'DURCHGEFALLEN'"
+    [disabled]="statusDisabled"
     (click)="openStatus()"
     [attr.aria-label]="'Status von ' + modul.name + ' bearbeiten'"
   >

@@ -15,7 +15,7 @@
     <button
     type = "button"
     class = "save-plan"
-    [disabled]="loading || !!ladeFehler || saving"
+    [disabled]="loading || !!ladeFehler || saving || savingStatus"
     (click)="planSpeichern()"
     >
     {{ saving ? 'Wird gespeichert...' : 'Plan speichern'}}
@@ -61,6 +61,21 @@
       <p class="plan-message plan-error" role="alert">
         {{speicherFehler}}
       </p>
+    }
+
+    @if (statusLadeFehler) {
+      <p class="plan-message plan-error" role="alert">
+        {{ statusLadeFehler }}
+      </p>
+    
+      <button
+        type="button"
+        class="add-semester"
+        [disabled]="saving || savingStatus"
+        (click)="studienleistungenAktualisieren()"
+      >
+        Moduldaten erneut laden
+      </button>
     }
     <section class="metrics">
     <article class="metric metric-primary">
@@ -227,7 +242,8 @@
               <app-module-card
                 class="semesterplan-module"
                 [modul]="modul"
-                [readOnly]="true"
+                [statusDisabled]="saving || savingStatus"
+                (editStatus)="openStatus($event)"
                 [planungshinweise]="planungshinweise(s.semesterNr, modul.id)"
                 (planungshinweisAngeklickt)="scrollZuKonflikt(modul.id)"
               >
@@ -293,7 +309,7 @@
     class="modules-title"
     id="conflict-heading"
   >
-    Planungshinweise
+    Planungskonflikte
   </h2>
 
   <p class="modules-description">
@@ -344,8 +360,8 @@
         {{ planungskonflikte.length }}
 
         {{ planungskonflikte.length === 1
-          ? 'Modul mit Planungshinweisen'
-          : 'Module mit Planungshinweisen'
+          ? 'Modul mit Planungskonflikten'
+          : 'Module mit Planungskonflikten'
         }}
       </div>
 
@@ -400,6 +416,17 @@
 </section>
   }
 </main>
+
+<!-- Bestehender Status- und Notendialog -->
+@if (selectedModule; as modul) {
+  <app-status-modal
+    [modul]="modul"
+    [saving]="savingStatus"
+    [serverError]="statusError"
+    (cancelStatus)="closeStatus()"
+    (save)="saveStatus($event)"
+  />
+}
 
 <dialog
   #modulDialog
