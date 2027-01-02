@@ -322,3 +322,66 @@ tr.auffaellig > td {
   .tabelle-box tr.auffaellig > td {
     background-color: #fa7373;;;
   }
+  /* Button für  Herunterladen der PDF */
+.pdf-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 24px;
+  background: #2f4a00;
+  border: 1px solid #2f4a00;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pdf-button:hover {
+  background: #405f0b;
+}
+
+.pdf-button:focus-visible {
+  outline: 2px solid #638523;
+  outline-offset: 3px;
+}
+
+.pdf-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Fehlermeldung beim PDF-Download */
+.pdf-fehler {
+  color: #a32121;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+/* Ladekreis während die PDF erstellt wird */
+.ladekreis {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff66;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: drehen 0.8s linear infinite;
+}
+
+@keyframes drehen {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Button für kleinen Bildschirmen */
+@media (max-width: 800px) {
+  .pdf-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladekreis {
+    animation: none;
+  }
+}

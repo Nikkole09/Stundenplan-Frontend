@@ -10,6 +10,7 @@ import { Statistik } from './statistik/statistik';
 import { PasswortReset } from './passwort-reset/passwort-reset';
 import { Semesterplan } from './pages/dashboard/semesterplan/semesterplan';
 import { adminGuard } from './core/guards/admin-guard';
+import { professorGuard } from './core/guards/professor-guard';
 import { ProfilSeite } from './profil/profil';
 import { DokumenteSeite } from './dokumente/dokumente';
 
@@ -28,7 +29,7 @@ export const routes: Routes = [
   { path: 'registrierung', component: Registrierung },
   { path: 'passwort-zuruecksetzen', component: PasswortZuruecksetzen },
   { path: 'admin', component: Admin, canActivate: [adminGuard] },
-  { path: 'statistik', component: Statistik },
+  { path: 'statistik', component: Statistik, canActivate: [professorGuard] },
   { path: 'uebersicht', component: Dashboard },
   { path: 'passwort-reset', component: PasswortReset },
   { path: 'passwort-neu-setzen', component: PasswortReset },
